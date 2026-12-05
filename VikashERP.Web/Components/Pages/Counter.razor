@@ -1,19 +1,15 @@
-﻿@page "/counter"
-@rendermode InteractiveServer
+@page "/counter"
 
 <PageTitle>Counter</PageTitle>
+<PageHeader Title="Counter" />
 
-<MudText Typo="Typo.h5" HtmlTag="h1" Class="mb-3">Counter</MudText>
-
-<p role="status">Current count: @currentCount</p>
-
-<button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+<section class="max-w-xs rounded-lg border border-line bg-surface p-4">
+    <p role="status" class="mb-3 text-sm text-muted">Current count: @currentCount</p>
+    <AppButton OnClick="IncrementCount">Click me</AppButton>
+</section>
 
 @code {
-    private int currentCount = 0;
+    private int currentCount;
 
-    private void IncrementCount()
-    {
-        currentCount++;
-    }
+    private void IncrementCount() => currentCount++;
 }

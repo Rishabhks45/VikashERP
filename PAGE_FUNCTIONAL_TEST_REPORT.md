@@ -1,0 +1,70 @@
+# VikashERP page-function QA
+
+Milestone 1, based on master 7e407dbb. **Not a full functional sign-off.** The source audit found 38 Web page files and 40 baseline route templates (including the BOM-prefixed /counter route); the branch adds a logout compatibility route.
+
+.NET 10 Release API build passed. The Web Release produced static assets and loaded in Chromium. The minified Tailwind CSS was included and byte-matched the built file. The cloud-specific Web publish check used a temporary in-process MSBuild workaround and disabled trimming for that run; project publish defaults are unchanged. Inherited advisory warnings and legacy MudBlazor warnings are not resolved.
+
+No production database, file storage, email, order creation, payment or approval was used.
+
+| Page | Functionality | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| Login | Direct static entry | WASM startup renders sign-in | Verified in local Chromium | PASS |
+| Login | Empty submit | Validation prevents the call | Verified in Chromium, no API writes | PASS |
+| Login | Mobile and dark mode | Fits 360px; dark preference survives reload | Verified in Chromium | PASS |
+| Login / logout | Session, remember me, claims, refresh and logout | Original auth endpoints and normalized UI role claims; only safe reads replayed | Nine isolated .NET assertion groups passed; real browser JWT flow not signed off | PASS (harness) |
+| Login / logout | Actual browser-issued login/token refresh and roles | Isolated API sessions issued and authorized correctly | No seeded account was used | NOT RUN |
+| Forgot Password | Link/menu and form | Recovery page opens with email field | Verified in Chromium | PASS |
+| Forgot Password | Email delivery | Existing reset service delivers to test inbox | No mail sent | NOT RUN |
+| Reset Password | Missing URL token | Help shown without a mutation | Verified in Chromium | PASS |
+| Reset Password | Valid and expired token workflow | Reset using real test token; reject expired token | Not run against API | NOT RUN |
+| Products | Anonymous direct link | Redirect to login; protected contents not loaded | Verified in Chromium | PASS |
+| Products | Authorized list/search/sort/paging/details/delete | Real products and actions retain behavior | Native page compiled; no test DB mutations | NOT RUN |
+| Categories | CRUD, search, status, confirmations | Real records update and persist using existing API | Native page compiled; no browser CRUD | NOT RUN |
+| Material Catalog | Search, filters, specifications and variants | Render only actual API-backed products | Native page compiled; no seeded browser comparison | NOT RUN |
+| Material Catalog | RFQ and current rates | Quote/rate data backed by an actual service | Baseline had simulated quote confirmation and rates; new UI does not claim success | GAP |
+| Purchases | Search, filter, access and approve Draft | Existing listing and Draft-only approval still work | Native page compiled; no approval against isolated DB | NOT RUN |
+| Sales print | PDF, retries, download and print | Existing invoice PDF loads/downloads | Native preview compiled; no PDF fetched in functional test | NOT RUN |
+| Not Found | Unmatched deep link | Standalone route renders not-found screen | Verified in Chromium | PASS |
+| Workspace | Protected UI, roles, mobile sidebar and preferences | Role-based menu stays consistent with baseline | Native layout compiled; signed-in browser flow pending | NOT RUN |
+| API CORS | Existing local origin, configured origin and unlisted origin | Only explicitly allowed origins receive cross-origin permission | Verified local API preflight, no DB access | PASS |
+
+## Remaining baseline page checks
+
+| Page | Functionality | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| AddEditProduct (/products/add, /products/edit/{Id:guid}) | Loading, rendering, navigation, responsive layout and enabled actions | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| AnalyticsDashboard (/, /analytics) | Page actions and filters, saved state, reports and calculated totals as applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| BrokerPayments (/broker-payments) | Page actions and filters, saved state, reports and calculated totals as applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| DailyRevenue (/audit) | Page actions and filters, saved state, reports and calculated totals as applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| EmailTemplates (/admin/email-templates, /notification-templates) | Page actions and filters, saved state, reports and calculated totals as applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| Expenses (/expenses) | Page actions and filters, saved state, reports and calculated totals as applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| Holidays (/admin/holidays) | Page actions and filters, saved state, reports and calculated totals as applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| QuickPayments (/quick-payments) | Page actions and filters, saved state, reports and calculated totals as applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| SalaryConfiguration (/admin/salary-config) | Page actions and filters, saved state, reports and calculated totals as applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| StaffAccounts (/admin/staff) | Page actions and filters, saved state, reports and calculated totals as applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| SystemSettings (/admin/system) | Page actions and filters, saved state, reports and calculated totals as applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| BrokerLedger (/broker-ledger) | Broker selection, range, entries, balance and PDF | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| Brokers (/brokers) | Broker list, search, CRUD and stored commission behavior | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| Counter (/counter) | Loading, rendering, navigation, responsive layout and enabled actions | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| CustomerDashboard (/customer-dashboard) | Catalog, links, credit statement, customer visibility and account data | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| EmployeeDashboard (/employee-dashboard) | Loading, rendering, navigation, responsive layout and enabled actions | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| EntityProfiles (/profiles, /customers) | Loading, rendering, navigation, responsive layout and enabled actions | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| Error (/Error) | Loading, rendering, navigation, responsive layout and enabled actions | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| GodownDashboard (/godown-dashboard) | Stock, rates, quantity and units, purchase details and actions; isolated persistence where applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| PurchaseEntryForm (/purchases/new) | Stock, rates, quantity and units, purchase details and actions; isolated persistence where applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| PurchaseEntryView (/purchases/view/{Id:guid}) | Stock, rates, quantity and units, purchase details and actions; isolated persistence where applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| RateMaster (/rate-master) | Stock, rates, quantity and units, purchase details and actions; isolated persistence where applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| Ledger (/ledger) | Ledger history, balances, range filters and PDF | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| ManagerDashboard (not a standalone route) | Loading, rendering, navigation, responsive layout and enabled actions | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| Profile (/profile) | Profile update, image selection/cropping/upload and timezone | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| CreateSalesInvoice (/sales/create) | Invoice data, search and paging, GST and charges, collection, approval, and persistence where applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| SalesInvoiceList (/sales) | Invoice data, search and paging, GST and charges, collection, approval, and persistence where applicable | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| SuperAdminDashboard (not a standalone route) | Loading, rendering, navigation, responsive layout and enabled actions | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| Suppliers (/suppliers) | Supplier list, search, CRUD and payment history | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+
+## Before sign-off
+
+- Finish removing MudBlazor from remaining pages and shared theme, snackbar, dialogs and tables.
+- Run each route and supported action as the correct role using a seeded isolated API and database. Compare purchase, sales, GST, rounding, balances, stock, commission and payroll against baseline data.
+- Verify image upload, invoice and statement PDFs, Excel output, and trimmed Release publish without the cloud workaround.
+- See BUSINESS_LOGIC_ISSUES.md for confirmed baseline gaps.

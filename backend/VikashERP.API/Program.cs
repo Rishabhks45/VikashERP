@@ -82,15 +82,32 @@ builder.Services.AddAuthorization(options =>
         .Build();
 });
 
+// Additional standalone web origins must be explicitly approved in deployment configuration.
+var blazorOrigins = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+{
+    "https://localhost:7297",
+    "http://localhost:5090",
+    "https://localhost:7013",
+    "http://localhost:5263"
+};
+foreach (var entry in builder.Configuration.GetSection("Cors:WebOrigins").GetChildren())
+{
+    if (!Uri.TryCreate(entry.Value?.Trim(), UriKind.Absolute, out var origin)
+        || (origin.Scheme != Uri.UriSchemeHttps && origin.Scheme != Uri.UriSchemeHttp)
+        || origin.AbsolutePath != "/" || origin.Query.Length != 0 || origin.Fragment.Length != 0
+        || origin.UserInfo.Length != 0 || origin.Host.Contains('*'))
+    {
+        throw new InvalidOperationException("Cors:WebOrigins must contain exact HTTP(S) origins without credentials, paths or wildcards.");
+    }
+
+    blazorOrigins.Add(origin.GetLeftPart(UriPartial.Authority));
+}
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowBlazorApp", policy =>
     {
-        policy.WithOrigins(
-                "https://localhost:7297",
-                "http://localhost:5090",
-                "https://localhost:7013",
-                "http://localhost:5263")
+        policy.WithOrigins(blazorOrigins.ToArray())
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();

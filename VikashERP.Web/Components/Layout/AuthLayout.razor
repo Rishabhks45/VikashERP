@@ -1,114 +1,126 @@
 @inherits LayoutComponentBase
 @inject IOrganizationBrandingService OrganizationBranding
+@inject IDarkModeService DarkModeService
 @implements IDisposable
 
-<div class="auth-page">
-    <MudIconButton Icon="@(DarkModeService.IsDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
-                   Class="auth-dark-toggle"
-                   Color="Color.Inherit"
-                   AriaLabel="Toggle dark mode"
-                   OnClick="@ToggleDarkMode" />
-    <div class="auth-left" style="@OrganizationBranding.AuthPanelStyle">
-        <div class="auth-brand">
-            @if (!string.IsNullOrWhiteSpace(OrganizationBranding.LogoSrc))
-            {
-                <div class="auth-logo-wrap">
-                    <img src="@OrganizationBranding.LogoSrc" alt="@OrganizationBranding.Current.DisplayName" class="auth-logo-img" loading="eager" />
+<div class="@(DarkModeService.IsDarkMode ? "dark" : null)">
+    <div class="grid min-h-dvh grid-cols-1 bg-slate-50 dark:bg-slate-950 lg:grid-cols-2">
+        <aside class="hidden flex-col justify-between gap-10 bg-slate-900 p-10 text-white lg:flex xl:p-16"
+               style="@(OrganizationBranding.HasLoginBackgroundImage ? OrganizationBranding.AuthPanelStyle : null)">
+            <div class="flex items-center gap-3">
+                @if (!string.IsNullOrWhiteSpace(OrganizationBranding.LogoSrc))
+                {
+                    <img src="@OrganizationBranding.LogoSrc" alt="" class="h-12 w-12 rounded-lg bg-white p-1 object-contain" loading="eager" />
+                }
+                <div class="min-w-0">
+                    <div class="text-sm font-semibold">@DisplayName</div>
+                    @if (!string.IsNullOrWhiteSpace(OrganizationBranding.Current.Tagline))
+                    {
+                        <div class="text-sm text-slate-300">@OrganizationBranding.Current.Tagline</div>
+                    }
                 </div>
-            }
-            <div class="auth-brand-text">
-                @if (!string.IsNullOrWhiteSpace(OrganizationBranding.Current.DisplayName))
+            </div>
+
+            <div class="max-w-md">
+                <div class="border-l-4 border-blue-500 pl-5">
+                    <p class="mb-3 text-xs font-semibold uppercase tracking-widest text-blue-300">Iron &amp; steel ERP</p>
+                    <p class="text-3xl font-semibold leading-tight tracking-tight">
+                        @(string.IsNullOrWhiteSpace(OrganizationBranding.Current.MetaTitle)
+                            ? "Manage your iron business smarter."
+                            : OrganizationBranding.Current.MetaTitle)
+                    </p>
+                    <p class="mt-3 text-sm leading-6 text-slate-300">
+                        @(string.IsNullOrWhiteSpace(OrganizationBranding.Current.MetaDescription)
+                            ? "Billing, inventory, payroll and customer management in one place."
+                            : OrganizationBranding.Current.MetaDescription)
+                    </p>
+                </div>
+
+                <ul class="mt-8 space-y-3">
+                    <li class="@FeatureClass">
+                        <span class="@IconClass"><AppIcon Name="chart" /></span>
+                        <div>
+                            <div class="text-sm font-semibold">Real-time analytics</div>
+                            <div class="text-sm text-slate-300">Track revenue, stock and customers</div>
+                        </div>
+                    </li>
+                    <li class="@FeatureClass">
+                        <span class="@IconClass"><AppIcon Name="box" /></span>
+                        <div>
+                            <div class="text-sm font-semibold">Smart inventory</div>
+                            <div class="text-sm text-slate-300">Material catalog and stock alerts</div>
+                        </div>
+                    </li>
+                    <li class="@FeatureClass">
+                        <span class="@IconClass"><AppIcon Name="invoice" /></span>
+                        <div>
+                            <div class="text-sm font-semibold">Billing and ledger</div>
+                            <div class="text-sm text-slate-300">Invoices, credit tracking and daily audits</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="text-xs text-slate-300">@(OrganizationBranding.Current.CopyrightText ?? "Enterprise ERP")</div>
+        </aside>
+
+        <main class="relative flex min-w-0 flex-col items-center justify-center gap-6 px-4 pb-8 pt-20 sm:px-8">
+            <button type="button" aria-label="Dark mode" aria-pressed="@DarkModeService.IsDarkMode.ToString().ToLowerInvariant()" @onclick="ToggleDarkMode"
+                    class="absolute right-4 top-4 inline-grid min-h-11 min-w-11 place-items-center rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                <AppIcon Name="@(DarkModeService.IsDarkMode ? "sun" : "moon")" />
+            </button>
+
+            <div class="flex max-w-full items-center gap-3 text-slate-900 dark:text-slate-100 lg:hidden">
+                @if (!string.IsNullOrWhiteSpace(OrganizationBranding.LogoSrc))
                 {
-                    <div class="auth-brand-name">@OrganizationBranding.Current.DisplayName</div>
+                    <img src="@OrganizationBranding.LogoSrc" alt="" class="h-10 w-10 rounded-md border border-slate-200 bg-white p-1 object-contain" loading="eager" />
                 }
-                @if (!string.IsNullOrWhiteSpace(OrganizationBranding.Current.Tagline))
-                {
-                    <div class="auth-brand-subtitle">@OrganizationBranding.Current.Tagline</div>
-                }
+                <div class="min-w-0 break-words text-sm font-semibold">@DisplayName</div>
             </div>
-        </div>
 
-        <div class="auth-hero-title">
-            @(string.IsNullOrWhiteSpace(OrganizationBranding.Current.MetaTitle) 
-                ? "Manage your iron business smarter." 
-                : OrganizationBranding.Current.MetaTitle)
-        </div>
-
-        <div class="auth-hero-desc">
-            @(string.IsNullOrWhiteSpace(OrganizationBranding.Current.MetaDescription) 
-                ? "Complete suite for billing, inventory, payroll and customer management — all in one place." 
-                : OrganizationBranding.Current.MetaDescription)
-        </div>
-
-        <div class="auth-feature-card">
-            <div class="auth-feature-icon pink">
-                <MudIcon Icon="@Icons.Material.Filled.Analytics" />
+            <div class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+                @Body
             </div>
-            <div>
-                <div class="auth-feature-title">Real-time Analytics</div>
-                <div class="auth-feature-desc">Track revenue, stock & customers live</div>
-            </div>
-        </div>
 
-        <div class="auth-feature-card">
-            <div class="auth-feature-icon blue">
-                <MudIcon Icon="@Icons.Material.Filled.Inventory2" />
-            </div>
-            <div>
-                <div class="auth-feature-title">Smart Inventory</div>
-                <div class="auth-feature-desc">Full material catalog with stock alerts</div>
-            </div>
-        </div>
-
-        <div class="auth-feature-card">
-            <div class="auth-feature-icon teal">
-                <MudIcon Icon="@Icons.Material.Filled.ReceiptLong" />
-            </div>
-            <div>
-                <div class="auth-feature-title">Billing & Ledger</div>
-                <div class="auth-feature-desc">Invoices, udhaar tracking & daily audits</div>
-            </div>
-        </div>
-
-        <div class="auth-version">@(OrganizationBranding.Current.CopyrightText ?? "Enterprise ERP")</div>
-    </div>
-
-    <div class="auth-right">
-        <div class="auth-right-inner app-page">
-            @Body
-        </div>
-        <div class="auth-footer-links">
-            @if (!string.IsNullOrWhiteSpace(OrganizationBranding.Current.Email))
+            @if (!string.IsNullOrWhiteSpace(OrganizationBranding.Current.Email) || !string.IsNullOrWhiteSpace(OrganizationBranding.Current.WebsiteUrl))
             {
-                <a href="mailto:@OrganizationBranding.Current.Email">Support</a>
+                <footer class="flex flex-wrap justify-center gap-4 text-sm text-slate-600 dark:text-slate-300">
+                    @if (!string.IsNullOrWhiteSpace(OrganizationBranding.Current.Email))
+                    {
+                        <a href="mailto:@OrganizationBranding.Current.Email" class="hover:underline">Support</a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(OrganizationBranding.Current.WebsiteUrl))
+                    {
+                        <a href="@OrganizationBranding.Current.WebsiteUrl" target="_blank" rel="noopener" class="hover:underline">Website</a>
+                    }
+                </footer>
             }
-            @if (!string.IsNullOrWhiteSpace(OrganizationBranding.Current.WebsiteUrl))
-            {
-                <a href="@OrganizationBranding.Current.WebsiteUrl" target="_blank" rel="noopener">Website</a>
-            }
-        </div>
+        </main>
     </div>
 </div>
 
 @code {
-    [Inject] private IDarkModeService DarkModeService { get; set; } = default!;
+    private const string FeatureClass = "flex items-center gap-3 rounded-md border border-slate-600 bg-slate-800 p-3";
+    private const string IconClass = "inline-grid h-9 w-9 shrink-0 place-items-center rounded-md bg-blue-950 text-blue-200";
+
+    private string DisplayName => string.IsNullOrWhiteSpace(OrganizationBranding.Current.DisplayName)
+        ? "Vikash Iron & Steel"
+        : OrganizationBranding.Current.DisplayName;
 
     protected override async Task OnInitializedAsync()
     {
-        DarkModeService.OnChange += HandleDarkModeChanged;
-        OrganizationBranding.OnChange += HandleBrandingChanged;
-        await OrganizationBranding.InitializeAsync();
+        DarkModeService.OnChange += HandleThemeChanged;
+        OrganizationBranding.OnChange += HandleThemeChanged;
+        await Task.WhenAll(DarkModeService.InitializeAsync(), OrganizationBranding.InitializeAsync());
     }
 
-    private void HandleDarkModeChanged() => InvokeAsync(StateHasChanged);
-
-    private void HandleBrandingChanged() => InvokeAsync(StateHasChanged);
+    private void HandleThemeChanged() => _ = InvokeAsync(StateHasChanged);
 
     private Task ToggleDarkMode() => DarkModeService.ToggleAsync();
 
     public void Dispose()
     {
-        DarkModeService.OnChange -= HandleDarkModeChanged;
-        OrganizationBranding.OnChange -= HandleBrandingChanged;
+        DarkModeService.OnChange -= HandleThemeChanged;
+        OrganizationBranding.OnChange -= HandleThemeChanged;
     }
 }

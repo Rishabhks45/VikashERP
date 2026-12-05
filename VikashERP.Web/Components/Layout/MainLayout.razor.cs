@@ -19,6 +19,18 @@ public partial class MainLayout : IDisposable
     [Inject] private IHttpClientFactory HttpClientFactory { get; set; } = default!;
 
     private bool _drawerOpen;
+    private bool _sidebarCollapsed;
+    private string BrandName => OrganizationBranding.Current.DisplayName ?? "Vikash Iron & Steel";
+    private string? CurrentSection
+    {
+        get
+        {
+            var segment = Navigation.ToAbsoluteUri(Navigation.Uri).AbsolutePath.Trim('/').Split('/').FirstOrDefault();
+            if (string.IsNullOrWhiteSpace(segment)) return null;
+            return string.Join(' ', segment.Split('-').Select(word =>
+                word.Length == 0 ? word : char.ToUpperInvariant(word[0]) + word[1..]));
+        }
+    }
     private string _userName = "User";
     private string _userEmail = string.Empty;
     private string _userRole = string.Empty;
@@ -33,6 +45,7 @@ public partial class MainLayout : IDisposable
         DarkModeService.OnChange += OnDarkModeChanged;
         OrganizationBranding.OnChange += OnBrandingChanged;
         UserProfileService.OnProfileUpdated += HandleProfileUpdated;
+        Navigation.LocationChanged += OnLocationChanged;
         await OrganizationBranding.InitializeAsync();
         await LoadUserAsync();
     }
@@ -55,6 +68,7 @@ public partial class MainLayout : IDisposable
 
         if (user.Identity?.IsAuthenticated != true)
         {
+            _userId = null;
             _userName = "User";
             _userEmail = string.Empty;
             _userRole = string.Empty;
@@ -80,7 +94,13 @@ public partial class MainLayout : IDisposable
     {
         if (firstRender)
         {
+            try
+            {
+                _sidebarCollapsed = await JSRuntime.InvokeAsync<string?>("localStorage.getItem", "vikash-sidebar-compact") == "true";
+            }
+            catch (JSException) { }
             await LoadUserProfileFromStorageAsync();
+            StateHasChanged();
         }
     }
 
@@ -172,21 +192,31 @@ public partial class MainLayout : IDisposable
     }
 
     private void DrawerToggle() => _drawerOpen = !_drawerOpen;
+    private void CloseDrawer() => _drawerOpen = false;
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs args)
+    {
+        CloseDrawer();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ToggleSidebarAsync()
+    {
+        _sidebarCollapsed = !_sidebarCollapsed;
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("localStorage.setItem", "vikash-sidebar-compact", _sidebarCollapsed ? "true" : "false");
+        }
+        catch (JSException) { }
+    }
 
     private Task ToggleDarkMode() => DarkModeService.ToggleAsync();
 
-    private void Logout() => Navigation.NavigateTo("/account/logout", forceLoad: true);
+    private void Logout() => Navigation.NavigateTo("/account/logout");
 
-    // Customer storefront navigation helpers
     private string _globalSearchQuery = string.Empty;
 
-    private void OnSearchKeyUp(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
-    {
-        if (e.Key == "Enter")
-        {
-            Navigation.NavigateTo($"/customer-dashboard?search={Uri.EscapeDataString(_globalSearchQuery)}");
-        }
-    }
+    private void SearchProducts() =>
+        Navigation.NavigateTo($"/customer-dashboard?search={Uri.EscapeDataString(_globalSearchQuery.Trim())}");
 
     private void ResetSearchAndGoHome()
     {
@@ -194,43 +224,9 @@ public partial class MainLayout : IDisposable
         Navigation.NavigateTo("/customer-dashboard");
     }
 
-    private void FilterByCategory(string category)
-    {
-        _globalSearchQuery = category;
-        Navigation.NavigateTo($"/customer-dashboard?search={Uri.EscapeDataString(category)}");
-    }
-
-    private void RedirectToRfq()
-    {
-        Navigation.NavigateTo("/customer-dashboard?tab=rfq");
-    }
-
-    private bool IsActiveLink(string path, string? tab)
-    {
-        var uri = Navigation.Uri;
-        if (path.Equals("/customer-dashboard", StringComparison.OrdinalIgnoreCase))
-        {
-            // Parse base path (ignoring query strings)
-            var absUri = Navigation.ToAbsoluteUri(uri);
-            var isHomePath = absUri.AbsolutePath.Equals("/", StringComparison.OrdinalIgnoreCase) || 
-                             absUri.AbsolutePath.Equals("/customer-dashboard", StringComparison.OrdinalIgnoreCase);
-            
-            if (string.IsNullOrEmpty(tab))
-            {
-                return isHomePath && !uri.Contains("tab=");
-            }
-            else
-            {
-                return isHomePath && uri.Contains($"tab={tab}", StringComparison.OrdinalIgnoreCase);
-            }
-        }
-        
-        var checkPath = Navigation.ToAbsoluteUri(uri).AbsolutePath;
-        return checkPath.Equals(path, StringComparison.OrdinalIgnoreCase);
-    }
-
     public void Dispose()
     {
+        Navigation.LocationChanged -= OnLocationChanged;
         AuthStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
         DarkModeService.OnChange -= OnDarkModeChanged;
         OrganizationBranding.OnChange -= OnBrandingChanged;

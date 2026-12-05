@@ -1,136 +1,106 @@
 @page "/login"
 @attribute [AllowAnonymous]
 @using VikashERP.Web.Services
-@using Microsoft.AspNetCore.Components.Authorization
 @inject IAuthService AuthService
 @inject NavigationManager NavManager
-@inject AuthenticationStateProvider AuthStateProvider
+@inject VikashERP.Web.Auth.BrowserAuthenticationStateProvider Session
 @layout VikashERP.Web.Components.Layout.AuthLayout
 
-<PageLoader IsVisible="IsLoading" Text="Establishing Secure Session..." />
-
-<MudText Typo="Typo.h5" HtmlTag="h1" Class="login-title">Welcome back</MudText>
-<div class="login-subtitle">Sign in to your account to continue</div>
+<PageTitle>Sign in | Vikash Iron &amp; Steel</PageTitle>
+<h1 class="mb-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Welcome back</h1>
+<p class="mb-6 text-sm text-slate-600 dark:text-slate-300">Sign in to your account to continue.</p>
 
 @if (!string.IsNullOrEmpty(ErrorMessage))
 {
-    <MudAlert Severity="Severity.Error" Class="mb-4" Dense="true">@ErrorMessage</MudAlert>
+    <div role="alert" class="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-100">@ErrorMessage</div>
 }
 
 <EditForm Model="@Model" OnValidSubmit="HandleLogin" FormName="login-form" novalidate>
     <FluentValidationValidator />
-
-    <div style="margin-bottom: 20px;">
-        <span class="field-label">Email or Username</span>
-        <MudTextField @bind-Value="Model.Email"
-                      Placeholder="xyz@vikashironix.com"
-                      Variant="Variant.Outlined"
-                      Adornment="Adornment.Start"
-                      AdornmentIcon="@Icons.Material.Outlined.AlternateEmail"
-                      Margin="Margin.Dense"
-                      FullWidth="true"
-                      For="@(() => Model.Email)" />
+    <div class="mb-4">
+        <label for="login-email" class="mb-1 block text-sm font-medium text-slate-900 dark:text-slate-100">Email or username</label>
+        <InputText id="login-email" class="@InputClass" @bind-Value="Model.Email" autocomplete="username" required aria-describedby="login-email-error" />
+        <div id="login-email-error" class="text-sm text-red-700 dark:text-red-300"><ValidationMessage For="@(() => Model.Email)" /></div>
     </div>
 
-    <div style="margin-bottom: 20px;">
-        <div class="field-row">
-            <span class="field-label" style="margin-bottom:0;">Password</span>
-            <a href="/forgot-password" class="forgot-link">Forgot password?</a>
+    <div class="mb-4">
+        <div class="mb-1 flex items-center justify-between gap-4">
+            <label for="login-password" class="text-sm font-medium text-slate-900 dark:text-slate-100">Password</label>
+            <a href="forgot-password" class="text-sm font-medium text-blue-700 hover:underline dark:text-blue-300">Forgot password?</a>
         </div>
-        <MudTextField @bind-Value="Model.Password"
-                      Placeholder="••••••••"
-                      Variant="Variant.Outlined"
-                      InputType="@_passwordInput"
-                      Adornment="Adornment.End"
-                      AdornmentIcon="@_passwordInputIcon"
-                      OnAdornmentClick="TogglePasswordVisibility"
-                      Margin="Margin.Dense"
-                      FullWidth="true"
-                      For="@(() => Model.Password)" />
+        <div class="relative">
+            <InputText id="login-password" type="@(_passwordVisible ? "text" : "password")" class="@(InputClass + " pr-14")" @bind-Value="Model.Password" autocomplete="current-password" required aria-describedby="login-password-error" />
+            <button type="button" @onclick="TogglePasswordVisibility" aria-pressed="@_passwordVisible.ToString().ToLowerInvariant()" class="absolute right-0 top-0 min-h-11 px-3 text-sm font-medium text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-600 dark:text-blue-300">
+                @(_passwordVisible ? "Hide" : "Show")
+            </button>
+        </div>
+        <div id="login-password-error" class="text-sm text-red-700 dark:text-red-300"><ValidationMessage For="@(() => Model.Password)" /></div>
     </div>
 
-    <div style="margin-bottom: 24px;">
-        <MudCheckBox @bind-Value="Model.RememberMe"
-                     Label="Keep me signed in for 7 days"
-                     Color="Color.Primary"
-                     Dense="true"
-                     Size="Size.Small" />
-    </div>
+    <label class="mb-5 flex cursor-pointer items-center gap-2 py-2 text-sm text-slate-800 dark:text-slate-200">
+        <InputCheckbox @bind-Value="Model.RememberMe" class="h-4 w-4 accent-blue-600" />
+        Keep me signed in
+    </label>
 
-    <MudButton ButtonType="ButtonType.Submit"
-               Variant="Variant.Filled"
-               Color="Color.Primary"
-               Size="Size.Large"
-               FullWidth="true"
-               Disabled="@IsLoading"
-               Style="border-radius: 10px; font-weight: 700; letter-spacing: 1px; height: 48px; font-size: 0.9rem;">
-        @(IsLoading ? "SIGNING IN..." : "SIGN IN")
-    </MudButton>
-
-    <div style="text-align: center; margin-top: 2rem;">
-        <span class="status-badge">
-            <span class="status-dot"></span>
-            All systems operational
-        </span>
-    </div>
+    <button type="submit" disabled="@IsLoading" aria-busy="@IsLoading.ToString().ToLowerInvariant()" class="w-full min-h-11 rounded-md bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
+        @(IsLoading ? "Signing in…" : "Sign in")
+    </button>
 </EditForm>
 
 @code {
-    private LoginFormModel Model = new();
+    private const string InputClass = "block min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100";
+    private readonly LoginFormModel Model = new();
     private string ErrorMessage = string.Empty;
-    private bool IsLoading = false;
-
-    private bool _passwordVisibility;
-    private InputType _passwordInput = InputType.Password;
-    private string _passwordInputIcon = Icons.Material.Outlined.VisibilityOff;
+    private bool IsLoading;
+    private bool _passwordVisible;
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var authState = await Session.GetAuthenticationStateAsync();
         if (authState.User.Identity?.IsAuthenticated == true)
-            NavManager.NavigateTo("/", forceLoad: true);
+            NavManager.NavigateTo(string.Empty, replace: true);
     }
 
-    private void TogglePasswordVisibility()
-    {
-        if (_passwordVisibility)
-        {
-            _passwordVisibility = false;
-            _passwordInputIcon = Icons.Material.Outlined.VisibilityOff;
-            _passwordInput = InputType.Password;
-        }
-        else
-        {
-            _passwordVisibility = true;
-            _passwordInputIcon = Icons.Material.Outlined.Visibility;
-            _passwordInput = InputType.Text;
-        }
-    }
+    private void TogglePasswordVisibility() => _passwordVisible = !_passwordVisible;
 
     private async Task HandleLogin()
     {
+        if (IsLoading)
+            return;
+
         IsLoading = true;
         ErrorMessage = string.Empty;
-        StateHasChanged();
-
-        var result = await AuthService.LoginAsync(Model.Email, Model.Password);
-
-        if (!result.Success || result.Response is null)
+        try
         {
-            ErrorMessage = string.IsNullOrWhiteSpace(result.Message)
-                ? "Invalid email or password."
-                : result.Message;
-            IsLoading = false;
-            return;
+            var result = await AuthService.LoginAsync(Model.Email, Model.Password);
+            if (!result.Success || result.Response is null)
+            {
+                ErrorMessage = result.Message == "Invalid email or password."
+                    ? result.Message
+                    : "Sign-in could not be completed. Please try again.";
+                return;
+            }
+
+            if (!await Session.SignInAsync(result.Response, Model.RememberMe))
+            {
+                ErrorMessage = "The sign-in response was invalid or expired. Please try again.";
+                return;
+            }
+
+            NavManager.NavigateTo(string.Empty, replace: true);
         }
-
-        var login = result.Response;
-        var signInUrl =
-            $"/account/signin?token={Uri.EscapeDataString(login.Token)}" +
-            $"&refreshToken={Uri.EscapeDataString(login.RefreshToken)}" +
-            $"&rememberMe={Model.RememberMe.ToString().ToLowerInvariant()}" +
-            $"&expiresIn={login.ExpiresIn}";
-
-        NavManager.NavigateTo(signInUrl, forceLoad: true);
+        catch (HttpRequestException)
+        {
+            ErrorMessage = "The sign-in service could not be reached. Please try again.";
+        }
+        catch (TaskCanceledException)
+        {
+            ErrorMessage = "The sign-in request timed out. Please try again.";
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            ErrorMessage = "The sign-in service returned an unexpected response.";
+        }
+        finally { IsLoading = false; }
     }
 }

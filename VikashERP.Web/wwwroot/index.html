@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#2563eb">
+    <title>Vikash Iron &amp; Steel ERP</title>
+    <base href="/">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="css/tailwind.css">
+    <link rel="stylesheet" href="_content/MudBlazor/MudBlazor.min.css">
+    <link rel="stylesheet" href="_content/Cropper.Blazor/cropper.min.css">
+    <link rel="stylesheet" href="app.css">
+    <link rel="stylesheet" href="VikashERP.Web.styles.css">
+</head>
+<body class="bg-canvas text-ink">
+    <div id="app">
+        <main class="grid min-h-screen place-items-center p-6" aria-busy="true">
+            <div class="w-full max-w-sm rounded-xl border border-line bg-surface p-6">
+                <p class="text-lg font-semibold">Vikash Iron &amp; Steel</p>
+                <div class="mt-5 space-y-3" aria-hidden="true">
+                    <div class="h-3 w-3/4 rounded bg-line"></div>
+                    <div class="h-3 w-1/2 rounded bg-line"></div>
+                </div>
+                <p class="mt-5 text-sm text-muted" role="status">Starting the ERP workspace…</p>
+            </div>
+        </main>
+    </div>
+    <div id="blazor-error-ui" hidden>
+        The ERP workspace stopped unexpectedly. <a href="">Reload</a>
+    </div>
+    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+    <script src="_content/Cropper.Blazor/cropper.min.js"></script>
+    <script src="js/file-helper.js"></script>
+    <script src="_framework/blazor.webassembly.js"></script>
+</body>
+</html>
