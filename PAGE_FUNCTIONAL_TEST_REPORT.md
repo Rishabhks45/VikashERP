@@ -2,7 +2,7 @@
 
 Milestone 1, based on master 7e407dbb. **Not a full functional sign-off.** The source audit found 38 Web page files and 40 baseline route templates (including the BOM-prefixed /counter route); the branch adds a logout compatibility route.
 
-.NET 10 Release API build passed. The Web Release produced static assets and loaded in Chromium. The minified Tailwind CSS was included and byte-matched the built file. The cloud-specific Web publish check used a temporary in-process MSBuild workaround and disabled trimming for that run; project publish defaults are unchanged. Inherited advisory warnings and legacy MudBlazor warnings are not resolved.
+.NET 10 Release API build passed. The Web Release produced static assets and loaded in Chromium. The minified Tailwind CSS was included and byte-matched the built file. The Web app passed both untrimmed and trimmed Release publish and the same seven Chromium smoke checks on each. The cloud used a temporary in-process MSBuild workaround; compression was disabled for the trimmed verification run. Project publish defaults are unchanged. Inherited advisory warnings and legacy MudBlazor warnings are not resolved.
 
 No production database, file storage, email, order creation, payment or approval was used.
 
