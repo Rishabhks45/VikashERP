@@ -16,6 +16,7 @@
                 @for (var i = 0; i < Columns.Count; i++) { <option value="@i">@Columns[i].Title</option> }
             </select>
         </label>
+        @Filters
         @if (OnRefresh.HasDelegate)
         {
             <AppButton Secondary Loading="Loading" OnClick="() => OnRefresh.InvokeAsync()">Refresh</AppButton>
@@ -97,6 +98,7 @@
     [Parameter, EditorRequired] public string Label { get; set; } = "";
     [Parameter, EditorRequired] public IReadOnlyList<TItem> Items { get; set; } = [];
     [Parameter, EditorRequired] public IReadOnlyList<AppTableColumn<TItem>> Columns { get; set; } = [];
+    [Parameter] public RenderFragment? Filters { get; set; }
     [Parameter] public RenderFragment<TItem>? Actions { get; set; }
     [Parameter] public string EmptyMessage { get; set; } = "No matching records.";
     [Parameter] public string SearchLabel { get; set; } = "Search records";

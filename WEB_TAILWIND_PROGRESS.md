@@ -55,3 +55,15 @@ Next slices: shared table, form and dialog controls; inventory and commercial ed
 - Supplier and broker delete still return the deleted record on refresh in the
   existing API. The Web UI warns when it sees the returned record; the API,
   database rules and financial behavior are unchanged.
+
+## Sales Invoices register
+
+- The register at `/sales` uses the native Tailwind table and summary cards.
+  Customer or invoice search, column sorting/filtering, pagination, status and
+  date filters, and New, View, Print and draft-only Edit remain available.
+  The original date defaults, timezone formatting and totals are unchanged.
+- Print opens the existing invoice PDF view in the signed-in tab. A new tab
+  did not inherit a session-only login and redirected to Sign in. This change
+  leaves the authentication provider and API policies untouched.
+- Draft creation/editing, approval and payment controls are separate migration
+  work; the register migration is not sign-off on those flows.
