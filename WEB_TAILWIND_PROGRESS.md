@@ -14,3 +14,16 @@ This is an incremental frontend-only change. The Web project still contains lega
 The Release Web build completed with zero errors, using a cloud-only WebAssembly task-host override (not committed). The existing authentication harness passed nine checks. These tests are not approval, finance or workflow sign-off. Retest the purchase approval and confirmation actions in the browser on an isolated database before marking their functionality verified.
 
 Next slices: shared table, form and dialog controls; inventory and commercial editors; sales, supplier, broker and customer workflows; administration and dashboards; final removal of package, assets, imports, DI, and theme/CSS references. Recheck routes and real API workflows before sign-off, without a staging deployment.
+
+## Holiday Calendar and Rate Master
+
+- Holiday Calendar now uses native calendar controls and Blazor inputs. The
+  Web date contract uses `DateOnly`, matching the existing API. Sending a
+  timestamp previously caused the holiday create request to be rejected.
+- Rate Master now uses a Tailwind table with search, column filtering,
+  sorting, grouping, pagination and an in-flight guard for margin updates.
+  The existing product API and selling-rate formula are unchanged.
+- Isolated browser verification covers Holiday create, edit, cancel/delete,
+  reload persistence, validation and mobile layout. Rate Master verification
+  covers search, grouping, selling-rate recalculation and persisted margin.
+  These checks do not certify the other remaining Web routes.
