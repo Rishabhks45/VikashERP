@@ -16,6 +16,7 @@ CREATE TABLE "Users" (
     "CreatedAt" timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "UpdatedAt" timestamp with time zone NULL,
     "IsActive" boolean NOT NULL DEFAULT TRUE,
+    "isAdmin" boolean NOT NULL DEFAULT FALSE,
     "LastLoginAt" timestamp with time zone NULL,
     "CreatedBy" uuid NULL,
     "UpdatedBy" uuid NULL,

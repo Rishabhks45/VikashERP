@@ -41,9 +41,15 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Get(CancellationToken cancellationToken)
+    public async Task<IActionResult> Get([FromQuery] bool includeCustomers = true, CancellationToken cancellationToken = default)
     {
-        var users = await _context.Users
+        var query = _context.Users.AsQueryable();
+        if (!includeCustomers)
+        {
+            query = query.Where(u => u.Role != UserRole.Customer);
+        }
+
+        var users = await query
             .OrderBy(u => u.Email)
             .Select(u => new UserAccountDto
             {
@@ -56,6 +62,7 @@ public class UsersController : ControllerBase
                 CreatedAt = u.CreatedAt,
                 UpdatedAt = u.UpdatedAt,
                 IsActive = u.IsActive,
+                IsAdmin = u.IsAdmin || u.Role == UserRole.SuperAdmin,
                 LastLoginAt = u.LastLoginAt
             })
             .ToListAsync(cancellationToken);
@@ -96,6 +103,7 @@ public class UsersController : ControllerBase
             Email = dto.Email.Trim().ToLowerInvariant(),
             PasswordHash = encryptedPassword,
             Role = role,
+            IsAdmin = role == UserRole.SuperAdmin,
             ProfilePictureUrl = dto.ProfilePictureUrl,
             CreatedAt = DateTime.UtcNow,
             CreatedBy = User.GetAuthenticatedUserId(),
@@ -135,6 +143,7 @@ public class UsersController : ControllerBase
             CreatedAt = user.CreatedAt,
             UpdatedAt = user.UpdatedAt,
             IsActive = user.IsActive,
+            IsAdmin = user.IsAdmin || user.Role == UserRole.SuperAdmin,
             LastLoginAt = user.LastLoginAt
         });
     }
@@ -152,11 +161,13 @@ public class UsersController : ControllerBase
         if (user is null)
             return NotFound();
 
+        var role = UserRoleExtensions.FromString(dto.Role) ?? UserRole.Employee;
+        if ((user.IsAdmin || user.Role == UserRole.SuperAdmin) && (User.GetAuthenticatedUserId() != id || role != user.Role || !dto.IsActive))
+            return BadRequest(new { Message = "Admin accounts cannot be modified." });
+
         var exists = await _context.Users.AnyAsync(u => u.Email.ToLower() == dto.Email.Trim().ToLower() && u.Id != id, cancellationToken);
         if (exists)
             return BadRequest(new { Message = "A user with this email address already exists." });
-
-        var role = UserRoleExtensions.FromString(dto.Role) ?? UserRole.Employee;
 
         user.FirstName = dto.FirstName.Trim();
         user.LastName = dto.LastName.Trim();
@@ -214,6 +225,9 @@ public class UsersController : ControllerBase
         var user = await _context.Users.FindAsync(new object[] { id }, cancellationToken);
         if (user is null)
             return NotFound();
+
+        if (user.IsAdmin || user.Role == UserRole.SuperAdmin)
+            return BadRequest(new { Message = "Admin accounts cannot be deleted." });
 
         _context.Users.Remove(user);
         await _context.SaveChangesAsync(cancellationToken);

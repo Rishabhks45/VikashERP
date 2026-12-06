@@ -24,6 +24,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
                   .HasMaxLength(50);
             entity.Property(e => e.IsActive)
                   .HasDefaultValue(true);
+            entity.Property(e => e.IsAdmin)
+                  .HasColumnName("isAdmin")
+                  .HasDefaultValue(false);
             entity.Property(e => e.LastLoginAt);
     }
 }

@@ -11,6 +11,7 @@ public class User : BaseEntity
     public string PasswordHash { get; set; } = string.Empty;
     public string? ProfilePictureUrl { get; set; }
     public UserRole Role { get; set; } = UserRole.Customer;
+    public bool IsAdmin { get; set; }
     public string? RefreshToken { get; set; }
     public DateTime? RefreshTokenExpiry { get; set; }
 

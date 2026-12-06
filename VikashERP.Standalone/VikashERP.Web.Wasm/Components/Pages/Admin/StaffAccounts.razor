@@ -12,145 +12,155 @@
 
 <PageTitle>Staff Accounts</PageTitle>
 
-<PageLoader IsVisible="@_loading" Text="Syncing staff directory..." />
+<section class="grid min-w-0 gap-3 text-ink" aria-labelledby="staff-title">
+    <header class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 id="staff-title" class="m-0 text-2xl font-semibold tracking-tight">Staff Accounts</h1>
+            <p class="mt-0.5 text-sm text-muted">Manage staff access, roles and account status.</p>
+        </div>
+        <AppButton Disabled="@_loading" OnClick="OpenAddDrawer"><AppIcon Name="plus" Size="16" /> New account</AppButton>
+    </header>
 
-<MudStack Class="staff-page" Spacing="4">
-    <!-- Header Hero -->
-    <div class="org-hero">
-        <MudStack Spacing="0" Class="org-hero-copy">
-            <MudText Typo="Typo.h5" HtmlTag="h1">Staff Accounts</MudText>
-            <MudText Typo="Typo.body2" Class="dashboard-subtitle org-subtitle">
-                Administer user profiles, allocate roles, reset credentials, and monitor system authentication activity.
-            </MudText>
-        </MudStack>
-        <MudButton Variant="Variant.Filled"
-                   Class="dashboard-action-primary org-save-btn"
-                   StartIcon="@Icons.Material.Filled.PersonAdd"
-                   OnClick="OpenAddDrawer"
-                   Disabled="@_loading">
-            New Account
-        </MudButton>
-    </div>
-
-    @if (!_loading)
+    @if (_loading)
     {
-        <!-- KPI Cards -->
-        <MudGrid Spacing="2" Class="dashboard-kpis">
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-blue">
-                        <MudIcon Icon="@Icons.Material.Filled.Groups" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Total Accounts</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong">@StaffList.Count</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-up">Active directory</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
-            
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-green">
-                        <MudIcon Icon="@Icons.Material.Filled.AdminPanelSettings" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Administrators</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong">@StaffList.Count(u => u.Role == "Super Admin")</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-neutral">System owners</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
-
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-amber">
-                        <MudIcon Icon="@Icons.Material.Filled.SupportAgent" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Office & Managers</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong">@StaffList.Count(u => u.Role == "Back Office User" || u.Role == "Manager")</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-neutral">Operations</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
-
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-purple">
-                        <MudIcon Icon="@Icons.Material.Filled.Engineering" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Employees</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong">@StaffList.Count(u => u.Role == "Employee")</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-neutral">Field agents</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
-        </MudGrid>
-
-        <!-- Main Datagrid Panel -->
-        <MudPaper Elevation="0" Class="org-tab-panel pa-6">
-            <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
-                <MudTextField @bind-Value="_searchQuery"
-                               Placeholder="Search by name or email..."
-                               Adornment="Adornment.Start"
-                               AdornmentIcon="@Icons.Material.Filled.Search"
-                               Variant="Variant.Outlined"
-                               Margin="Margin.Dense"
-                               Class="search-bar"
-                               Immediate="true" />
-            </MudStack>
-
-            <MudDataGrid Items="@FilteredStaff" Hover="true" Elevation="0" Style="background: transparent;" Dense="true" Filterable="true" Loading="@_loading" Class="invoice-table">
-                <Columns>
-                    <TemplateColumn Title="Profile" HeaderStyle="width: 60px;">
-                        <CellTemplate>
-                            @if (!string.IsNullOrEmpty(context.Item.ProfilePictureUrl))
-                            {
-                                <img src="@context.Item.ProfilePictureUrl" class="user-cell-avatar" alt="Avatar" />
-                            }
-                            else
-                            {
-                                <div class="user-cell-initials">@GetInitials(context.Item)</div>
-                            }
-                        </CellTemplate>
-                    </TemplateColumn>
-                    <TemplateColumn Title="Name">
-                        <CellTemplate>
-                            <MudText Typo="Typo.body2" Style="font-weight: 700;">@($"{context.Item.FirstName} {context.Item.LastName}".Trim())</MudText>
-                        </CellTemplate>
-                    </TemplateColumn>
-                    <PropertyColumn Property="x => x.Email" Title="Email" />
-                    <PropertyColumn Property="x => x.Role" Title="Role">
-                        <CellTemplate>
-                            <span class="@($"role-chip {GetRoleClass(context.Item.Role)}")">@context.Item.Role</span>
-                        </CellTemplate>
-                    </PropertyColumn>
-                    <PropertyColumn Property="x => x.LastLoginAt" Title="Last Login">
-                        <CellTemplate>
-                            @(context.Item.LastLoginAt.HasValue ? context.Item.LastLoginAt.Value.ToKolkataTime().ToString("dd/MM/yyyy HH:mm:ss") : "")
-                        </CellTemplate>
-                    </PropertyColumn>
-                    <TemplateColumn Title="Status">
-                        <CellTemplate>
-                            <span class="et-status @((context.Item.IsActive ? "et-status-active" : "et-status-inactive"))">
-                                <span class="et-status-dot"></span>
-                                @(context.Item.IsActive ? "Active" : "Inactive")
-                            </span>
-                        </CellTemplate>
-                    </TemplateColumn>
-                    <TemplateColumn Title="Actions" HeaderStyle="text-align: right;" CellStyle="text-align: right;">
-                        <CellTemplate>
-                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Color="Color.Primary" OnClick="@(() => OpenEditDrawer(context.Item))" />
-                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="@(() => ConfirmDeleteAsync(context.Item))" />
-                        </CellTemplate>
-                    </TemplateColumn>
-                </Columns>
-            </MudDataGrid>
-        </MudPaper>
+        <div class="grid gap-2 rounded-lg border border-line bg-surface p-3" role="status">
+            <span class="sr-only">Loading staff directory</span>
+            @for (var row = 0; row < 4; row++)
+            {
+                <div class="h-9 animate-pulse rounded bg-canvas motion-reduce:animate-none"></div>
+            }
+        </div>
     }
-</MudStack>
+    else if (_loadFailed)
+    {
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface p-3">
+            <p role="alert" class="text-sm text-muted">The staff directory could not be loaded.</p>
+            <AppButton Secondary OnClick="LoadUsersAsync">Try again</AppButton>
+        </div>
+    }
+    else
+    {
+        var filtered = FilteredStaff.ToArray();
+        var pageCount = Math.Max(1, (filtered.Length + PageSize - 1) / PageSize);
+        var currentPage = Math.Min(_staffPage, pageCount - 1);
+        var first = currentPage * PageSize;
+        var rows = filtered.Skip(first).Take(PageSize);
+
+        <dl class="grid grid-cols-2 overflow-hidden rounded-lg border border-line bg-surface sm:grid-cols-4">
+            @foreach (var stat in StaffStats)
+            {
+                <div class="border-line px-3 py-2 odd:border-r max-sm:[&:nth-child(-n+2)]:border-b sm:border-r sm:last:border-r-0">
+                    <dt class="text-xs font-medium text-muted">@stat.Label</dt>
+                    <dd class="m-0 text-xl font-semibold tabular-nums">@stat.Count</dd>
+                </div>
+            }
+        </dl>
+
+        <section class="min-w-0 rounded-lg border border-line bg-surface" aria-label="Staff directory">
+            <div class="grid gap-2 border-b border-line p-2.5 sm:flex sm:flex-wrap sm:items-center">
+                <label class="flex min-h-9 min-w-0 items-center gap-2 rounded-md border border-line bg-surface px-2.5 text-muted focus-within:outline-2 focus-within:outline-primary sm:w-72">
+                    <AppIcon Name="search" Size="17" />
+                    <input type="search" class="w-full min-w-0 bg-transparent text-sm text-ink outline-none"
+                           aria-label="Search staff by name or email" placeholder="Search by name or email"
+                           @bind="_searchQuery" @bind:event="oninput" @bind:after="ResetStaffPage" />
+                </label>
+                <div class="grid grid-cols-2 gap-2 sm:flex">
+                    <AppSelect aria-label="Filter by role" @bind-Value="_roleFilter" @bind-Value:after="ResetStaffPage" Options="@RoleFilterOptions" />
+                    <AppSelect aria-label="Filter by status" @bind-Value="_statusFilter" @bind-Value:after="ResetStaffPage" Options="@StatusOptions" />
+                </div>
+            </div>
+            @if (filtered.Length == 0)
+            {
+                <p class="m-0 px-3 py-7 text-center text-sm text-muted" role="status">@(StaffList.Count == 0 ? "No staff accounts yet." : "No staff match these filters.")</p>
+            }
+            else
+            {
+                <div class="max-w-full overflow-x-auto" role="region" aria-label="Staff table scroll area" tabindex="0">
+                    <table class="w-full min-w-[38rem] border-collapse text-left text-sm" aria-label="Staff accounts">
+                        <thead class="border-b border-line bg-canvas text-xs text-muted">
+                            <tr>
+                                @foreach (var column in SortColumns)
+                                {
+                                    <th scope="col" class="whitespace-nowrap px-3 py-2" aria-sort="@(_sortColumn == column.Key ? (_sortDescending ? "descending" : "ascending") : null)">
+                                        <button type="button" class="font-semibold hover:text-ink focus-visible:outline-2 focus-visible:outline-primary" @onclick="() => SortStaff(column.Key)">
+                                            @column.Label
+                                            @if (_sortColumn == column.Key) { <span aria-hidden="true">@(_sortDescending ? "↓" : "↑")</span> }
+                                        </button>
+                                    </th>
+                                }
+                                <th scope="col" class="px-3 py-2 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach (var staff in rows)
+                            {
+                                var triggerId = $"staff-actions-{staff.Id:N}";
+                                <tr @key="staff.Id" class="hover:bg-canvas">
+                                    <th scope="row" class="px-3 py-1.5 font-normal">
+                                        <div class="flex items-center gap-2">
+                                            @if (!string.IsNullOrWhiteSpace(staff.ProfilePictureUrl))
+                                            {
+                                                <img src="@staff.ProfilePictureUrl" alt="" width="32" height="32" class="size-8 shrink-0 rounded-md object-cover" loading="lazy" />
+                                            }
+                                            else
+                                            {
+                                                <span aria-hidden="true" class="grid size-8 shrink-0 place-items-center rounded-md bg-canvas text-xs font-medium text-muted">@GetInitials(staff)</span>
+                                            }
+                                            <div class="min-w-0">
+                                                <p class="m-0 font-semibold">@FullName(staff)</p>
+                                                <p class="m-0 break-all text-xs text-muted">@staff.Email</p>
+                                            </div>
+                                        </div>
+                                    </th>
+                                    <td class="whitespace-nowrap px-3 py-1.5"><span class="rounded-md bg-canvas px-2 py-0.5 text-xs font-medium">@staff.Role</span></td>
+                                    <td class="whitespace-nowrap px-3 py-1.5 text-xs tabular-nums text-muted">@(staff.LastLoginAt?.ToKolkataTime().ToString("dd/MM/yyyy · HH:mm:ss") ?? "Never")</td>
+                                    <td class="whitespace-nowrap px-3 py-1.5 text-xs">
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <span aria-hidden="true" class="size-1.5 rounded-full @(staff.IsActive ? "bg-success" : "bg-muted")"></span>@(staff.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-1.5 text-right">
+                                        @if (staff.IsAdmin)
+                                        {
+                                            <span class="text-xs text-muted">Protected</span>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" id="@triggerId" aria-label="@($"Actions for {FullName(staff)}")" aria-expanded="false"
+                                                    aria-controls="@($"{triggerId}-menu")" popovertarget="@($"{triggerId}-menu")" data-app-select-trigger
+                                                    class="inline-grid size-8 place-items-center rounded-md text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary">
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="8" cy="13" r="1.25"/></svg>
+                                            </button>
+                                            <div popover="auto" id="@($"{triggerId}-menu")" role="group" aria-labelledby="@triggerId" data-app-select-panel
+                                                 class="fixed inset-auto m-0 rounded-md border border-line bg-surface p-1 text-left text-sm shadow-lg">
+                                                <button type="button" tabindex="-1" data-app-select-option class="@StaffActionClass" @onclick="() => OpenEditDrawer(staff)">Edit account</button>
+                                                <button type="button" tabindex="-1" data-app-select-option class="@($"{StaffActionClass} text-danger-text")" @onclick="() => ConfirmDeleteAsync(staff)">Revoke access</button>
+                                            </div>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            @if (filtered.Length > 0)
+            {
+                <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 text-xs text-muted">
+                    <span aria-live="polite">Showing @(first + 1)–@Math.Min(first + PageSize, filtered.Length) of @filtered.Length</span>
+                    @if (pageCount > 1)
+                    {
+                        <div class="flex items-center gap-2" aria-label="Staff pages">
+                            <button type="button" class="@PagerClass" disabled="@(currentPage == 0)" @onclick="() => _staffPage = currentPage - 1">Previous</button>
+                            <span>Page @(currentPage + 1) of @pageCount</span>
+                            <button type="button" class="@PagerClass" disabled="@(currentPage >= pageCount - 1)" @onclick="() => _staffPage = currentPage + 1">Next</button>
+                        </div>
+                    }
+                </footer>
+            }
+        </section>
+    }
+</section>
 
 <!-- Slide-out Creation & Edit Drawer -->
 @if (_drawerOpen)
@@ -179,20 +189,17 @@
                     <EditForm Model="@_editModel" OnValidSubmit="SaveUserAsync" Class="email-slide-panel-form" novalidate>
                         <FluentValidationValidator />
                         <div class="email-slide-panel-body" tabindex="-1">
-                            <MudStack Spacing="4">
+                            <MudStack Spacing="2">
                                 <MudTextField @bind-Value="_editModel.FirstName" Label="First Name *" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _editModel.FirstName)" />
                                 
                                 <MudTextField @bind-Value="_editModel.LastName" Label="Last Name *" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _editModel.LastName)" />
                                 
                                 <MudTextField @bind-Value="_editModel.Email" Label="Email Address *" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _editModel.Email)" InputType="InputType.Email" Disabled="@(!_isNewUser)" />
 
-                                <MudSelect T="string" @bind-Value="_editModel.Role" Label="System Role *" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _editModel.Role)" PopoverFixed="true">
-                                    <MudSelectItem Value="@("Super Admin")">Super Admin</MudSelectItem>
-                                    <MudSelectItem Value="@("Back Office User")">Back Office User</MudSelectItem>
-                                    <MudSelectItem Value="@("Manager")">Manager</MudSelectItem>
-                                    <MudSelectItem Value="@("Employee")">Employee</MudSelectItem>
-                                    <MudSelectItem Value="@("Customer")">Customer</MudSelectItem>
-                                </MudSelect>
+                                <div class="grid gap-1"><label for="staff-edit-role" class="text-sm font-medium">System Role *</label>
+                                    <AppSelect id="staff-edit-role" class="w-full" @bind-Value="_editModel.Role" Options="@FormRoleOptions" />
+                                    <ValidationMessage For="@(() => _editModel.Role)" />
+                                </div>
 
                                 <MudSwitch T="bool" @bind-Value="_editModel.IsActive" Label="Is Active Account" Color="Color.Success" />
 
@@ -208,16 +215,10 @@
                         </div>
 
                         <div class="email-slide-panel-footer">
-                            <MudStack Row="true" Spacing="2">
-                                <MudButton Variant="Variant.Text" Disabled="_saving" OnClick="CloseDrawer">Cancel</MudButton>
-                                <MudSpacer />
-                                <MudButton Variant="Variant.Filled"
-                                           Class="dashboard-action-primary save-btn"
-                                           ButtonType="ButtonType.Submit"
-                                           Disabled="_saving">
-                                    @(_saving ? "Synchronizing..." : (_isNewUser ? "Create Account" : "Update Profile"))
-                                </MudButton>
-                            </MudStack>
+                            <div class="flex flex-wrap justify-end gap-2">
+                                <AppButton Secondary Disabled="@_saving" OnClick="CloseDrawer">Cancel</AppButton>
+                                <AppButton Type="submit" Loading="@_saving">@(_isNewUser ? "Create account" : "Update profile")</AppButton>
+                            </div>
                         </div>
                     </EditForm>
                 </div>
@@ -254,13 +255,67 @@
     private bool _deletingProcess = false;
     private UserAccountDto? _userToDelete = null;
 
-    private IEnumerable<UserAccountDto> FilteredStaff => 
-        string.IsNullOrWhiteSpace(_searchQuery) 
-            ? StaffList 
-            : StaffList.Where(u => 
-                u.FirstName.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) || 
-                u.LastName.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) || 
-                u.Email.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase));
+    private const int PageSize = 10;
+    private const string StaffActionClass = "block w-full rounded px-2 py-1.5 text-left text-sm hover:bg-canvas focus-visible:outline-2 focus-visible:outline-primary";
+    private const string PagerClass = "min-h-8 rounded-md border border-line px-2 font-medium text-ink hover:bg-canvas focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40";
+    private static readonly (string Key, string Label)[] SortColumns =
+        [("name", "Staff member"), ("role", "Role"), ("login", "Last sign-in"), ("status", "Status")];
+    private static readonly string[] Roles = ["Super Admin", "Back Office User", "Manager", "Employee"];
+    private static readonly AppSelectOption[] FormRoleOptions = Roles.Select(role => AppSelectOption.From(role, role)).ToArray();
+    private static readonly AppSelectOption[] RoleFilterOptions = [AppSelectOption.From("", "All roles"), .. FormRoleOptions];
+    private static readonly AppSelectOption[] StatusOptions =
+        [AppSelectOption.From("", "All statuses"), AppSelectOption.From("active", "Active"), AppSelectOption.From("inactive", "Inactive")];
+
+    private string _roleFilter = "";
+    private string _statusFilter = "";
+    private string _sortColumn = "name";
+    private bool _sortDescending;
+    private bool _loadFailed;
+    private int _staffPage;
+
+    private (string Label, int Count)[] StaffStats =>
+    [
+        ("Total accounts", StaffList.Count),
+        ("Administrators", StaffList.Count(u => u.IsAdmin || u.Role == "Super Admin")),
+        ("Office & managers", StaffList.Count(u => u.Role is "Back Office User" or "Manager")),
+        ("Employees", StaffList.Count(u => u.Role == "Employee"))
+    ];
+
+    private IEnumerable<UserAccountDto> FilteredStaff
+    {
+        get
+        {
+            var search = _searchQuery.Trim();
+            var matches = StaffList.Where(u =>
+                (search.Length == 0 || FullName(u).Contains(search, StringComparison.OrdinalIgnoreCase) || u.Email.Contains(search, StringComparison.OrdinalIgnoreCase)) &&
+                (_roleFilter.Length == 0 || string.Equals(u.Role, _roleFilter, StringComparison.OrdinalIgnoreCase)) &&
+                (_statusFilter.Length == 0 || u.IsActive == (_statusFilter == "active")));
+            Func<UserAccountDto, IComparable?> sort = _sortColumn switch
+            {
+                "role" => u => u.Role,
+                "login" => u => u.LastLoginAt,
+                "status" => u => u.IsActive ? "Active" : "Inactive",
+                _ => FullName
+            };
+            var sorted = _sortDescending ? matches.OrderByDescending(sort) : matches.OrderBy(sort);
+            return sorted.ThenBy(u => u.Email, StringComparer.OrdinalIgnoreCase);
+        }
+    }
+
+    private static string FullName(UserAccountDto staff)
+    {
+        var name = $"{staff.FirstName} {staff.LastName}".Trim();
+        return name.Length == 0 ? staff.Email : name;
+    }
+
+    private void ResetStaffPage() => _staffPage = 0;
+
+    private void SortStaff(string column)
+    {
+        _sortDescending = _sortColumn == column && !_sortDescending;
+        _sortColumn = column;
+        ResetStaffPage();
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -270,19 +325,20 @@
     private async Task LoadUsersAsync()
     {
         _loading = true;
+        _loadFailed = false;
         StateHasChanged();
         try
         {
             var client = HttpClientFactory.CreateClient("VikashERP.Api");
-            var result = await client.GetFromJsonAsync<List<UserAccountDto>>("api/users");
-            if (result is not null)
-            {
-                StaffList = result;
-            }
+            var result = await client.GetFromJsonAsync<List<UserAccountDto>>("api/users?includeCustomers=false");
+            StaffList = (result ?? [])
+                .Where(u => !string.Equals(u.Role, "Customer", StringComparison.OrdinalIgnoreCase))
+                .ToList();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            NotificationService.Error($"Failed to sync staff directory: {ex.Message}");
+            _loadFailed = true;
+            NotificationService.Error("Failed to sync the staff directory.");
         }
         finally
         {
@@ -300,6 +356,9 @@
 
     private void OpenEditDrawer(UserAccountDto user)
     {
+        if (user.IsAdmin)
+            return;
+
         _editModel = new UserFormModel
         {
             FirstName = user.FirstName,
@@ -391,6 +450,9 @@
 
     private void ConfirmDeleteAsync(UserAccountDto user)
     {
+        if (user.IsAdmin)
+            return;
+
         _userToDelete = user;
         _showDeleteModal = true;
     }
@@ -439,15 +501,6 @@
         var l = !string.IsNullOrEmpty(user.LastName) ? user.LastName[0].ToString() : "";
         return (f + l).ToUpper();
     }
-
-    private string GetRoleClass(string role) => role switch
-    {
-        "Super Admin" => "role-admin",
-        "Manager" => "role-manager",
-        "Back Office User" => "role-office",
-        "Employee" => "role-employee",
-        _ => "role-customer"
-    };
 
     private bool IsCustomerRoleSelected =>
         string.Equals(_editModel.Role, "Customer", StringComparison.OrdinalIgnoreCase);
