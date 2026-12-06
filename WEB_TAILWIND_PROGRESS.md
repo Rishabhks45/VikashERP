@@ -27,3 +27,18 @@ Next slices: shared table, form and dialog controls; inventory and commercial ed
   reload persistence, validation and mobile layout. Rate Master verification
   covers search, grouping, selling-rate recalculation and persisted margin.
   These checks do not certify the other remaining Web routes.
+
+## Product Editor and Purchase Entry
+
+- Product add/edit and purchase creation use native Blazor controls styled with
+  Tailwind. Product image and gallery inputs use the existing multipart upload
+  API, with editor previews routed to the API for API-hosted assets and legacy
+  Web-hosted image paths kept intact.
+- Supplier and variant selection, KG/PCS inputs, charges and totals, and the
+  purchase approval service are unchanged. Duplicate submits are guarded while
+  a purchase or product save is in flight.
+- Isolated QA covers product create/edit, image upload and preview, gallery
+  changes, and creating a ₹483 draft with its expected line, charge, tax and
+  rounding values. Approval requires a configured godown. The two previously
+  reported finance issues are outside this frontend change.
+  Browser approval and reload passed with a godown configured in the test DB.
