@@ -1,13 +1,13 @@
 # VikashERP WebAssembly development and hosting
 
-This describes the feature branch, not a production rollout. The API remains a distinct ASP.NET application. The MAUI app, financial formulas, token settings, controllers and database schema are unchanged. Some pages still use the compatibility-stage MudBlazor dependencies; do not deploy this branch as a finished migration until parity is signed off.
+This describes the feature branch, not a production rollout. Use the copied API in VikashERP.Standalone/backend; the original API and Server solution are separate. The MAUI app, financial formulas, token settings, controllers and database schema are unchanged. Some pages still use the compatibility-stage MudBlazor dependencies; do not deploy this branch as a finished migration until parity is signed off.
 
 ## Build and run
 
 - Use .NET 10 SDK and Node.js 20+ with npm. The separate `VikashERP.Web.Wasm` project uses the lockfile, compiles Tailwind CSS locally via MSBuild, and does not require the Tailwind CDN.
 - Start the existing API with an **isolated database** and its HTTPS development profile. Configure connection strings and JWT signing settings on the API host only. Use a browser-trusted local certificate (for example, `dotnet dev-certs https --trust` where supported).
-- Run `dotnet run --project VikashERP.Web.Wasm --launch-profile https`. The frontend development config points to `https://localhost:7013/`. The WASM HTTPS origin is `https://localhost:7298`; it is separate from the original Server project at `https://localhost:7297`. In the local API environment, configure an unused `Cors__WebOrigins__<index>` entry for `https://localhost:7298` (and for `http://localhost:5091` only if using the WASM HTTP profile). Do not overwrite an existing allowed origin. Adjust the public development API URL if your local API uses another origin.
-- Publish with `dotnet publish VikashERP.Web.Wasm/VikashERP.Web.Wasm.csproj -c Release -o artifacts/vikasherp-web`. Deploy the contents of the resulting `wwwroot` to a static host. The frontend does not need an ASP.NET server process.
+- Run `dotnet run --project VikashERP.Standalone/VikashERP.Web.Wasm --launch-profile https`. The frontend development config points to `https://localhost:7014/`. The WASM HTTPS origin is `https://localhost:7298`; it is separate from the original Server project at `https://localhost:7297`. In the local API environment, configure an unused `Cors__WebOrigins__<index>` entry for `https://localhost:7298` (and for `http://localhost:5091` only if using the WASM HTTP profile). Do not overwrite an existing allowed origin. Adjust the public development API URL if your local API uses another origin.
+- Publish with `dotnet publish VikashERP.Standalone/VikashERP.Web.Wasm/VikashERP.Web.Wasm.csproj -c Release -o artifacts/vikasherp-web`. Deploy the contents of the resulting `wwwroot` to a static host. The frontend does not need an ASP.NET server process.
 
 ## Production configuration
 
