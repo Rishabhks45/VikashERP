@@ -9,6 +9,10 @@
                 {
                     <img class="size-8 object-contain" src="@OrganizationBranding.LogoSrc" alt="" />
                 }
+                else
+                {
+                    <img class="size-8 shrink-0 object-contain" src="@CustomerMarkSrc" alt="" />
+                }
                 @BrandName
             </a>
             <form class="min-w-44 flex-1" @onsubmit="SearchProducts" @onsubmit:preventDefault>
@@ -45,7 +49,7 @@ else
                     }
                     else
                     {
-                        <span class="grid size-8 shrink-0 place-items-center rounded-md bg-[#f2eee6] text-xs font-bold text-[#191918]">VI</span>
+                        <img src="images/brand/vikash-mark-ivory.svg" alt="" class="erp-sidebar-brand-mark" />
                     }
                     <span class="erp-nav-label truncate">@BrandName</span>
                 </a>
@@ -75,6 +79,10 @@ else
 }
 
 @code {
+    private string CustomerMarkSrc => DarkModeService.IsDarkMode
+        ? "images/brand/vikash-mark-ivory.svg"
+        : "images/brand/vikash-mark-black.svg";
+
     private RenderFragment AccountControls => @<div class="flex shrink-0 items-center gap-1.5">
         <button type="button" class="erp-icon-button" aria-label="@(DarkModeService.IsDarkMode ? "Use light mode" : "Use dark mode")" @onclick="ToggleDarkMode">
             <AppIcon Name="@(DarkModeService.IsDarkMode ? "sun" : "moon")" />

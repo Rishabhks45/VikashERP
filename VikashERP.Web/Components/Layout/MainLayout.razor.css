@@ -4,6 +4,7 @@
 .erp-sidebar::-webkit-scrollbar { display: none; }
 .erp-brand { display: flex; justify-content: space-between; align-items: center; min-height: 60px; padding: .75rem; border-bottom: 1px solid var(--erp-nav-divider); }
 .erp-brand-link { color: var(--erp-nav-text); display: flex; min-width: 0; gap: .5rem; align-items: center; font-size: .875rem; font-weight: 700; }
+.erp-sidebar-brand-mark { width: 2rem; height: 2rem; flex: none; object-fit: contain; }
 .erp-sidebar .erp-icon-button { color: var(--erp-nav-text); }
 .erp-sidebar .erp-icon-button:hover { background: var(--erp-nav-selected); }
 .erp-workspace { min-width: 0; }
