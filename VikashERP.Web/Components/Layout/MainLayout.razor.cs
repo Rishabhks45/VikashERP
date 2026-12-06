@@ -20,7 +20,9 @@ public partial class MainLayout : IDisposable
 
     private bool _drawerOpen;
     private bool _sidebarCollapsed;
-    private string BrandName => OrganizationBranding.Current.DisplayName ?? "Vikash Iron & Steel";
+    private string BrandName => string.IsNullOrWhiteSpace(OrganizationBranding.Current.DisplayName)
+        ? "Vikash Iron & Steel"
+        : OrganizationBranding.Current.DisplayName.Trim();
     private string? CurrentSection
     {
         get
