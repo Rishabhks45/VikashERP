@@ -13,7 +13,7 @@
             <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Product catalog</h1>
             <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Manage products, their sizes, thicknesses, and unit conversion rules.</p>
         </div>
-        <a href="products/add" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-600"><AppIcon Name="plus" /> New product</a>
+        <a href="products/add" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary"><AppIcon Name="plus" /> New product</a>
     </header>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-busy="@_isLoading.ToString().ToLowerInvariant()">
@@ -37,7 +37,7 @@
         <div class="border-b border-slate-200 p-4 dark:border-slate-800">
             <label for="products-search" class="mb-1 block text-sm font-medium text-slate-900 dark:text-slate-100">Search products</label>
             <input id="products-search" type="search" placeholder="Name or category" value="@_searchQuery" @oninput="SearchChanged"
-                   class="block min-h-11 w-full max-w-sm rounded-md border border-slate-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />
+                   class="block min-h-11 w-full max-w-sm rounded-md border border-slate-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />
         </div>
 
         @if (_loadFailed)
@@ -89,7 +89,7 @@
                                         <span class="@(product.IsActive ? ActiveBadge : InactiveBadge)">@(product.IsActive ? "Active" : "Inactive")</span>
                                     </td>
                                     <td class="whitespace-nowrap px-3 text-right">
-                                        <a href="@($"products/edit/{product.Id}")" aria-label="@($"Edit {product.Name}")" class="inline-flex min-h-11 items-center px-2 font-medium text-blue-700 hover:underline dark:text-blue-300">Edit</a>
+                                        <a href="@($"products/edit/{product.Id}")" aria-label="@($"Edit {product.Name}")" class="inline-flex min-h-11 items-center px-2 font-medium text-link hover:underline">Edit</a>
                                         <button type="button" disabled="@(_deletingId.HasValue)" aria-label="@($"Delete {product.Name}")" class="min-h-11 px-2 font-medium text-red-700 hover:underline disabled:opacity-50 dark:text-red-300" @onclick="() => DeleteProductAsync(product)">
                                             @(_deletingId == product.Id ? "Deleting…" : "Delete")
                                         </button>
@@ -122,8 +122,8 @@
 </section>
 
 @code {
-    private const string SortButton = "min-h-11 text-left font-semibold hover:underline focus-visible:ring-2 focus-visible:ring-blue-600";
-    private const string PagerButton = "min-h-11 rounded-md border border-slate-300 px-3 font-medium hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-45 dark:border-slate-700 dark:hover:bg-slate-800";
+    private const string SortButton = "min-h-11 text-left font-semibold hover:underline focus-visible:ring-2 focus-visible:ring-primary";
+    private const string PagerButton = "min-h-11 rounded-md border border-slate-300 px-3 font-medium hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-45 dark:border-slate-700 dark:hover:bg-slate-800";
     private const string ActiveBadge = "rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800 dark:bg-green-950 dark:text-green-200";
     private const string InactiveBadge = "rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200";
     private string _searchQuery = string.Empty;

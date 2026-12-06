@@ -112,8 +112,16 @@
         new("Invoice No", x => x.InvoiceNumber, x => x.InvoiceNumber),
         new("Customer", x => x.CustomerName ?? "", x => x.CustomerName),
         new("Amount", x => $"₹{x.TotalAmount:N2}", x => x.TotalAmount, RightAligned: true),
-        new("Status", x => x.Status.ToString(), x => x.Status)
+        new("Status", x => x.Status.ToString(), x => x.Status, ValueClass: x => StatusClass(x.Status))
     ];
+
+    private static string StatusClass(SalesInvoiceStatus status) => status switch
+    {
+        SalesInvoiceStatus.Approved => "sales-status-value text-success-text",
+        SalesInvoiceStatus.Draft => "sales-status-value text-warning-text",
+        SalesInvoiceStatus.Cancelled => "sales-status-value text-danger-text",
+        _ => "sales-status-value text-muted"
+    };
 
     private bool InvalidDateRange => _from.HasValue && _to.HasValue && _from.Value.Date > _to.Value.Date;
 

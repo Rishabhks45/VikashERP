@@ -128,3 +128,14 @@ Next slices: shared table, form and dialog controls; inventory and commercial ed
 - These two Sales screens no longer use MudBlazor markup. Other Web pages
   and shared providers still depend on MudBlazor. No backend, calculation,
   staging or release-branch changes.
+
+## Matte black and warm white
+
+- Staff navigation uses a matte-black rail and a pale marker for the active
+  menu. The work surface stays warm white with charcoal primary buttons.
+- Sign-in, password screens, shared Tailwind components and the transitional
+  MudBlazor palette use neutral controls. The dark-mode setting still works.
+  Sales statuses use separate green, amber and red cues with text labels.
+- Release static publish and isolated browser checks verify the palette
+  values, sign-in, readable dark mode, the 360 px navigation drawer and
+  Sales filters. No release-branch, staging, API or database changes.

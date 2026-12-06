@@ -77,9 +77,9 @@ public class OrganizationBrandingService : IOrganizationBrandingService
         get
         {
             if (HasLoginBackgroundImage)
-                return $"{CssVariables} background-image: linear-gradient(135deg, rgba(15, 23, 42, 0.82), rgba(15, 23, 42, 0.92)), url('{_current.LoginBackgroundUrl}'); background-size: cover; background-position: center;";
+                return $"{CssVariables} background-image: linear-gradient(135deg, rgba(22, 22, 22, 0.82), rgba(22, 22, 22, 0.92)), url('{_current.LoginBackgroundUrl}'); background-size: cover; background-position: center;";
 
-            return $"{CssVariables} background: linear-gradient(160deg, {VikashTheme.ShellSurface} 0%, {VikashTheme.ShellSecondary} 50%, #0b1220 100%);";
+            return $"{CssVariables} background: linear-gradient(160deg, {VikashTheme.ShellSurface} 0%, {VikashTheme.ShellSecondary} 50%, #161616 100%);";
         }
     }
 

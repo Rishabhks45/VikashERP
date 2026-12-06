@@ -26,11 +26,11 @@
     <div class="mb-4">
         <div class="mb-1 flex items-center justify-between gap-4">
             <label for="login-password" class="text-sm font-medium text-slate-900 dark:text-slate-100">Password</label>
-            <a href="forgot-password" class="text-sm font-medium text-blue-700 hover:underline dark:text-blue-300">Forgot password?</a>
+            <a href="forgot-password" class="text-sm font-medium text-link hover:underline">Forgot password?</a>
         </div>
         <div class="relative">
             <InputText id="login-password" type="@(_passwordVisible ? "text" : "password")" class="@(InputClass + " pr-14")" @bind-Value="Model.Password" autocomplete="current-password" required aria-describedby="login-password-error" />
-            <button type="button" @onclick="TogglePasswordVisibility" aria-pressed="@_passwordVisible.ToString().ToLowerInvariant()" class="absolute right-0 top-0 min-h-11 px-3 text-sm font-medium text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-600 dark:text-blue-300">
+            <button type="button" @onclick="TogglePasswordVisibility" aria-pressed="@_passwordVisible.ToString().ToLowerInvariant()" class="absolute right-0 top-0 min-h-11 px-3 text-sm font-medium text-link focus-visible:ring-2 focus-visible:ring-primary">
                 @(_passwordVisible ? "Hide" : "Show")
             </button>
         </div>
@@ -38,17 +38,17 @@
     </div>
 
     <label class="mb-5 flex cursor-pointer items-center gap-2 py-2 text-sm text-slate-800 dark:text-slate-200">
-        <InputCheckbox @bind-Value="Model.RememberMe" class="h-4 w-4 accent-blue-600" />
+        <InputCheckbox @bind-Value="Model.RememberMe" class="h-4 w-4 accent-primary" />
         Keep me signed in
     </label>
 
-    <button type="submit" disabled="@IsLoading" aria-busy="@IsLoading.ToString().ToLowerInvariant()" class="w-full min-h-11 rounded-md bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
+    <button type="submit" disabled="@IsLoading" aria-busy="@IsLoading.ToString().ToLowerInvariant()" class="w-full min-h-11 rounded-md bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
         @(IsLoading ? "Signing in…" : "Sign in")
     </button>
 </EditForm>
 
 @code {
-    private const string InputClass = "block min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100";
+    private const string InputClass = "block min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100";
     private readonly LoginFormModel Model = new();
     private string ErrorMessage = string.Empty;
     private bool IsLoading;

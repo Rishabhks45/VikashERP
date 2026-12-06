@@ -65,7 +65,16 @@
                         <tr @key="item" class="hover:bg-canvas">
                             @foreach (var column in Columns)
                             {
-                                <td class="px-4 py-2 @(column.RightAligned ? "text-right" : "text-left")">@column.Display(item)</td>
+                                <td class="px-4 py-2 @(column.RightAligned ? "text-right" : "text-left")">
+                                    @if (column.ValueClass is null)
+                                    {
+                                        @column.Display(item)
+                                    }
+                                    else
+                                    {
+                                        <span class="@column.ValueClass(item)">@column.Display(item)</span>
+                                    }
+                                </td>
                             }
                             @if (Actions is not null)
                             {

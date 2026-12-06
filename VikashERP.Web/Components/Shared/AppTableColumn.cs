@@ -4,4 +4,5 @@ public sealed record AppTableColumn<T>(
     string Title,
     Func<T, string> Display,
     Func<T, IComparable?> SortValue,
-    bool RightAligned = false);
+    bool RightAligned = false,
+    Func<T, string>? ValueClass = null);

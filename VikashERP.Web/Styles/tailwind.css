@@ -11,11 +11,16 @@
 
 @theme {
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
+  --color-primary: var(--erp-primary);
+  --color-primary-hover: var(--erp-primary-hover);
 }
 
 @theme inline {
+  --color-nav: var(--erp-nav);
+  --color-nav-text: var(--erp-nav-text);
+  --color-nav-muted: var(--erp-nav-muted);
+  --color-nav-divider: var(--erp-nav-divider);
+  --color-nav-selected: var(--erp-nav-selected);
   --color-secondary: var(--erp-secondary);
   --color-canvas: var(--erp-canvas);
   --color-surface: var(--erp-surface);
@@ -34,13 +39,20 @@
 @layer base {
   :root {
     color-scheme: light;
-    --erp-secondary: #475569;
-    --erp-canvas: #f8fafc;
+    --erp-primary: #222221;
+    --erp-primary-hover: #3a3835;
+    --erp-nav: #161616;
+    --erp-nav-text: #f4f2ed;
+    --erp-nav-muted: #bdb9b1;
+    --erp-nav-divider: #353432;
+    --erp-nav-selected: #343432;
+    --erp-secondary: #5b5851;
+    --erp-canvas: #f6f5f2;
     --erp-surface: #ffffff;
-    --erp-line: #e2e8f0;
-    --erp-ink: #0f172a;
-    --erp-muted: #64748b;
-    --erp-link: #1d4ed8;
+    --erp-line: #e2ded7;
+    --erp-ink: #191918;
+    --erp-muted: #5e5b56;
+    --erp-link: #383531;
     --erp-success: #16a34a;
     --erp-warning: #d97706;
     --erp-danger: #dc2626;
@@ -51,13 +63,15 @@
 
   :root.dark {
     color-scheme: dark;
-    --erp-secondary: #cbd5e1;
-    --erp-canvas: #0f172a;
-    --erp-surface: #1e293b;
-    --erp-line: #334155;
-    --erp-ink: #f8fafc;
-    --erp-muted: #94a3b8;
-    --erp-link: #93c5fd;
+    --erp-primary: #696259;
+    --erp-primary-hover: #7b7369;
+    --erp-secondary: #d3cec6;
+    --erp-canvas: #191918;
+    --erp-surface: #242423;
+    --erp-line: #403d39;
+    --erp-ink: #f6f5f2;
+    --erp-muted: #aaa49a;
+    --erp-link: #ede5d6;
     --erp-success: #86efac;
     --erp-warning: #fcd34d;
     --erp-danger: #fca5a5;
