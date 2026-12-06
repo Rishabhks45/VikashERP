@@ -42,3 +42,16 @@ Next slices: shared table, form and dialog controls; inventory and commercial ed
   rounding values. Approval requires a configured godown. The two previously
   reported finance issues are outside this frontend change.
   Browser approval and reload passed with a godown configured in the test DB.
+
+## Suppliers, Brokers and Broker Ledger
+
+- Supplier and broker directories now use a shared native Tailwind table,
+  with search, single-column filtering, sorting and pagination, and accessible
+  browser dialogs for forms.
+- The broker ledger uses native date and broker selection controls, preserving
+  the existing filtered balance calculation. The previous PDF button called
+  an unavailable JavaScript function; Print / Save PDF uses the browser print
+  path instead, showing the statement without navigation or action controls.
+- Supplier and broker delete still return the deleted record on refresh in the
+  existing API. The Web UI warns when it sees the returned record; the API,
+  database rules and financial behavior are unchanged.
