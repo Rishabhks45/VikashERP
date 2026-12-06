@@ -142,133 +142,106 @@
                         }
                     </section>
 
-                    <!-- TRADE LEDGER -->
-                    <div class="sn-card">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div class="sn-card-label mb-0">Trade Ledger</div>
-                            <MudSwitch T="bool" Value="@_isGstApplied" ValueChanged="@((bool v) => OnGstToggled(v))"
-                                       Color="Color.Primary" Label="GST (18%)" Size="Size.Small" />
+                    <section class="mb-4 min-w-0 rounded-lg border border-line bg-surface p-4 text-ink" aria-labelledby="trade-ledger-heading">
+                        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <h2 id="trade-ledger-heading" class="font-semibold">Trade Ledger</h2>
+                            <label class="inline-flex items-center gap-2 text-sm font-medium">
+                                <InputCheckbox class="size-4 accent-primary" @bind-Value="_isGstApplied"
+                                               @bind-Value:after="CalculateTotals" disabled="@_isSaving" />
+                                GST (18%)
+                            </label>
                         </div>
 
-                        <!-- Column Headers -->
-                        <div class="sn-ledger-head">
-                            <span>Resource</span>
-                            <span>Quantity</span>
-                            <span>Rate (₹)</span>
-                            <span>Total (₹)</span>
-                            <span></span>
-                        </div>
-
-                        @foreach (var item in _model.Items)
+                        @for (var index = 0; index < _model.Items.Count; index++)
                         {
-                            <div class="sn-ledger-row">
-                                <!-- Resource -->
-                                <div class="d-flex gap-1">
-                                    <MudSelect T="Guid" Placeholder="Select Resource" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                               Value="@item.SelectedProductId" ValueChanged="@(async (Guid v) => await OnProductChanged(item, v))"
-                                               Style="flex:1; min-width:0;">
-                                        <MudSelectItem T="Guid" Value="Guid.Empty">-- Select Resource --</MudSelectItem>
-                                        @foreach (var p in _products)
-                                        {
-                                            <MudSelectItem T="Guid" Value="@p.Id">@p.Name</MudSelectItem>
-                                        }
-                                    </MudSelect>
+                            var item = _model.Items[index];
+                            var lineNo = index + 1;
+                            <fieldset @key="item" class="mb-3 min-w-0 rounded-md border border-line p-3">
+                                <legend class="px-1 text-sm font-semibold">Line @lineNo</legend>
+                                <div class="grid min-w-0 gap-3 sm:grid-cols-2">
+                                    <label class="grid min-w-0 gap-1 text-sm font-medium">
+                                        Resource
+                                        <InputSelect TValue="Guid" class="@InvoiceFieldClass" Value="@item.SelectedProductId"
+                                                     ValueChanged="@(v => OnProductChanged(item, v))" ValueExpression="@(() => item.SelectedProductId)"
+                                                     disabled="@_isSaving">
+                                            <option value="@Guid.Empty">Select resource</option>
+                                            @foreach (var product in _products)
+                                            {
+                                                <option @key="product.Id" value="@product.Id">@product.Name</option>
+                                            }
+                                        </InputSelect>
+                                    </label>
                                     @if (item.SelectedProductVariants?.Any() == true)
                                     {
-                                        <MudSelect T="Guid" Placeholder="Variant" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                                   Value="@item.VariantId" ValueChanged="@((Guid v) => OnVariantChanged(item, v))"
-                                                   Style="flex:1; min-width:0;">
-                                            <MudSelectItem T="Guid" Value="Guid.Empty">-- Variant --</MudSelectItem>
-                                            @foreach (var v in item.SelectedProductVariants)
-                                            {
-                                                <MudSelectItem T="Guid" Value="@v.Id">@(v.Size == v.Thickness ? v.Size : $"{v.Size} {v.Thickness}")</MudSelectItem>
-                                            }
-                                        </MudSelect>
+                                        <label class="grid min-w-0 gap-1 text-sm font-medium">
+                                            Variant
+                                            <InputSelect TValue="Guid" class="@InvoiceFieldClass" Value="@item.VariantId"
+                                                         ValueChanged="@(v => OnVariantChanged(item, v))" ValueExpression="@(() => item.VariantId)"
+                                                         disabled="@_isSaving">
+                                                <option value="@Guid.Empty">Select variant</option>
+                                                @foreach (var variant in item.SelectedProductVariants)
+                                                {
+                                                    <option @key="variant.Id" value="@variant.Id">@(variant.Size == variant.Thickness ? variant.Size : $"{variant.Size} {variant.Thickness}")</option>
+                                                }
+                                            </InputSelect>
+                                        </label>
                                     }
+                                    <label class="grid min-w-0 gap-1 text-sm font-medium">
+                                        @if (item.RateOn == VikashERP.SharedKernel.Enums.RateOn.Pcs)
+                                        {
+                                            <span>Quantity (PCS)</span>
+                                            <InputNumber TValue="int" class="@InvoiceFieldClass" step="1" Value="@item.QtyPcs"
+                                                         ValueChanged="@(v => OnQtyChanged(item, v))" ValueExpression="@(() => item.QtyPcs)"
+                                                         disabled="@_isSaving" />
+                                        }
+                                        else
+                                        {
+                                            <span>Weight (KG)</span>
+                                            <InputNumber TValue="decimal" class="@InvoiceFieldClass" step="any" Value="@item.WeightKg"
+                                                         ValueChanged="@(v => OnWeightChanged(item, v))" ValueExpression="@(() => item.WeightKg)"
+                                                         disabled="@_isSaving" />
+                                        }
+                                    </label>
+                                    <label class="grid min-w-0 gap-1 text-sm font-medium">
+                                        Rate (₹)
+                                        <InputNumber TValue="decimal" class="@InvoiceFieldClass" step="any" Value="@item.Rate"
+                                                     ValueChanged="@(v => OnRateChanged(item, v))" ValueExpression="@(() => item.Rate)"
+                                                     disabled="@_isSaving" />
+                                    </label>
                                 </div>
-
-                                <!-- Quantity -->
-                                @if (item.RateOn == VikashERP.SharedKernel.Enums.RateOn.Pcs)
-                                {
-                                    <MudNumericField T="int" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                                     HideSpinButtons="true" Value="@item.QtyPcs"
-                                                     ValueChanged="@((int v) => OnQtyChanged(item, v))"
-                                                     Adornment="Adornment.End" AdornmentText="PCS"
-                                                     Class="sn-num quantity-input" />
-                                }
-                                else
-                                {
-                                    <MudNumericField T="decimal" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                                     HideSpinButtons="true" Format="N2" Value="@item.WeightKg"
-                                                     ValueChanged="@((decimal v) => OnWeightChanged(item, v))"
-                                                     Adornment="Adornment.End" AdornmentText="KG"
-                                                     Class="sn-num quantity-input" />
-                                }
-                              
-
-                                <!-- Rate -->
-                                <MudNumericField T="decimal" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                                 HideSpinButtons="true" Format="N2" Value="@item.Rate"
-                                                 ValueChanged="@((decimal v) => OnRateChanged(item, v))"
-                                                 Class="sn-num" />
-
-                                <!-- Total (read-only) -->
-                                <div class="sn-total-cell">
-                                    <span>₹</span>
-                                    <MudNumericField T="decimal" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                                     ReadOnly="true" HideSpinButtons="true" Format="N0"
-                                                     Value="@item.TotalPrice" Class="sn-num" />
+                                <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                                    <output class="text-sm font-semibold tabular-nums" aria-live="polite">Line total: ₹@item.TotalPrice.ToString("N0")</output>
+                                    <AppButton Secondary Disabled="@_isSaving" OnClick="@(() => RemoveItem(item))"
+                                               aria-label="@($"Remove line {lineNo}")"><AppIcon Name="trash" /> Remove</AppButton>
                                 </div>
-
-                                <!-- Delete -->
-                                <div class="d-flex align-items-center justify-content-center">
-                                    <MudIconButton Icon="@Icons.Material.Outlined.Delete"
-                                                   Color="Color.Error" Size="Size.Small"
-                                                   OnClick="@(() => RemoveItem(item))" />
-                                </div>
-                            </div>
+                            </fieldset>
                         }
 
-                        <!-- Insert Line -->
-                        <MudButton FullWidth="true" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Add"
-                                   Color="Color.Primary" Class="sn-insert-btn mt-3" ButtonType="ButtonType.Button"
-                                   OnClick="AddItem">
-                            Insert Line
-                        </MudButton>
-                    </div>
+                        @if (_model.Items.Count == 0)
+                        {
+                            <p class="mb-3 text-sm text-muted">No invoice lines yet.</p>
+                        }
+                        <AppButton Secondary Disabled="@_isSaving" OnClick="AddItem"><AppIcon Name="plus" /> Insert line</AppButton>
+                    </section>
 
-                    <!-- OPERATIONAL LOGISTICS -->
-                    <div class="sn-card">
-                        <div class="sn-card-label">Operational Logistics</div>
-                        <MudGrid Spacing="3">
-                            <MudItem xs="12" md="6">
-                                <MudNumericField T="decimal" Label="Bhada (₹)"
-                                                 Variant="Variant.Outlined" Margin="Margin.Dense"
-                                                 HideSpinButtons="true"
-                                                 Value="@_model.FreightCharge"
-                                                 ValueChanged="@((decimal v) => { _model.FreightCharge = v; CalculateTotals(); })" />
-                            </MudItem>
-                            <MudItem xs="12" md="6">
-                                <MudTextField Label="GSTIN / Remarks"
-                                              Variant="Variant.Outlined" Margin="Margin.Dense"
-                                              @bind-Value="_model.Remarks"
-                                              Placeholder="Enter GSTIN or remarks (optional)" />
-                            </MudItem>
-                        </MudGrid>
-                    </div>
+                    <section class="mb-4 min-w-0 rounded-lg border border-line bg-surface p-4 text-ink" aria-labelledby="invoice-logistics-heading">
+                        <h2 id="invoice-logistics-heading" class="mb-3 font-semibold">Operational Logistics</h2>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <label class="grid min-w-0 gap-1 text-sm font-medium">
+                                Bhada (₹)
+                                <InputNumber class="@InvoiceFieldClass" step="any" @bind-Value="_model.FreightCharge"
+                                             @bind-Value:after="CalculateTotals" disabled="@_isSaving" />
+                            </label>
+                            <label class="grid min-w-0 gap-1 text-sm font-medium">
+                                GSTIN / Remarks
+                                <InputText class="@InvoiceFieldClass" @bind-Value="_model.Remarks" disabled="@_isSaving" />
+                            </label>
+                        </div>
+                    </section>
 
-                    <!-- ACTION BUTTONS -->
-                    <div class="d-flex gap-3 mb-4">
-                        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled"
-                                   StartIcon="@Icons.Material.Filled.Check"
-                                   Class="g-btn-commit" Disabled="@_isSaving">
-                            @(_isSaving ? "Processing..." : "COMMIT")
-                        </MudButton>
-                        <MudButton Variant="Variant.Outlined"
-                                   StartIcon="@Icons.Material.Filled.Folder"
-                                   Class="g-btn-archive" OnClick="SaveAsDraftAsync" Disabled="@_isSaving">
-                            ARCHIVE
-                        </MudButton>
+                    <div class="mb-4 flex flex-wrap gap-3">
+                        <AppButton Type="submit" Loading="@_isSaving">Commit</AppButton>
+                        <AppButton Secondary Disabled="@_isSaving" OnClick="SaveAsDraftAsync">Archive</AppButton>
                     </div>
 
                     <!-- PENDING DRAFTS -->
@@ -574,7 +547,11 @@
         if (pid != Guid.Empty)
         {
             var p = await ProductService.GetProductByIdAsync(pid);
-            if (p != null) { item.SelectedProductVariants = p.Variants; item.RateOn = p.SellingUnit; }
+            if (p != null && item.SelectedProductId == pid && _model.Items.Contains(item))
+            {
+                item.SelectedProductVariants = p.Variants;
+                item.RateOn = p.SellingUnit;
+            }
         }
     }
 
@@ -610,7 +587,6 @@
         UpdateModelPaymentInfo();
     }
 
-    private void OnGstToggled(bool v) { _isGstApplied = v; CalculateTotals(); }
     private void SetFullCash() { _cashPayment = _model.TotalAmount; _acPayment = 0; UpdateModelPaymentInfo(); }
     private void SetFullAC() { _cashPayment = 0; _acPayment = _model.TotalAmount; UpdateModelPaymentInfo(); }
 

@@ -100,3 +100,15 @@ Next slices: shared table, form and dialog controls; inventory and commercial ed
   default freight, backdated-save guard, retail optional fields and a 360 px
   panel layout. The Trade Ledger line inputs and remaining legacy blocks
   still require migration.
+
+## Sales invoice Trade Ledger
+
+- Product and variant selection, KG/PCS quantities, rate and freight inputs,
+  line totals, GST toggle, remarks and draft/commit actions now use Tailwind
+  controls. The calculation and API submission code is unchanged.
+- Real browser/API/PostgreSQL verification covered adding and removing rows,
+  exact tax and rounding, draft save and reload, approval, and two correct
+  stock postings for the two active lines. The two-line fixture totaled
+  ₹558 with ₹100 paid and ₹458 due.
+- The draft queue, audit summary, UPI display and footer still contain legacy
+  markup. Production and the staging release branch were not changed.
