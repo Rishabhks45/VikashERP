@@ -21,7 +21,7 @@ public class SalesRepository : Repository<Invoice>, ISalesRepository
     {
         return await _context.Invoices
             .Include(x => x.Customer)
-            .Include(x => x.Items)
+            .Include(x => x.Items.Where(item => !item.IsDeleted))
             .OrderByDescending(x => x.CreatedAt)
             .ToListAsync(cancellationToken);
     }
@@ -30,7 +30,7 @@ public class SalesRepository : Repository<Invoice>, ISalesRepository
     {
         return await _context.Invoices
             .Include(x => x.Customer)
-            .Include(x => x.Items)
+            .Include(x => x.Items.Where(item => !item.IsDeleted))
                 .ThenInclude(i => i.Variant)
                     .ThenInclude(v => v.Product)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
@@ -96,7 +96,7 @@ public class SalesRepository : Repository<Invoice>, ISalesRepository
             invoice.Customer.CurrentBalance = newBalance;
 
             // 2. Post to Stock Ledger (Outward)
-            foreach (var item in invoice.Items)
+            foreach (var item in invoice.Items.Where(item => !item.IsDeleted))
             {
                 var defaultGodown = await _context.Godowns.FirstOrDefaultAsync(cancellationToken);
                 if (defaultGodown == null) throw new Exception("No Godown found in the system. Please create a Godown first.");
@@ -188,7 +188,9 @@ public class SalesService : ISalesService
         existingInvoice.UpdatedAt = DateTime.UtcNow;
 
         // Delete existing items directly to avoid navigation property tracking issues
-        var existingItems = await _context.InvoiceItems.Where(i => i.InvoiceId == id).ToListAsync(cancellationToken);
+        var existingItems = await _context.InvoiceItems
+            .Where(item => item.InvoiceId == id && !item.IsDeleted)
+            .ToListAsync(cancellationToken);
         _context.InvoiceItems.RemoveRange(existingItems);
         
         // Add new items directly

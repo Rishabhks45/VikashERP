@@ -75,8 +75,17 @@ Next slices: shared table, form and dialog controls; inventory and commercial ed
   due decisions and API payload are unchanged. Cancel and Escape do not save.
 - The real API persisted mixed payments and the existing write-off behavior
   on isolated draft updates. This slice does not certify draft editing end to
-  end: reloading after an archive also exposes a baseline duplicate-line bug.
+  end: reloading after an archive exposed a baseline duplicate-line bug. The separately approved backend fix below resolves that issue.
 - The rest of the editor, approval, and post-approval payment flows remain
   outside this UI slice. See BUSINESS_LOGIC_ISSUES.md before signing off sales.
 - The editor now reports an approval rejection rather than a success toast.
   It uses the existing API result and does not change approval requirements.
+
+## Approved backend correction: Sales invoice lines
+
+- Sales reads and stock posting exclude replaced rows that are marked deleted,
+  and ordinary edits preserve existing rows as audit history. No database
+  migration, roles, or financial formulas changed.
+- On a disposable PostgreSQL database, the real API passed two edits, invoice
+  PDF generation, and approval. Exactly one stock movement posted (−5 PCS and
+  −10 KG); ₹250 total, ₹75 paid and ₹175 due were unchanged.
