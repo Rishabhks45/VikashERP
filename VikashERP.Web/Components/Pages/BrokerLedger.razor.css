@@ -100,7 +100,7 @@
 
 /* Accents */
 .accent-blue {
-    background: var(--erp-primary);
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
     box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
 }
 

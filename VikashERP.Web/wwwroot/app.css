@@ -4,7 +4,7 @@ body {
     padding: 0;
     font-family: 'Roboto', sans-serif;
     -webkit-font-smoothing: antialiased;
-    background-color: var(--erp-canvas, #f6f5f2);
+    background-color: var(--mud-palette-background, #f8fafc);
 }
 
 /* Fallback for dark mode before theme variables load or for general safety */
@@ -12,7 +12,7 @@ html.mud-theme-dark,
 html.mud-theme-dark body,
 html:has(.app-dark-mode),
 body:has(.app-dark-mode) {
-    background-color: var(--erp-canvas, #191918) !important;
+    background-color: var(--mud-palette-background, #0b1220) !important;
 }
 
 html.email-panel-open,
@@ -47,14 +47,15 @@ html.email-panel-open .email-slide-panel-body {
     font-size: 0.8rem !important;
 }
 
-@layer base {
-    a, .btn-link { color: var(--erp-link); }
+a,
+.btn-link {
+    color: #006bb7;
 }
 
 .btn-primary {
     color: #fff;
-    background-color: var(--erp-primary);
-    border-color: var(--erp-primary);
+    background-color: #1b6ec2;
+    border-color: #1861ac;
 }
 
 .btn:focus,
@@ -62,7 +63,7 @@ html.email-panel-open .email-slide-panel-body {
 .btn-link.nav-link:focus,
 .form-control:focus,
 .form-check-input:focus {
-    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--erp-primary);
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
 .content {
@@ -151,7 +152,7 @@ h1:focus {
     right: -10%;
     width: 450px;
     height: 450px;
-    background: radial-gradient(circle, color-mix(in srgb, var(--org-primary, #222221) 15%, transparent) 0%, transparent 70%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--org-primary, #6366f1) 15%, transparent) 0%, transparent 70%);
     border-radius: 50%;
     pointer-events: none;
 }
@@ -163,7 +164,7 @@ h1:focus {
     left: -10%;
     width: 350px;
     height: 350px;
-    background: radial-gradient(circle, color-mix(in srgb, var(--org-accent, #eae5d9) 12%, transparent) 0%, transparent 70%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--org-accent, #8b5cf6) 12%, transparent) 0%, transparent 70%);
     border-radius: 50%;
     pointer-events: none;
 }
@@ -361,13 +362,13 @@ h1:focus {
 .forgot-link {
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--erp-link);
+    color: #6366f1;
     text-decoration: none;
     transition: color 0.15s ease;
 }
 
 .forgot-link:hover {
-    color: var(--erp-link);
+    color: #4f46e5;
     text-decoration: underline;
 }
 
@@ -546,8 +547,8 @@ h1:focus {
 }
 
 .accent-blue {
-    background: var(--erp-canvas);
-    color: var(--erp-link);
+    background: #dbeafe;
+    color: #1d4ed8;
 }
 
 .dashboard-kpi-body {
@@ -626,7 +627,7 @@ h1:focus {
 }
 
 .dashboard-panel-icon {
-    color: var(--erp-link);
+    color: #1d4ed8;
 }
 
 .dashboard-panel-icon.warning {
@@ -822,8 +823,8 @@ h1:focus {
 }
 
 .chip-info {
-    background: var(--erp-canvas) !important;
-    color: var(--erp-link) !important;
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
 }
 
 .app-dark-mode {
@@ -831,7 +832,7 @@ h1:focus {
 }
 
 .app-dark-mode .app-main {
-    background: var(--erp-canvas) !important;
+    background: #0b1220 !important;
 }
 
 .app-dark-mode .app-page,
@@ -875,7 +876,7 @@ h1:focus {
 
 .app-dark-mode .revenue-track,
 .app-dark-mode .invoice-table .mud-table-head {
-    background: var(--erp-canvas) !important;
+    background: #0b1220 !important;
 }
 
 .app-dark-mode .invoice-table .mud-table-cell,
@@ -960,25 +961,28 @@ h1:focus {
 
 /* Text gradient */
 .text-gradient {
-    color: var(--erp-ink);
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
     font-weight: 700;
 }
 
 /* Action button */
 .btn-action {
-    background: var(--erp-primary);
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
     border: none;
     color: #fff;
     padding: 0.5rem 1.25rem;
     border-radius: 0.6rem;
     font-weight: 500;
     transition: all 0.2s ease;
-    box-shadow: 0 2px 12px rgb(22 22 22 / .15);
+    box-shadow: 0 2px 12px rgba(99, 102, 241, 0.35);
 }
 
 .btn-action:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 20px rgb(22 22 22 / .23);
+    box-shadow: 0 4px 20px rgba(99, 102, 241, 0.5);
     color: #fff;
 }
 
@@ -1042,7 +1046,7 @@ h1:focus {
     background-color: rgba(148, 163, 184, 0.12) !important;
 }
 .bg-primary-subtle {
-    background-color: rgb(22 22 22 / .12) !important;
+    background-color: rgba(99, 102, 241, 0.12) !important;
 }
 
 /* Card header/footer subtle borders */
@@ -1082,8 +1086,8 @@ h1:focus {
 }
 
 .auth-right .mud-input-outlined.mud-input-focused {
-    border-color: var(--org-primary, #222221) !important;
-    box-shadow: 0 0 0 3px rgb(22 22 22 / .12);
+    border-color: var(--org-primary, #6366f1) !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
 }
 
 .auth-right .mud-input-adornment {
@@ -1114,13 +1118,13 @@ h1:focus {
 /* ── CSS Custom Properties ──────────────────────────────── */
 :root {
     /* COMMIT / NEW TRANSACTION */
-    --clr-commit: var(--erp-primary);
-    --clr-commit-hover: var(--erp-primary-hover);
+    --clr-commit:          #6366F1;
+    --clr-commit-hover:    #4F46E5;
     --clr-commit-text:     #FFFFFF;
 
     /* EXPORT */
-    --clr-export: var(--erp-primary);
-    --clr-export-hover: var(--erp-primary-hover);
+    --clr-export:          #8B5CF6;
+    --clr-export-hover:    #7C3AED;
 
     /* RETAIL SALE (KHUDRA) */
     --clr-khudra:          #F59E0B;

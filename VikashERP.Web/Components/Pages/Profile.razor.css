@@ -61,7 +61,7 @@
     align-items: center;
     justify-content: center;
     font-size: 3rem;
-    background: var(--erp-primary);
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #06b6d4 100%);
     color: #ffffff;
     font-family: var(--mud-typography-h1-font-family);
     font-weight: 800;
@@ -125,8 +125,8 @@
 }
 
 .role-badge {
-    background-color: var(--erp-canvas);
-    color: var(--erp-link);
+    background-color: rgba(37, 99, 235, 0.15);
+    color: #3b82f6;
     font-weight: 800;
     font-size: 0.65rem;
     letter-spacing: 0.1em;
@@ -134,7 +134,7 @@
     padding: 6px 14px;
     border-radius: 100px;
     display: inline-block;
-    border: 1px solid var(--erp-line);
+    border: 1px solid rgba(37, 99, 235, 0.25);
 }
 
 /* Detail Rows */
@@ -162,14 +162,14 @@
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background-color: var(--erp-canvas);
-    color: var(--erp-link);
+    background-color: rgba(37, 99, 235, 0.1);
+    color: #3b82f6;
     flex-shrink: 0;
 }
 
 ::deep .detail-icon-backdrop .mud-icon-root {
     font-size: 1.25rem !important;
-    color: var(--erp-link) !important;
+    color: #3b82f6 !important;
 }
 
 .detail-info {
@@ -304,7 +304,7 @@
 /* Tip Card */
 .tip-card {
     background: linear-gradient(135deg, rgba(37, 99, 235, 0.06) 0%, rgba(30, 41, 59, 0.05) 100%);
-    border: 1px solid var(--erp-canvas);
+    border: 1px solid rgba(37, 99, 235, 0.15);
     border-radius: 16px;
     padding: 16px;
     display: flex;
@@ -360,13 +360,13 @@
 }
 
 .glowing-shield {
-    filter: drop-shadow(0 0 10px var(--erp-line));
+    filter: drop-shadow(0 0 10px rgba(37, 99, 235, 0.25));
     animation: shieldGlow 3s ease-in-out infinite;
 }
 
 @keyframes shieldGlow {
     0%, 100% {
-        filter: drop-shadow(0 0 6px var(--erp-canvas));
+        filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.15));
         transform: scale(1);
     }
     50% {

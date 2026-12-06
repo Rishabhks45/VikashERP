@@ -1,6 +1,5 @@
 using System.Net.Http.Json;
 using VikashERP.Web.Helpers;
-using VikashERP.Web.Auth;
 using VikashERP.Web.Models;
 using VikashERP.Web.Services.Interfaces;
 
@@ -8,18 +7,18 @@ namespace VikashERP.Web.Services;
 
 public class TimezoneService : ITimezoneService
 {
-    private readonly BrowserAuthenticationStateProvider _auth;
+    private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly HttpClient _httpClient;
 
-    public TimezoneService(BrowserAuthenticationStateProvider auth, IHttpClientFactory httpClientFactory)
+    public TimezoneService(IHttpContextAccessor httpContextAccessor, IHttpClientFactory httpClientFactory)
     {
-        _auth = auth;
+        _httpContextAccessor = httpContextAccessor;
         _httpClient = httpClientFactory.CreateClient("VikashERP.Api");
     }
 
     public string GetIanaId()
     {
-        var claim = _auth.User.FindFirst("timezone_iana")?.Value;
+        var claim = _httpContextAccessor.HttpContext?.User?.FindFirst("timezone_iana")?.Value;
         return string.IsNullOrWhiteSpace(claim) ? DateFormatHelper.DefaultIanaId : claim;
     }
 

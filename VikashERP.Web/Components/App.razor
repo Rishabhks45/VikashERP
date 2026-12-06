@@ -1,5 +1,40 @@
-<AuthBootstrap>
-    <AppProviders>
-        <Routes />
-    </AppProviders>
-</AuthBootstrap>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vikash ERP</title>
+    <base href="/" />
+    <ResourcePreloader />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet" />
+    <link href="_content/Cropper.Blazor/cropper.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["VikashERP.Web.styles.css"]" />
+    <ImportMap />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <HeadOutlet />
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('vikash-dark-mode') === 'true') {
+                    document.documentElement.classList.add('mud-theme-dark');
+                    document.documentElement.style.colorScheme = 'dark';
+                }
+            } catch (e) { }
+        })();
+    </script>
+</head>
+
+<body>
+    <Routes @rendermode="InteractiveServer" />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+    <script src="_content/Cropper.Blazor/cropper.min.js"></script>
+    <script src="js/file-helper.js"></script>
+</body>
+
+</html>

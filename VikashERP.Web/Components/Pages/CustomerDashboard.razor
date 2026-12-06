@@ -6,8 +6,9 @@
 @using VikashERP.Web.Services.Interfaces
 @inject IDarkModeService DarkModeService
 @inject IProductWebService ProductService
-@inject INotificationService Snackbar
+@inject ISnackbar Snackbar
 @inject NavigationManager NavigationManager
+@rendermode InteractiveServer
 
 <PageTitle>Customer Storefront & Portal - Vikash Iron & Steel</PageTitle>
 
@@ -498,7 +499,7 @@
                                                     </td>
                                                     <td style="text-align: right;">
                                                         <div style="display: inline-flex; gap: 6px; justify-content: flex-end; align-items: center;">
-                                                            <button class="btn-card-cart" style="padding: 4px 8px; border-radius: 4px; background: var(--erp-primary); color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Add to Cart" @onclick="() => AddToCart(prod.Name)">
+                                                            <button class="btn-card-cart" style="padding: 4px 8px; border-radius: 4px; background: #2563eb; color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Add to Cart" @onclick="() => AddToCart(prod.Name)">
                                                                 <MudIcon Icon="@Icons.Material.Filled.AddShoppingCart" Size="Size.Small" />
                                                             </button>
                                                             <button class="btn-wishlist-delete-table" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 4px; background: rgba(239, 68, 68, 0.1); color: #ef4444; border: none; cursor: pointer; transition: all 0.2s;" title="Remove from Wishlist" @onclick="() => ToggleWishlist(prod.Name)">
@@ -825,7 +826,7 @@
                 </div>
                 <div class="meta-box">
                     <span class="meta-box-lbl">Base Price</span>
-                    <span class="meta-box-val" style="font-size:0.75rem; color:var(--erp-ink);">₹ @_selectedProduct.Price.ToString("N0")</span>
+                    <span class="meta-box-val" style="font-size:0.75rem; color:#2563eb;">₹ @_selectedProduct.Price.ToString("N0")</span>
                 </div>
                 <div class="meta-box">
                     <span class="meta-box-lbl">Status</span>
@@ -1042,7 +1043,7 @@
 
     private void ApplyFiltersTrigger()
     {
-        Snackbar.Success("Filters Applied Successfully.");
+        Snackbar.Add("Filters Applied Successfully.", Severity.Success);
     }
 
     private void ResetFilters()
@@ -1055,7 +1056,7 @@
         _maxPrice = 100000;
         _searchQuery = string.Empty;
         _showWishlistOnly = false;
-        Snackbar.Info("All Filters Reset.");
+        Snackbar.Add("All Filters Reset.", Severity.Info);
     }
 
     private List<CustomerProduct> FilteredCatalogProducts
@@ -1120,24 +1121,24 @@
         if (_wishlistedProductNames.Contains(name))
         {
             _wishlistedProductNames.Remove(name);
-            Snackbar.Info($"{name} removed from your wishlist.");
+            Snackbar.Add($"{name} removed from your wishlist.", Severity.Info);
         }
         else
         {
             _wishlistedProductNames.Add(name);
-            Snackbar.Success($"{name} added to your wishlist.");
+            Snackbar.Add($"{name} added to your wishlist.", Severity.Success);
         }
     }
 
     private void AddToCart(string name)
     {
         _cartCount++;
-        Snackbar.Success($"{name} added to your inquiry cart.");
+        Snackbar.Add($"{name} added to your inquiry cart.", Severity.Success);
     }
 
     private void OpenCartInfo()
     {
-        Snackbar.Info($"Your cart has {_cartCount} inquiry items. Proceeding to Request Quote.");
+        Snackbar.Add($"Your cart has {_cartCount} inquiry items. Proceeding to Request Quote.", Severity.Info);
         ToggleTab("rfq");
     }
 
@@ -1179,23 +1180,23 @@
     {
         _quoteSubmitted = true;
         _randomRfqId = Random.Shared.Next(1000, 9999);
-        Snackbar.Success("Bulk Quotation RFQ Generated Successfully.");
+        Snackbar.Add("Bulk Quotation RFQ Generated Successfully.", Severity.Success);
     }
 
     private void MakePaymentSim()
     {
-        Snackbar.Info("Redirecting to secured gateway for payment of ₹1,24,500...");
+        Snackbar.Add("Redirecting to secured gateway for payment of ₹1,24,500...", Severity.Info);
     }
 
     private void DownloadLedgerSim()
     {
-        Snackbar.Success("Downloading credit statement ledger PDF...");
+        Snackbar.Add("Downloading credit statement ledger PDF...", Severity.Success);
     }
 
     private void ScrollToProducts()
     {
         // Smooth scroll fallback via dialog alert or state change
-        Snackbar.Info("Browsing steel products catalog below.");
+        Snackbar.Add("Browsing steel products catalog below.", Severity.Info);
     }
 
     private void Logout()

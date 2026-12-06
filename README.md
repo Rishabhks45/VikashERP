@@ -6,7 +6,8 @@ Development workspace for the Vikash Iron & Steel ERP platform.
 
 - `VikashERP.sln` - Visual Studio solution for the active .NET projects.
 - `backend/` - ASP.NET Core API and Clean Architecture backend layers.
-- `VikashERP.Web/` - Blazor Server admin/front-office web app using MudBlazor.
+- `VikashERP.Web/` - original Blazor Server admin/front-office web app using MudBlazor.
+- `VikashERP.Web.Wasm/` - separate standalone Blazor WebAssembly app with Tailwind CSS. Both projects are in `VikashERP.sln`; see [WASM build and hosting](WASM_DEPLOYMENT.md).
 - `mobile-app/` - .NET MAUI mobile application shell.
 - `database/` - Database schema blueprint and incremental SQL scripts.
 - `docs/` - Architecture notes, workspace structure, and diagrams.

@@ -1,26 +1,33 @@
-<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
-    <Found Context="routeData">
-        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
-            <Authorizing>
-                <SessionLoading />
-            </Authorizing>
-            <NotAuthorized>
-                @if (context.User.Identity?.IsAuthenticated == true)
-                {
-                    <LayoutView Layout="typeof(Layout.MainLayout)">
-                        <section class="mx-auto max-w-lg rounded-xl border border-line bg-surface p-6">
-                            <h1 class="text-xl font-semibold text-ink">Access denied</h1>
-                            <p class="mt-2 text-sm text-muted">Your account does not have permission to view this page.</p>
-                            <a href="/account/logout" class="mt-4 inline-flex text-sm font-semibold text-link">Log out</a>
-                        </section>
-                    </LayoutView>
-                }
-                else
-                {
-                    <RedirectToLogin />
-                }
-            </NotAuthorized>
-        </AuthorizeRouteView>
-        <FocusOnNavigate RouteData="routeData" Selector="h1" />
-    </Found>
-</Router>
+<AppProviders>
+<CascadingAuthenticationState>
+    <Router AppAssembly="typeof(Program).Assembly">
+        <Found Context="routeData">
+            <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+                <NotAuthorized>
+                    @if (context.User.Identity?.IsAuthenticated == true)
+                    {
+                        <LayoutView Layout="typeof(Layout.MainLayout)">
+                            <div style="padding: 2rem; text-align: center;">
+                                <h2>Access Denied</h2>
+                                <p>You do not have permission to view this page.</p>
+                                <a href="/account/logout">Logout</a>
+                            </div>
+                        </LayoutView>
+                    }
+                    else
+                    {
+                        <RedirectToLogin />
+                    }
+                </NotAuthorized>
+            </AuthorizeRouteView>
+            <FocusOnNavigate RouteData="routeData" Selector="h1" />
+        </Found>
+        <NotFound>
+            <PageTitle>Not found</PageTitle>
+            <LayoutView Layout="typeof(Layout.MainLayout)">
+                <p role="alert">Sorry, there's nothing at this address.</p>
+            </LayoutView>
+        </NotFound>
+    </Router>
+</CascadingAuthenticationState>
+</AppProviders>

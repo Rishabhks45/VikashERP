@@ -5,10 +5,10 @@ namespace VikashERP.Web;
 public static class VikashTheme
 {
     /// <summary>Fixed app shell palette (login panel, sidebar accents, MudBlazor theme).</summary>
-    public const string ShellPrimary = "#222221";
-    public const string ShellSecondary = "#161616";
-    public const string ShellSurface = "#242423";
-    public const string ShellAccent = "#eae5d9";
+    public const string ShellPrimary = "#6366f1";
+    public const string ShellSecondary = "#0f172a";
+    public const string ShellSurface = "#1e293b";
+    public const string ShellAccent = "#818cf8";
 
     public static MudTheme DefaultTheme => CreateTheme(ShellPrimary, ShellSecondary);
 
@@ -25,36 +25,36 @@ public static class VikashTheme
                 Primary = primary,
                 Secondary = secondary,
                 AppbarBackground = "#ffffff",
-                AppbarText = "#403d39",
-                Background = "#f6f5f2",
+                AppbarText = "#334155",
+                Background = "#f8fafc",
                 Surface = "#ffffff",
-                TextPrimary = "#191918",
-                TextSecondary = "#5e5b56",
-                Divider = "#e2ded7",
-                LinesDefault = "#e2ded7",
-                TableLines = "#e2ded7",
+                TextPrimary = "#0f172a",
+                TextSecondary = "#64748b",
+                Divider = "#e2e8f0",
+                LinesDefault = "#e2e8f0",
+                TableLines = "#e2e8f0",
                 DrawerBackground = secondary,
-                DrawerText = "#e2ded7",
-                DrawerIcon = "#aaa49a",
-                ActionDefault = "#5e5b56"
+                DrawerText = "#e2e8f0",
+                DrawerIcon = "#94a3b8",
+                ActionDefault = "#64748b"
             },
             PaletteDark = new PaletteDark
             {
                 Primary = primaryDark,
-                Secondary = "#aaa49a",
-                AppbarBackground = ShellSurface,
-                AppbarText = "#efede7",
-                Background = "#191918",
-                Surface = ShellSurface,
-                TextPrimary = "#f1eee7",
-                TextSecondary = "#aaa49a",
-                Divider = "#403d39",
-                LinesDefault = "#403d39",
-                TableLines = "#403d39",
+                Secondary = "#94a3b8",
+                AppbarBackground = secondary,
+                AppbarText = "#f1f5f9",
+                Background = "#0b1220",
+                Surface = secondary,
+                TextPrimary = "#f8fafc",
+                TextSecondary = "#94a3b8",
+                Divider = "#334155",
+                LinesDefault = "#334155",
+                TableLines = "#334155",
                 DrawerBackground = secondary,
-                DrawerText = "#e2ded7",
-                DrawerIcon = "#aaa49a",
-                ActionDefault = "#d3cec6"
+                DrawerText = "#e2e8f0",
+                DrawerIcon = "#94a3b8",
+                ActionDefault = "#cbd5e1"
             },
             LayoutProperties = new LayoutProperties
             {
@@ -72,7 +72,7 @@ public static class VikashTheme
     private static string Lighten(string hex, double amount)
     {
         if (!TryParseHex(hex, out var r, out var g, out var b))
-            return "#696259";
+            return "#a78bfa";
 
         r = (int)Math.Min(255, r + 255 * amount);
         g = (int)Math.Min(255, g + 255 * amount);

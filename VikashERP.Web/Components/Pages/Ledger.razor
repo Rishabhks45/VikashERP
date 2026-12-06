@@ -7,7 +7,8 @@
 @inject ICustomerWebService CustomerService
 @inject IOrganizationBrandingService BrandingService
 @inject IJSRuntime JSRuntime
-@inject INotificationService Snackbar
+@inject ISnackbar Snackbar
+@rendermode InteractiveServer
 
 <PageTitle>Customer Ledger Statement</PageTitle>
 
@@ -297,7 +298,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Error($"Error loading customers: {ex.Message}");
+            Snackbar.Add($"Error loading customers: {ex.Message}", Severity.Error);
         }
     }
 
@@ -395,7 +396,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Error($"Error fetching ledger data: {ex.Message}");
+            Snackbar.Add($"Error fetching ledger data: {ex.Message}", Severity.Error);
         }
         finally
         {
@@ -434,12 +435,12 @@
             }
             else
             {
-                Snackbar.Error("Failed to generate PDF.");
+                Snackbar.Add("Failed to generate PDF.", Severity.Error);
             }
         }
         catch (Exception ex)
         {
-            Snackbar.Error($"Error: {ex.Message}");
+            Snackbar.Add($"Error: {ex.Message}", Severity.Error);
         }
         finally
         {

@@ -1,13 +1,23 @@
+using MudBlazor;
 using VikashERP.Web.Services.Interfaces;
 
 namespace VikashERP.Web.Services;
 
-public sealed class NotificationService : INotificationService
+public class NotificationService : INotificationService
 {
-    public event Action<string, NotificationKind>? Published;
+    private readonly ISnackbar _snackbar;
 
-    public void Success(string message) => Published?.Invoke(message, NotificationKind.Success);
-    public void Warning(string message) => Published?.Invoke(message, NotificationKind.Warning);
-    public void Error(string message) => Published?.Invoke(message, NotificationKind.Error);
-    public void Info(string message) => Published?.Invoke(message, NotificationKind.Info);
+    public NotificationService(ISnackbar snackbar)
+    {
+        _snackbar = snackbar;
+    }
+
+    public void Success(string message) =>
+        _snackbar.Add(message, Severity.Success);
+
+    public void Warning(string message) =>
+        _snackbar.Add(message, Severity.Warning);
+
+    public void Error(string message) =>
+        _snackbar.Add(message, Severity.Error);
 }

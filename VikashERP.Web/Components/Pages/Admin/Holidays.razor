@@ -8,6 +8,7 @@
 @inject IHolidayWebService HolidayWebService
 @inject INotificationService NotificationService
 @inject IJSRuntime JSRuntime
+@rendermode InteractiveServer
 
 <PageTitle>Holiday Calendar - The Iron Ledger</PageTitle>
 
@@ -15,9 +16,9 @@
 
 <style>
     .calendar-container {
-        border: 1px solid var(--erp-line);
+        border: 1px solid var(--mud-palette-divider);
         border-radius: 12px;
-        background: var(--erp-surface);
+        background: var(--mud-palette-surface);
         padding: 24px;
         box-shadow: 0 4px 20px rgba(0,0,0,0.03);
     }
@@ -46,7 +47,7 @@
     .calendar-month-year {
         font-size: 1.5rem;
         font-weight: 800;
-        color: var(--erp-ink);
+        color: var(--mud-palette-text-primary);
         letter-spacing: -0.5px;
         margin: 0;
     }
@@ -59,9 +60,9 @@
     
     .calendar-nav-btn {
         border-radius: 8px !important;
-        border: 1px solid var(--erp-line) !important;
-        color: var(--erp-ink) !important;
-        background: var(--erp-surface) !important;
+        border: 1px solid var(--mud-palette-lines-default) !important;
+        color: var(--mud-palette-text-primary) !important;
+        background: var(--mud-palette-surface) !important;
         text-transform: none !important;
         font-weight: 600 !important;
     }
@@ -77,7 +78,7 @@
     
     .calendar-grid {
         display: grid;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-template-columns: repeat(7, 1fr);
         gap: 8px;
     }
     
@@ -85,20 +86,20 @@
         text-align: center;
         font-size: 0.72rem;
         font-weight: 800;
-        color: var(--erp-muted);
+        color: var(--mud-palette-text-secondary);
         padding: 8px 0;
         letter-spacing: 1px;
         text-transform: uppercase;
-        border-bottom: 2px solid var(--erp-line);
+        border-bottom: 2px solid var(--mud-palette-lines-default);
         margin-bottom: 8px;
     }
     
     .calendar-cell {
         aspect-ratio: 1.15;
-        border: 1px solid var(--erp-line);
+        border: 1px solid var(--mud-palette-lines-default);
         border-radius: 8px;
         padding: 8px;
-        background: var(--erp-surface);
+        background: var(--mud-palette-surface);
         display: flex;
         flex-direction: column;
         justify-content: flex-start;
@@ -110,17 +111,17 @@
     }
     
     .calendar-cell:hover {
-        border-color: var(--color-primary);
+        border-color: var(--mud-palette-primary);
         box-shadow: 0 4px 12px rgba(0,0,0,0.05);
     }
     
     .calendar-cell.today {
-        border: 2px solid var(--color-primary);
+        border: 2px solid var(--mud-palette-primary);
         box-shadow: 0 4px 12px rgba(99, 102, 241, 0.12);
     }
     
     .calendar-cell.empty {
-        background: var(--erp-canvas);
+        background: var(--mud-palette-background-grey);
         border-color: transparent;
         cursor: default;
         pointer-events: none;
@@ -129,11 +130,11 @@
     .calendar-day-number {
         font-size: 0.85rem;
         font-weight: 700;
-        color: var(--erp-ink);
+        color: var(--mud-palette-text-primary);
     }
     
     .calendar-cell.empty .calendar-day-number {
-        color: var(--erp-muted);
+        color: var(--mud-palette-text-disabled);
     }
     
     .calendar-cell-events {
@@ -180,7 +181,7 @@
         gap: 16px;
         margin-top: 16px;
         padding-top: 16px;
-        border-top: 1px solid var(--erp-line);
+        border-top: 1px solid var(--mud-palette-divider);
     }
     
     .legend-item {
@@ -189,7 +190,7 @@
         gap: 6px;
         font-size: 0.75rem;
         font-weight: 600;
-        color: var(--erp-muted);
+        color: var(--mud-palette-text-secondary);
     }
     
     .legend-dot {
@@ -203,20 +204,11 @@
     .legend-dot.regional { background: #d97706; }
     .legend-dot.company { background: #0284c7; }
     
-    @@media screen and (max-width: 600px) {
-        .calendar-container { padding: 10px; }
-        .calendar-header { flex-wrap: wrap; gap: 8px; }
-        .calendar-grid { gap: 3px; }
-        .calendar-cell { min-height: 56px; padding: 2px; width: 100%; }
-        .calendar-day-header { font-size: .58rem; letter-spacing: 0; }
-        .calendar-legend { flex-wrap: wrap; gap: 8px; }
-    }
-
     /* Right Panel Cards */
     .right-card {
-        border: 1px solid var(--erp-line);
+        border: 1px solid var(--mud-palette-divider);
         border-radius: 12px;
-        background: var(--erp-surface);
+        background: var(--mud-palette-surface);
         padding: 20px;
         margin-bottom: 16px;
         box-shadow: 0 4px 20px rgba(0,0,0,0.03);
@@ -227,7 +219,7 @@
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 1px;
-        color: var(--erp-muted);
+        color: var(--mud-palette-text-secondary);
         margin-bottom: 16px;
         display: flex;
         align-items: center;
@@ -259,15 +251,15 @@
         gap: 12px;
         padding: 10px;
         border-radius: 8px;
-        border: 1px solid var(--erp-line);
-        background: var(--erp-surface);
+        border: 1px solid var(--mud-palette-divider);
+        background: var(--mud-palette-surface);
         cursor: pointer;
         transition: all 0.2s;
     }
     
     .upcoming-item:hover {
-        background: var(--erp-canvas);
-        border-color: var(--color-primary);
+        background: var(--mud-palette-background-grey);
+        border-color: var(--mud-palette-primary);
     }
     
     .date-badge {
@@ -278,15 +270,15 @@
         width: 44px;
         height: 44px;
         border-radius: 8px;
-        border: 1px solid var(--erp-line);
-        background: var(--erp-canvas);
+        border: 1px solid var(--mud-palette-divider);
+        background: var(--mud-palette-background-grey);
         flex-shrink: 0;
     }
     
     .date-badge-day {
         font-size: 0.95rem;
         font-weight: 800;
-        color: var(--erp-ink);
+        color: var(--mud-palette-text-primary);
         line-height: 1.1;
     }
     
@@ -294,7 +286,7 @@
         font-size: 0.65rem;
         font-weight: 700;
         text-transform: uppercase;
-        color: var(--erp-muted);
+        color: var(--mud-palette-text-secondary);
     }
     
     .upcoming-info {
@@ -307,7 +299,7 @@
     .upcoming-name {
         font-size: 0.85rem;
         font-weight: 700;
-        color: var(--erp-ink);
+        color: var(--mud-palette-text-primary);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -339,12 +331,12 @@
     }
 </style>
 
-<div class="grid gap-3">
+<MudStack Spacing="4">
     @if (!_loading)
     {
-        <div class="grid min-w-0 gap-4 xl:grid-cols-3">
+        <MudGrid Spacing="3">
             <!-- Left Side: Calendar Grid -->
-            <section class="min-w-0 xl:col-span-2" aria-label="Holiday calendar">
+            <MudItem xs="12" lg="8">
                 <div class="calendar-container">
                     <div class="calendar-header">
                         <div class="calendar-title-section">
@@ -352,9 +344,9 @@
                             <h1 class="calendar-month-year">@_currentMonth.ToString("MMMM yyyy")</h1>
                         </div>
                         <div class="calendar-nav">
-                            <button type="button" class="calendar-nav-btn grid size-10 place-items-center" aria-label="Previous month" @onclick="PrevMonth"><AppIcon Name="chevron" Class="rotate-90" /></button>
-                            <AppButton Secondary OnClick="GoToToday">Today</AppButton>
-                            <button type="button" class="grid size-10 place-items-center rounded-md bg-primary text-white hover:bg-primary-hover" aria-label="Next month" @onclick="NextMonth"><AppIcon Name="chevron" Class="-rotate-90" /></button>
+                            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Class="calendar-nav-btn" OnClick="PrevMonth" />
+                            <MudButton Variant="Variant.Outlined" Class="calendar-nav-btn" OnClick="GoToToday">Today</MudButton>
+                            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Class="calendar-next-btn" OnClick="NextMonth" />
                         </div>
                     </div>
                     
@@ -380,7 +372,7 @@
                             else
                             {
                                 var isToday = cell.Date.Date == DateTime.Today.Date;
-                                <button type="button" class="calendar-cell @(isToday ? "today" : "")" aria-label="@cell.Date.ToString("dddd, dd MMMM yyyy")" @onclick="() => OnDayClick(cell)">
+                                <div class="calendar-cell @(isToday ? "today" : "")" @onclick="() => OnDayClick(cell)">
                                     <span class="calendar-day-number">@cell.DayNumber</span>
                                     <div class="calendar-cell-events">
                                         @foreach (var h in cell.Holidays)
@@ -391,7 +383,7 @@
                                             </div>
                                         }
                                     </div>
-                                </button>
+                                </div>
                             }
                         }
                     </div>
@@ -408,60 +400,54 @@
                         </div>
                     </div>
                 </div>
-            </section>
+            </MudItem>
             
             <!-- Right Side: Form and Upcoming List -->
-            <section class="min-w-0" aria-label="Add or edit holidays">
+            <MudItem xs="12" lg="4">
                 <!-- Add Holiday Card -->
                 <div class="right-card">
                     <div class="right-card-title">
-                        <AppIcon Name="plus" />
+                        <MudIcon Icon="@Icons.Material.Outlined.AddCircleOutline" Size="Size.Small" Color="Color.Primary" />
                         <span>Add Holiday</span>
                     </div>
                     <EditForm Model="@_inlineModel" OnValidSubmit="SaveInlineHolidayAsync" novalidate>
                         <FluentValidationValidator />
-                        <div class="grid gap-3">
-                            <div><label class="grid gap-1 text-sm font-medium text-ink">Date<InputDate @bind-Value="_inlineModel.Date" class="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary" /></label>
-                                    <ValidationMessage For="@(() => _inlineModel.Date)" />
-                                </div>
-                            <div><label class="grid gap-1 text-sm font-medium text-ink">Holiday Name<InputText @bind-Value="_inlineModel.Name" class="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary" /></label>
-                                    <ValidationMessage For="@(() => _inlineModel.Name)" />
-                                </div>
+                        <MudStack Spacing="3">
+                            <MudDatePicker @bind-Date="_inlineModel.Date" Label="Date" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _inlineModel.Date)" />
+                            <MudTextField @bind-Value="_inlineModel.Name" Label="Holiday Name" Placeholder="Holiday name" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _inlineModel.Name)" />
                             
-                            <label class="grid gap-1 text-sm font-medium text-ink">Category
-                                <InputSelect @bind-Value="_inlineModel.Category" class="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary">
-                                    <option>National</option>
-                                    <option>Regional</option>
-                                    <option>Company</option>
-                                </InputSelect>
-                            </label>
+                            <MudSelect T="string" Label="Category" @bind-Value="_inlineModel.Category" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                                <MudSelectItem Value="@("National")" />
+                                <MudSelectItem Value="@("Regional")" />
+                                <MudSelectItem Value="@("Company")" />
+                            </MudSelect>
                             
-                            <label class="flex items-center gap-2 text-sm text-ink"><input type="checkbox" @bind="_inlineModel.IsRecurring" class="size-4 accent-primary" /> Repeats Annually</label>
+                            <MudSwitch T="bool" @bind-Value="_inlineModel.IsRecurring" Label="Repeats Annually" Color="Color.Primary" />
                             
-                            <AppButton Type="submit" Loading="_inlineSaving">
+                            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Class="add-btn mt-2" FullWidth="true" Disabled="_inlineSaving" StartIcon="@Icons.Material.Filled.Add">
                                 @(_inlineSaving ? "Adding..." : "Add to calendar")
-                            </AppButton>
-                        </div>
+                            </MudButton>
+                        </MudStack>
                     </EditForm>
                 </div>
                 
                 <!-- Upcoming List Card -->
                 <div class="right-card">
                     <div class="right-card-title">
-                        <AppIcon Name="calendar" />
+                        <MudIcon Icon="@Icons.Material.Outlined.CalendarToday" Size="Size.Small" Color="Color.Primary" />
                         <span>Upcoming This Year</span>
                     </div>
                     <div class="upcoming-list">
                         @if (!UpcomingHolidays.Any())
                         {
-                            <p class="py-4 text-center text-sm text-muted">No upcoming holidays this year</p>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="text-center py-4">No upcoming holidays this year</MudText>
                         }
                         else
                         {
                             @foreach (var h in UpcomingHolidays)
                             {
                                 var cat = GetCategory(h);
-                                <button type="button" class="upcoming-item w-full text-left" @onclick="() => OpenEditDrawer(h)">
+                                <div class="upcoming-item" @onclick="() => OpenEditDrawer(h)">
                                     <div class="date-badge">
                                         <span class="date-badge-day">@h.Date.Day</span>
                                         <span class="date-badge-month">@h.Date.ToString("MMM")</span>
@@ -470,15 +456,15 @@
                                         <span class="upcoming-name">@h.Name</span>
                                         <span class="upcoming-chip @cat.ToLowerInvariant()">@cat</span>
                                     </div>
-                                </button>
+                                </div>
                             }
                         }
                     </div>
                 </div>
-            </section>
-        </div>
+            </MudItem>
+        </MudGrid>
     }
-</div>
+</MudStack>
 
 <!-- Slide-out Creation & Edit Drawer -->
 @if (_drawerOpen)
@@ -489,7 +475,7 @@
                 <div class="et-drawer-header">
                     <div class="et-drawer-header-main">
                         <div class="et-drawer-header-icon">
-                            <AppIcon Name="calendar" />
+                            <MudIcon Icon="@(_isNewHoliday ? Icons.Material.Filled.CalendarToday : Icons.Material.Filled.EditCalendar)" />
                         </div>
                         <div class="et-drawer-header-copy">
                             <h2 class="et-drawer-header-title">@(_isNewHoliday ? "Log Holiday" : "Modify Holiday details")</h2>
@@ -499,7 +485,7 @@
                         </div>
                     </div>
                     <button type="button" class="et-drawer-close" aria-label="Close panel" @onclick="CloseDrawer">
-                        <AppIcon Name="close" />
+                        <MudIcon Icon="@Icons.Material.Filled.Close" />
                     </button>
                 </div>
 
@@ -507,45 +493,40 @@
                     <EditForm Model="@_editModel" OnValidSubmit="SaveHolidayAsync" Class="email-slide-panel-form" novalidate>
                         <FluentValidationValidator />
                         <div class="email-slide-panel-body" tabindex="-1">
-                            <div class="grid gap-3">
-                                <div><label class="grid gap-1 text-sm font-medium text-ink">Holiday Name *<InputText @bind-Value="_editModel.Name" class="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary" /></label>
-                                    <ValidationMessage For="@(() => _editModel.Name)" />
-                                </div>
+                            <MudStack Spacing="4">
+                                <MudTextField @bind-Value="_editModel.Name" Label="Holiday Name *" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _editModel.Name)" />
 
-                                <div><label class="grid gap-1 text-sm font-medium text-ink">Holiday Date *<InputDate @bind-Value="_editModel.Date" class="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary" /></label>
-                                    <ValidationMessage For="@(() => _editModel.Date)" />
-                                </div>
+                                <MudDatePicker @bind-Date="_editModel.Date" Label="Holiday Date *" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _editModel.Date)" />
 
-                                <label class="grid gap-1 text-sm font-medium text-ink">Category
-                                <InputSelect @bind-Value="_editModel.Category" class="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary">
-                                    <option>National</option>
-                                    <option>Regional</option>
-                                    <option>Company</option>
-                                </InputSelect>
-                            </label>
+                                <MudSelect T="string" Label="Category" @bind-Value="_editModel.Category" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                                    <MudSelectItem Value="@("National")" />
+                                    <MudSelectItem Value="@("Regional")" />
+                                    <MudSelectItem Value="@("Company")" />
+                                </MudSelect>
 
-                                <label class="flex items-center gap-2 text-sm text-ink"><input type="checkbox" @bind="_editModel.IsRecurring" class="size-4 accent-primary" /> Repeats Annually (Recurring)</label>
+                                <MudSwitch T="bool" @bind-Value="_editModel.IsRecurring" Label="Repeats Annually (Recurring)" Color="Color.Primary" />
 
-                                <div><label class="grid gap-1 text-sm font-medium text-ink">Remarks / Descriptions<InputTextArea @bind-Value="_editModel.Description" class="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary" /></label>
-                                    <ValidationMessage For="@(() => _editModel.Description)" />
-                                </div>
+                                <MudTextField @bind-Value="_editModel.Description" Label="Remarks / Descriptions" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="3" For="@(() => _editModel.Description)" />
 
-                                <label class="flex items-center gap-2 text-sm text-ink"><input type="checkbox" @bind="_editModel.IsActive" class="size-4 accent-primary" /> Is Active</label>
-                            </div>
+                                <MudSwitch T="bool" @bind-Value="_editModel.IsActive" Label="Is Active" Color="Color.Success" />
+                            </MudStack>
                         </div>
 
                         <div class="email-slide-panel-footer">
-                            <div class="flex flex-wrap justify-end gap-2">
-                                <AppButton Secondary Disabled="_saving" OnClick="CloseDrawer">Cancel</AppButton>
+                            <MudStack Row="true" Spacing="2">
+                                <MudButton Variant="Variant.Text" Disabled="_saving" OnClick="CloseDrawer">Cancel</MudButton>
                                 @if (!_isNewHoliday)
                                 {
-                                    <AppButton Secondary Disabled="_saving" OnClick="@(() => ConfirmDeleteAsync())">Delete</AppButton>
+                                    <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="_saving" OnClick="@(() => ConfirmDeleteAsync())">Delete</MudButton>
                                 }
-                                <span class="grow"></span>
-                                <AppButton Type="submit" Loading="_saving">
+                                <MudSpacer />
+                                <MudButton Variant="Variant.Filled"
+                                           Class="dashboard-action-primary save-btn"
+                                           ButtonType="ButtonType.Submit"
+                                           Disabled="_saving">
                                     @(_saving ? "Processing..." : (_isNewHoliday ? "Save Holiday" : "Update Holiday"))
-                                </AppButton>
-                            </div>
+                                </MudButton>
+                            </MudStack>
                         </div>
                     </EditForm>
                 </div>
@@ -577,7 +558,7 @@
     private bool _bodyScrollLocked = false;
     private bool _isNewHoliday = true;
     private HolidayFormModel _editModel = new();
-    private HolidayFormModel _inlineModel = new() { Date = DateOnly.FromDateTime(DateTime.Today), Category = "Regional" };
+    private HolidayFormModel _inlineModel = new() { Date = DateTime.Today, Category = "Regional" };
     private Guid _editingHolidayId;
 
     private bool _showDeleteModal = false;
@@ -585,7 +566,7 @@
     private HolidayDto? _holidayToDelete = null;
 
     private IEnumerable<HolidayDto> UpcomingHolidays => _holidays
-        .Where(h => h.Date >= DateOnly.FromDateTime(DateTime.Today))
+        .Where(h => h.Date.Date >= DateTime.Today.Date)
         .OrderBy(h => h.Date)
         .Take(15);
 
@@ -628,7 +609,7 @@
         for (int day = 1; day <= daysInMonth; day++)
         {
             var date = new DateTime(_currentMonth.Year, _currentMonth.Month, day);
-            var dayHolidays = _holidays.Where(h => h.Date == DateOnly.FromDateTime(date)).ToList();
+            var dayHolidays = _holidays.Where(h => h.Date.Date == date.Date).ToList();
             
             days.Add(new CalendarDay
             {
@@ -672,7 +653,7 @@
         }
         else
         {
-            _inlineModel.Date = DateOnly.FromDateTime(cell.Date);
+            _inlineModel.Date = cell.Date;
             NotificationService.Success($"Selected date: {cell.Date.ToString("dd MMM yyyy")}. Fill name and click Add on the right.");
         }
     }
@@ -776,7 +757,7 @@
             if (response != null)
             {
                 NotificationService.Success("Holiday added successfully.");
-                _inlineModel = new HolidayFormModel { Date = DateOnly.FromDateTime(DateTime.Today), Category = "Regional" };
+                _inlineModel = new HolidayFormModel { Date = DateTime.Today, Category = "Regional" };
                 await LoadHolidaysAsync();
             }
             else
@@ -808,7 +789,7 @@
                 var request = new CreateHolidayDto
                 {
                     Name = _editModel.Name,
-                    Date = _editModel.Date ?? DateOnly.FromDateTime(DateTime.Today),
+                    Date = _editModel.Date ?? DateTime.Today,
                     IsRecurring = _editModel.IsRecurring,
                     Description = desc
                 };
@@ -830,7 +811,7 @@
                 var request = new UpdateHolidayDto
                 {
                     Name = _editModel.Name,
-                    Date = _editModel.Date ?? DateOnly.FromDateTime(DateTime.Today),
+                    Date = _editModel.Date ?? DateTime.Today,
                     IsRecurring = _editModel.IsRecurring,
                     Description = desc,
                     IsActive = _editModel.IsActive

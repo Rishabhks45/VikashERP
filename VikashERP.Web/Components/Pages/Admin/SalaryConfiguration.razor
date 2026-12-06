@@ -4,9 +4,9 @@
 @using VikashERP.Web.Services
 @using VikashERP.SharedKernel.Enums
 @inject ISalaryConfigurationService SalaryService
-@inject INotificationService Snackbar
+@inject ISnackbar Snackbar
 @inject IDialogService DialogService
-@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = WebRoles.Management)]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "SuperAdmin, Super Admin, Admin, Manager")]
 
 <PageTitle>Salary Setup - The Iron Ledger</PageTitle>
 
@@ -572,7 +572,7 @@
     {
         if (_editModel.UserId == null || _editModel.UserId == Guid.Empty || _editModel.BasicSalary < 0)
         {
-            Snackbar.Warning("Please select a user and enter a valid salary.");
+            Snackbar.Add("Please select a user and enter a valid salary.", Severity.Warning);
             return;
         }
 
@@ -590,13 +590,13 @@
             var success = await SalaryService.UpdateConfigurationAsync(_editingId, request);
             if (success)
             {
-                Snackbar.Success("Salary updated");
+                Snackbar.Add("Salary updated", Severity.Success);
                 await CloseDrawer();
                 await LoadDataAsync();
             }
             else
             {
-                Snackbar.Error("Failed to update salary");
+                Snackbar.Add("Failed to update salary", Severity.Error);
             }
         }
         else
@@ -611,13 +611,13 @@
             var success = await SalaryService.CreateConfigurationAsync(request);
             if (success)
             {
-                Snackbar.Success("Salary configured");
+                Snackbar.Add("Salary configured", Severity.Success);
                 await CloseDrawer();
                 await LoadDataAsync();
             }
             else
             {
-                Snackbar.Error("Failed or user already configured");
+                Snackbar.Add("Failed or user already configured", Severity.Error);
             }
         }
         
@@ -640,13 +640,13 @@
             var success = await SalaryService.DeleteConfigurationAsync(_editingId);
             if (success)
             {
-                Snackbar.Success("Configuration deleted");
+                Snackbar.Add("Configuration deleted", Severity.Success);
                 await CloseDrawer();
                 await LoadDataAsync();
             }
             else
             {
-                Snackbar.Error("Failed to delete");
+                Snackbar.Add("Failed to delete", Severity.Error);
             }
             
             _isSaving = false;

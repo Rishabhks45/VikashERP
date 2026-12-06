@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.AspNetCore.Hosting;
 using System;
 using System.IO;
 using System.Linq;
@@ -9,12 +10,15 @@ namespace VikashERP.Web.Services;
 
 public class FileUploadService : IFileUploadService
 {
+    private readonly IWebHostEnvironment _webHostEnvironment;
     private readonly HttpClient _httpClient;
     private const long MaxFileSize = 2 * 1024 * 1024;
     private static readonly string[] AllowedTypes = { ".jpg", ".jpeg", ".png", ".svg" };
+    private const string ImagePath = "images";
 
-    public FileUploadService(IHttpClientFactory httpClientFactory)
+    public FileUploadService(IWebHostEnvironment webHostEnvironment, System.Net.Http.IHttpClientFactory httpClientFactory)
     {
+        _webHostEnvironment = webHostEnvironment;
         _httpClient = httpClientFactory.CreateClient("VikashERP.Api");
     }
 
@@ -123,5 +127,47 @@ public class FileUploadService : IFileUploadService
         }
 
         return string.Empty;
+    }
+
+    public Task<bool> DeleteFileAsync(string relativePath)
+    {
+        if (string.IsNullOrWhiteSpace(relativePath))
+        {
+            return Task.FromResult(false);
+        }
+
+        var fullPath = Path.Combine(_webHostEnvironment.WebRootPath, relativePath.TrimStart('/'));
+        var uploadsDir = Path.Combine(_webHostEnvironment.WebRootPath, "uploads");
+
+        if (!IsWithinUploadsDirectory(fullPath, uploadsDir))
+        {
+            return Task.FromResult(false);
+        }
+
+        if (File.Exists(fullPath))
+        {
+            File.Delete(fullPath);
+            return Task.FromResult(true);
+        }
+
+        return Task.FromResult(false);
+    }
+
+    public bool FileExists(string relativePath)
+    {
+        if (string.IsNullOrWhiteSpace(relativePath))
+        {
+            return false;
+        }
+
+        var fullPath = Path.Combine(_webHostEnvironment.WebRootPath, relativePath.TrimStart('/'));
+        var uploadsDir = Path.Combine(_webHostEnvironment.WebRootPath, "uploads");
+
+        return IsWithinUploadsDirectory(fullPath, uploadsDir) && File.Exists(fullPath);
+    }
+
+    private static bool IsWithinUploadsDirectory(string fullPath, string uploadsDir)
+    {
+        return Path.GetFullPath(fullPath).StartsWith(Path.GetFullPath(uploadsDir), StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -1,98 +1,181 @@
 @page "/sales"
-@using VikashERP.SharedKernel.Enums
-@using VikashERP.Web.Components.Shared
 @using VikashERP.Web.Models
 @using VikashERP.Web.Services
 @inject ISalesWebService SalesService
+@inject VikashERP.Web.Services.ICustomerWebService CustomerService
 @inject VikashERP.Web.Services.Interfaces.ITimezoneService TimezoneService
+@inject IDialogService DialogService
+@inject NavigationManager NavManager
+@inject IJSRuntime JSRuntime
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
 
 <PageTitle>Sales & Billing</PageTitle>
 
-<section class="sales-register grid min-w-0 gap-4">
-    <header class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-            <h1 class="text-2xl font-semibold text-ink">Sales Invoices</h1>
-
+<MudStack Class="sales-list-page" Spacing="4">
+    <!-- Header Hero -->
+    <div class="org-hero">
+        <div class="org-hero-copy">
+            <h1>Sales Invoices</h1>
+            <p class="org-subtitle">Create, track, and manage customer invoices, sales pipelines, and transactional ledgers.</p>
         </div>
-        <a class="sales-new inline-flex min-h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-primary" href="/sales/create">
-            <AppIcon Name="plus" /> New Invoice
-        </a>
-    </header>
-
-    @if (!_isLoading && !_loadFailed)
-    {
-        <dl class="sales-metrics m-0 grid grid-cols-2 overflow-hidden rounded-md border border-line bg-surface sm:grid-cols-4">
-            <div class="px-3 py-2.5 sm:px-4"><dt class="text-xs font-medium text-muted">Today’s sales</dt><dd class="m-0 mt-0.5 text-lg font-semibold tabular-nums text-ink">₹@TodaySales.ToString("N0")</dd></div>
-            <div class="px-3 py-2.5 sm:px-4"><dt class="text-xs font-medium text-muted">This month</dt><dd class="m-0 mt-0.5 text-lg font-semibold tabular-nums text-ink">₹@TotalMonthlySales.ToString("N0")</dd></div>
-            <div class="px-3 py-2.5 sm:px-4"><dt class="text-xs font-medium text-muted">Invoices</dt><dd class="m-0 mt-0.5 text-lg font-semibold tabular-nums text-ink">@_invoices.Count</dd></div>
-            <div class="px-3 py-2.5 sm:px-4"><dt class="text-xs font-medium text-muted">Approval status</dt>
-                <dd class="m-0 mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-sm tabular-nums text-ink">
-                    <span><strong>@CountStatus(SalesInvoiceStatus.Approved)</strong> approved</span>
-                    <span><strong>@CountStatus(SalesInvoiceStatus.Draft)</strong> draft</span>
-                </dd>
-            </div>
-        </dl>
-    }
-
-    <div role="group" aria-label="Filter invoices by status" class="sales-status flex flex-wrap gap-x-4 border-b border-line">
-        <button type="button" aria-pressed="@Pressed(null)" @onclick="@(() => _status = null)">All invoices</button>
-        <button type="button" aria-pressed="@Pressed(SalesInvoiceStatus.Approved)" @onclick="@(() => _status = SalesInvoiceStatus.Approved)">Approved</button>
-        <button type="button" aria-pressed="@Pressed(SalesInvoiceStatus.Draft)" @onclick="@(() => _status = SalesInvoiceStatus.Draft)">Draft</button>
-        <button type="button" aria-pressed="@Pressed(SalesInvoiceStatus.Cancelled)" @onclick="@(() => _status = SalesInvoiceStatus.Cancelled)">Cancelled</button>
+        <MudButton Variant="Variant.Filled"
+                   Class="dashboard-action-primary org-save-btn"
+                   StartIcon="@Icons.Material.Filled.Add"
+                   OnClick="@(() => NavManager.NavigateTo("/sales/create"))">
+            New Invoice
+        </MudButton>
     </div>
 
-    @if (_loadFailed)
+    @if (!_isLoading)
     {
-        <p role="alert" class="rounded-md border border-line bg-surface p-4 text-sm text-ink">Could not load sales invoices. Use Refresh to retry.</p>
-    }
+        <!-- KPI Cards -->
+        <MudGrid Spacing="2" Class="dashboard-kpis">
+            <MudItem xs="12" sm="6" lg="3">
+                <MudPaper Elevation="0" Class="dashboard-kpi">
+                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-blue">
+                        <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" />
+                    </MudPaper>
+                    <MudStack Spacing="0" Class="dashboard-kpi-body">
+                        <MudText Typo="Typo.caption">Total Sales (Monthly)</MudText>
+                        <MudText Typo="Typo.h5" HtmlTag="strong">₹@TotalMonthlySales.ToString("N0")</MudText>
+                        <MudText Typo="Typo.caption" Class="trend-neutral">Current month</MudText>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+            
+            <MudItem xs="12" sm="6" lg="3">
+                <MudPaper Elevation="0" Class="dashboard-kpi">
+                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-green">
+                        <MudIcon Icon="@Icons.Material.Filled.Today" />
+                    </MudPaper>
+                    <MudStack Spacing="0" Class="dashboard-kpi-body">
+                        <MudText Typo="Typo.caption">Today's Sales</MudText>
+                        <MudText Typo="Typo.h5" HtmlTag="strong">₹@TodaySales.ToString("N0")</MudText>
+                        <MudText Typo="Typo.caption" Class="trend-up">Today's sum</MudText>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
 
-    <AppTable TItem="InvoiceListDto" Label="Sales invoices" Items="@FilteredInvoices"
-              Columns="@InvoiceColumns" Loading="@_isLoading" OnRefresh="LoadDataAsync" ResetPageKey="@FilterScope"
-              SearchLabel="Search invoices" SearchPlaceholder="Invoice number or customer" EmptyMessage="@(_loadFailed ? "Invoices are unavailable." : "No matching invoices.")">
-        <Filters>
-            <label class="grid gap-1 text-sm font-medium">
-                From date
-                <input type="date" class="@FieldClass" @bind="_from" aria-invalid="@(InvalidDateRange ? "true" : "false")" />
-            </label>
-            <label class="grid gap-1 text-sm font-medium">
-                To date
-                <input type="date" class="@FieldClass" @bind="_to" aria-invalid="@(InvalidDateRange ? "true" : "false")" />
-            </label>
-            <AppButton Secondary OnClick="ClearDates">Clear dates</AppButton>
-            @if (InvalidDateRange)
-            {
-                <p role="alert" class="basis-full text-sm text-muted">To date must be on or after From date.</p>
-            }
-        </Filters>
-        <Actions Context="invoice">
-            @{
-                var detailUrl = $"/sales/print/{invoice.Id}";
-            }
-            <a class="@ActionClass" href="@detailUrl" aria-label="@($"View {invoice.InvoiceNumber}")">View</a>
-            <a class="@ActionClass" href="@detailUrl" aria-label="@($"Print {invoice.InvoiceNumber}")">Print</a>
-            @if (invoice.Status == SalesInvoiceStatus.Draft)
-            {
-                <a class="@ActionClass" href="@($"/sales/create?draftId={invoice.Id}")" aria-label="@($"Edit {invoice.InvoiceNumber}")">Edit</a>
-            }
-        </Actions>
-    </AppTable>
-</section>
+            <MudItem xs="12" sm="6" lg="3">
+                <MudPaper Elevation="0" Class="dashboard-kpi">
+                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-amber">
+                        <MudIcon Icon="@Icons.Material.Filled.ReceiptLong" />
+                    </MudPaper>
+                    <MudStack Spacing="0" Class="dashboard-kpi-body">
+                        <MudText Typo="Typo.caption">Total Invoices</MudText>
+                        <MudText Typo="Typo.h5" HtmlTag="strong">@TotalInvoicesCount</MudText>
+                        <MudText Typo="Typo.caption" Class="trend-neutral">All recorded</MudText>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+
+            <MudItem xs="12" sm="6" lg="3">
+                <MudPaper Elevation="0" Class="dashboard-kpi">
+                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-purple">
+                        <MudIcon Icon="@Icons.Material.Filled.FactCheck" />
+                    </MudPaper>
+                    <MudStack Spacing="0" Class="dashboard-kpi-body">
+                        <MudText Typo="Typo.caption">Pipeline Split</MudText>
+                        <MudText Typo="Typo.h5" HtmlTag="strong" Style="font-size: 0.95rem; line-height: 1.8;">@ApprovedVsDraft</MudText>
+                        <MudText Typo="Typo.caption" Class="trend-neutral">Status ratios</MudText>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+
+        <!-- Main Datagrid Panel -->
+        <MudPaper Elevation="0" Class="org-tab-panel pa-6">
+            <MudGrid Class="mb-4 d-flex align-center">
+                <MudItem xs="12" md="5">
+                    <MudTextField @bind-Value="_searchQuery"
+                                   Placeholder="Search by customer name or invoice number..."
+                                   Adornment="Adornment.Start"
+                                   AdornmentIcon="@Icons.Material.Filled.Search"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense"
+                                   Class="search-bar-full"
+                                   Immediate="true" />
+                </MudItem>
+                <MudItem xs="6" md="3">
+                    <MudSelect T="string" @bind-Value="_statusFilter" Label="Status Filter" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true">
+                        <MudSelectItem Value="@("")">All Invoices</MudSelectItem>
+                        <MudSelectItem Value="@("Approved")">Approved</MudSelectItem>
+                        <MudSelectItem Value="@("Draft")">Draft</MudSelectItem>
+                        <MudSelectItem Value="@("Cancelled")">Cancelled</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="6" md="4">
+                    <MudDateRangePicker @ref="_dateRangePicker" Label="Date Range Filter" @bind-DateRange="_dateRange" AutoClose="true" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" />
+                </MudItem>
+            </MudGrid>
+
+            <MudDataGrid Items="@FilteredInvoices" Hover="true" Elevation="0" Style="background: transparent;" Dense="true" Filterable="true" Loading="@_isLoading" Class="invoice-table">
+                <Columns>
+                    <TemplateColumn Title="Date" SortBy="x => x.InvoiceDate">
+                        <CellTemplate>
+                            <div style="font-weight: 500;">@TimezoneService.FormatDate(context.Item.InvoiceDate)</div>
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <PropertyColumn Property="x => x.InvoiceNumber" Title="Invoice No">
+                        <CellTemplate>
+                            <span style="font-family: monospace; font-weight: 600;">@context.Item.InvoiceNumber</span>
+                        </CellTemplate>
+                    </PropertyColumn>
+                    <PropertyColumn Property="x => x.CustomerName" Title="Customer">
+                        <CellTemplate>
+                            <div style="font-weight: 500;">@context.Item.CustomerName</div>
+                        </CellTemplate>
+                    </PropertyColumn>
+                    <PropertyColumn Property="x => x.TotalAmount" Title="Amount">
+                        <CellTemplate>
+                            <span style="font-weight: 700; color: var(--mud-palette-primary);">₹@context.Item.TotalAmount.ToString("N2")</span>
+                        </CellTemplate>
+                    </PropertyColumn>
+                    <TemplateColumn Title="Status">
+                        <CellTemplate>
+                            @if (context.Item.Status == VikashERP.SharedKernel.Enums.SalesInvoiceStatus.Approved)
+                            {
+                                <span class="status-chip chip-approved">Approved</span>
+                            }
+                            else if (context.Item.Status == VikashERP.SharedKernel.Enums.SalesInvoiceStatus.Draft)
+                            {
+                                <span class="status-chip chip-draft">Draft</span>
+                            }
+                            else
+                            {
+                                <span class="status-chip chip-cancelled">Cancelled</span>
+                            }
+                        </CellTemplate>
+                    </TemplateColumn>
+                    <TemplateColumn Title="Actions" HeaderStyle="text-align: right;" CellStyle="text-align: right;">
+                        <CellTemplate>
+                            <MudIconButton Icon="@Icons.Material.Filled.Visibility" Size="Size.Small" Color="Color.Info" Title="View" OnClick="@(() => ViewInvoice(context.Item.Id))" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Print" Size="Size.Small" Color="Color.Dark" Title="Print" Href="@($"/sales/print/{context.Item.Id}")" Target="_blank" />
+                            @if (context.Item.Status == VikashERP.SharedKernel.Enums.SalesInvoiceStatus.Draft)
+                            {
+                                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Color="Color.Warning" Title="Edit" OnClick="@(() => EditDraft(context.Item.Id))" />
+                            }
+                        </CellTemplate>
+                    </TemplateColumn>
+                </Columns>
+                <PagerContent>
+                    <MudDataGridPager T="InvoiceListDto" />
+                </PagerContent>
+            </MudDataGrid>
+        </MudPaper>
+    }
+</MudStack>
 
 @code {
-    private const string FieldClass = "rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary";
-    private const string ActionClass = "inline-flex min-h-9 items-center rounded px-1.5 font-medium text-link hover:underline focus-visible:outline-2 focus-visible:outline-primary";
-    private object FilterScope => (_status, _from, _to);
-
-    private List<InvoiceListDto> _invoices = [];
-    private SalesInvoiceStatus? _status;
-    private DateTime? _from = DateTime.Today;
-    private DateTime? _to = DateTime.Today;
+    private List<InvoiceListDto> _invoices = new();
+    private string _searchQuery = string.Empty;
+    private string _statusFilter = string.Empty;
+    private DateRange _dateRange = new DateRange(DateTime.Today, DateTime.Today);
+    private MudDateRangePicker? _dateRangePicker;
     private bool _isLoading = true;
-    private bool _loadFailed;
 
     private decimal TotalMonthlySales => _invoices
-        .Where(i =>
+        .Where(i => 
         {
             var local = TimezoneService.GetUserTime(i.InvoiceDate);
             return local.Year == DateTime.Today.Year && local.Month == DateTime.Today.Month;
@@ -103,54 +186,67 @@
         .Where(i => TimezoneService.GetUserTime(i.InvoiceDate).Date == DateTime.Today.Date)
         .Sum(i => i.TotalAmount);
 
-    private int CountStatus(SalesInvoiceStatus status) => _invoices.Count(i => i.Status == status);
-    private string Pressed(SalesInvoiceStatus? status) => _status == status ? "true" : "false";
+    private int TotalInvoicesCount => _invoices.Count;
 
-    private IReadOnlyList<AppTableColumn<InvoiceListDto>> InvoiceColumns =>
-    [
-        new("Date", x => TimezoneService.FormatDate(x.InvoiceDate), x => x.InvoiceDate),
-        new("Invoice No", x => x.InvoiceNumber, x => x.InvoiceNumber),
-        new("Customer", x => x.CustomerName ?? "", x => x.CustomerName),
-        new("Amount", x => $"₹{x.TotalAmount:N2}", x => x.TotalAmount, RightAligned: true),
-        new("Status", x => x.Status.ToString(), x => x.Status, ValueClass: x => StatusClass(x.Status))
-    ];
+    private string ApprovedVsDraft => 
+        $"Approved: {_invoices.Count(i => i.Status == VikashERP.SharedKernel.Enums.SalesInvoiceStatus.Approved)} | Draft: {_invoices.Count(i => i.Status == VikashERP.SharedKernel.Enums.SalesInvoiceStatus.Draft)}";
 
-    private static string StatusClass(SalesInvoiceStatus status) => status switch
+    private IEnumerable<InvoiceListDto> FilteredInvoices
     {
-        SalesInvoiceStatus.Approved => "sales-status-value text-success-text",
-        SalesInvoiceStatus.Draft => "sales-status-value text-warning-text",
-        SalesInvoiceStatus.Cancelled => "sales-status-value text-danger-text",
-        _ => "sales-status-value text-muted"
-    };
-
-    private bool InvalidDateRange => _from.HasValue && _to.HasValue && _from.Value.Date > _to.Value.Date;
-
-    private IReadOnlyList<InvoiceListDto> FilteredInvoices => InvalidDateRange ? [] : _invoices
-        .Where(invoice =>
+        get
         {
-            if (_status.HasValue && invoice.Status != _status.Value)
-                return false;
-            var date = TimezoneService.GetUserTime(invoice.InvoiceDate).Date;
-            return (!_from.HasValue || date >= _from.Value.Date) &&
-                (!_to.HasValue || date <= _to.Value.Date);
-        }).ToArray();
+            var query = _invoices.AsEnumerable();
 
-    protected override Task OnInitializedAsync() => LoadDataAsync();
+            if (!string.IsNullOrWhiteSpace(_searchQuery))
+            {
+                query = query.Where(i => 
+                    i.InvoiceNumber.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) || 
+                    (i.CustomerName != null && i.CustomerName.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase)));
+            }
 
-    private void ClearDates() => (_from, _to) = (null, null);
+            if (!string.IsNullOrWhiteSpace(_statusFilter))
+            {
+                if (Enum.TryParse<VikashERP.SharedKernel.Enums.SalesInvoiceStatus>(_statusFilter, out var status))
+                {
+                    query = query.Where(i => i.Status == status);
+                }
+            }
+
+            if (_dateRange?.Start.HasValue == true)
+            {
+                query = query.Where(i => TimezoneService.GetUserTime(i.InvoiceDate).Date >= _dateRange.Start.Value.Date);
+            }
+
+            if (_dateRange?.End.HasValue == true)
+            {
+                query = query.Where(i => TimezoneService.GetUserTime(i.InvoiceDate).Date <= _dateRange.End.Value.Date);
+            }
+
+            return query;
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    private void EditDraft(Guid invoiceId)
+    {
+        NavManager.NavigateTo($"/sales/create?draftId={invoiceId}");
+    }
+
+    private void ViewInvoice(Guid invoiceId)
+    {
+        NavManager.NavigateTo($"/sales/print/{invoiceId}");
+    }
 
     private async Task LoadDataAsync()
     {
         _isLoading = true;
-        _loadFailed = false;
         try
         {
             _invoices = await SalesService.GetInvoicesAsync();
-        }
-        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException)
-        {
-            _invoices = [];
-            _loadFailed = true;
         }
         finally
         {

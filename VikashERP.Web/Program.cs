@@ -1,11 +1,12 @@
-using Microsoft.AspNetCore.Components.Web;
-using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using VikashERP.Web;
-using VikashERP.Web.Components;
 
-var builder = WebAssemblyHostBuilder.CreateDefault(args);
-builder.RootComponents.Add<App>("#app");
-builder.RootComponents.Add<HeadOutlet>("head::after");
+var builder = WebApplication.CreateBuilder(args);
+
 builder.AddServices();
 
-await builder.Build().RunAsync();
+var app = builder.Build();
+
+app.UseServices();
+
+app.Run();
+

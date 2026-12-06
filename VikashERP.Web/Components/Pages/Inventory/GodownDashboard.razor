@@ -1,8 +1,9 @@
 @page "/godown-dashboard"
+@rendermode InteractiveServer
 @using VikashERP.Web.Models
 @using VikashERP.Web.Services.Interfaces
 @inject IInventoryWebService InventoryService
-@inject INotificationService Snackbar
+@inject ISnackbar Snackbar
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4 mb-8">
     <!-- Premium Header -->
@@ -380,7 +381,7 @@
         {
             stockList = new();
             categories = new();
-            Snackbar.Error($"Failed to load stock: {ex.Message}");
+            Snackbar.Add($"Failed to load stock: {ex.Message}", Severity.Error);
         }
         finally
         {

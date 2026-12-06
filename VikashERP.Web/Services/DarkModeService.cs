@@ -25,7 +25,6 @@ public class DarkModeService : IDarkModeService
         {
             var stored = await _js.InvokeAsync<string?>("localStorage.getItem", StorageKey);
             _isDarkMode = stored == "true";
-            await _js.InvokeVoidAsync("vikashTheme.apply", _isDarkMode);
         }
         catch
         {
@@ -46,12 +45,11 @@ public class DarkModeService : IDarkModeService
 
         try
         {
-            await _js.InvokeVoidAsync("vikashTheme.apply", isDarkMode);
-            await _js.InvokeVoidAsync("localStorage.setItem", StorageKey, isDarkMode ? "true" : "false");
+            await _js.InvokeAsync<object?>("localStorage.setItem", StorageKey, isDarkMode ? "true" : "false");
         }
         catch
         {
-            // In private mode keep the preference for the current session.
+            // Ignore storage errors (prerender / private mode).
         }
 
         OnChange?.Invoke();
