@@ -14,14 +14,7 @@ internal static class DependencyInjection
 {
     public static void AddServices(this WebAssemblyHostBuilder builder)
     {
-        var configured = builder.Configuration["ApiSettings:BaseUrl"]?.Trim();
-        var apiBaseUrl = string.IsNullOrEmpty(configured) ? builder.HostEnvironment.BaseAddress : configured;
-
-        if (!Uri.TryCreate(apiBaseUrl.TrimEnd('/') + "/", UriKind.Absolute, out var apiUri) ||
-            (apiUri.Scheme != Uri.UriSchemeHttp && apiUri.Scheme != Uri.UriSchemeHttps))
-        {
-            throw new InvalidOperationException("Configure ApiSettings:BaseUrl as an absolute HTTP(S) URL.");
-        }
+        var apiUri = ApiEndpoint.Resolve(builder.HostEnvironment.BaseAddress, builder.Configuration["ApiSettings:BaseUrl"]);
 
         builder.Services.AddHttpClient("VikashERP.Api.Anonymous", client => client.BaseAddress = apiUri);
         builder.Services.AddHttpClient("VikashERP.Api", client => client.BaseAddress = apiUri)

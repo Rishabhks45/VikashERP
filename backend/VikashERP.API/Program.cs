@@ -88,7 +88,8 @@ var blazorOrigins = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     "https://localhost:7297",
     "http://localhost:5090",
     "https://localhost:7013",
-    "http://localhost:5263"
+    "http://localhost:5263",
+    "https://vikashironix.tryasp.net"
 };
 foreach (var entry in builder.Configuration.GetSection("Cors:WebOrigins").GetChildren())
 {
