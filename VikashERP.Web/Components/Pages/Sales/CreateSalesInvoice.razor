@@ -8,7 +8,8 @@
 @inject ITimezoneService TimezoneService
 @inject NavigationManager NavManager
 @inject INotificationService Snackbar
-@inject MudBlazor.IDialogService DialogService
+@using VikashERP.Web.Components.Shared
+@implements IDisposable
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
 
 <PageTitle>Transaction Audit</PageTitle>
@@ -382,54 +383,27 @@
                     <div class="sn-card">
                         <div class="sn-card-label">Collection Breakdown</div>
 
-                        <!-- Cash row -->
-                        <div class="sn-coll-row">
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="sn-coll-icon sn-coll-cash">
-                                    <MudIcon Icon="@Icons.Material.Filled.Payments" Size="Size.Small" />
-                                </div>
-                                <div>
-                                    <div class="sn-coll-label">CASH PAYMENT (नकद)</div>
-                                    <MudNumericField T="decimal" Variant="Variant.Text" Margin="Margin.None"
-                                                     HideSpinButtons="true"
-                                                     Value="@_cashPayment"
-                                                     ValueChanged="@((decimal v) => { _cashPayment = v; UpdateModelPaymentInfo(); })"
-                                                     Class="sn-coll-input" Placeholder="0" />
-                                </div>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <div class="grid gap-1">
+                                <label for="sales-cash-payment" class="text-sm font-medium text-ink">Cash payment (नकद)</label>
+                                <InputNumber id="sales-cash-payment" class="@CollectionInputClass" step="any"
+                                             @bind-Value="_cashPayment" @bind-Value:after="UpdateModelPaymentInfo" disabled="@_isSaving" />
+                                <ValidationMessage For="@(() => _cashPayment)" />
                             </div>
-                            <span class="sn-coll-amount">₹ @_cashPayment.ToString("N0")</span>
-                        </div>
-
-                        <!-- A/C row -->
-                        <div class="sn-coll-row">
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="sn-coll-icon sn-coll-ac">
-                                    <MudIcon Icon="@Icons.Material.Filled.AccountBalance" Size="Size.Small" />
-                                </div>
-                                <div>
-                                    <div class="sn-coll-label">A/C PAYMENT (उधार)</div>
-                                    <MudNumericField T="decimal" Variant="Variant.Text" Margin="Margin.None"
-                                                     HideSpinButtons="true"
-                                                     Value="@_acPayment"
-                                                     ValueChanged="@((decimal v) => { _acPayment = v; UpdateModelPaymentInfo(); })"
-                                                     Class="sn-coll-input" Placeholder="0" />
-                                </div>
+                            <div class="grid gap-1">
+                                <label for="sales-bank-payment" class="text-sm font-medium text-ink">A/C payment (उधार)</label>
+                                <InputNumber id="sales-bank-payment" class="@CollectionInputClass" step="any"
+                                             @bind-Value="_acPayment" @bind-Value:after="UpdateModelPaymentInfo" disabled="@_isSaving" />
+                                <ValidationMessage For="@(() => _acPayment)" />
                             </div>
-                            <span class="sn-coll-amount">₹ @_acPayment.ToString("N0")</span>
                         </div>
-
-                        <!-- Quick fill + Dues -->
-                        <div class="d-flex align-items-center gap-1 mt-2">
-                            <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
-                                       OnClick="SetFullCash" Style="font-weight:800; font-size:.72rem; letter-spacing:.05em; padding:4px 8px;">
-                                FULL CASH
-                            </MudButton>
-                            <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
-                                       OnClick="SetFullAC" Style="font-weight:800; font-size:.72rem; letter-spacing:.05em; padding:4px 8px;">
-                                FULL A/C
-                            </MudButton>
-                            <MudSpacer />
-                            <div class="sn-dues-chip">TOTAL DUES: ₹ @_model.DueAmount.ToString("N0")</div>
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                            <AppButton Secondary Disabled="@_isSaving" OnClick="SetFullCash">Full cash</AppButton>
+                            <AppButton Secondary Disabled="@_isSaving" OnClick="SetFullAC">Full A/C</AppButton>
+                            <output for="sales-cash-payment sales-bank-payment" aria-live="polite"
+                                    class="ms-auto rounded-md bg-canvas px-3 py-2 text-sm font-semibold tabular-nums text-ink">
+                                Total dues: ₹@_model.DueAmount.ToString("N0")
+                            </output>
                         </div>
 
                         <!-- UPI / QR -->
@@ -464,7 +438,36 @@
     </div>
 </div>
 
+<AppModal Open="@(_duesDecision is not null)" Title="Pending Dues Action" OnClose="@(() => ChooseDuesAction(null))">
+    <p class="text-sm text-ink">This bill has a pending due of ₹@_model.DueAmount.ToString("N0"). Register it in the account (Udhaar), write it off (Maaf/Discount), or return to enter a payment.</p>
+    <div class="mt-4 flex flex-wrap justify-end gap-2">
+        <AppButton Secondary OnClick="@(() => ChooseDuesAction(null))">Cancel / Enter Payment</AppButton>
+        <AppButton Secondary OnClick="@(() => ChooseDuesAction(false))">Write it off (Maaf)</AppButton>
+        <AppButton OnClick="@(() => ChooseDuesAction(true))">Register in Account</AppButton>
+    </div>
+</AppModal>
+
 @code {
+    private const string CollectionInputClass = "w-full rounded-md border border-line bg-surface px-3 py-2 text-sm tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-primary";
+    private TaskCompletionSource<bool?>? _duesDecision;
+
+    private async Task<bool?> AskDuesActionAsync()
+    {
+        var decision = new TaskCompletionSource<bool?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _duesDecision = decision;
+        await InvokeAsync(StateHasChanged);
+        return await decision.Task;
+    }
+
+    private void ChooseDuesAction(bool? choice)
+    {
+        var decision = _duesDecision;
+        _duesDecision = null;
+        decision?.TrySetResult(choice);
+    }
+
+    public void Dispose() => ChooseDuesAction(null);
+
     [SupplyParameterFromQuery(Name = "draftId")]
     public Guid? DraftId { get; set; }
 
@@ -628,6 +631,7 @@
 
     private async Task ProcessSaveAsync(VikashERP.SharedKernel.Enums.SalesInvoiceStatus status)
     {
+        if (_isSaving) return;
         if (_model.CustomerId == Guid.Empty)
         { Snackbar.Warning("Please select a Customer / Shop."); return; }
         if (_invoiceDate.HasValue && _invoiceDate.Value.Date < DateTime.Today)
@@ -652,10 +656,7 @@
 
             if (_model.DueAmount > 0)
             {
-                bool? result = await DialogService.ShowMessageBoxAsync(
-                    "Pending Dues Action", 
-                    $"This bill has a pending due of ₹{_model.DueAmount:N0}.\nDo you want to register this amount in the account (Udhaar), or write it off (Maaf/Discount)?", 
-                    yesText: "Register in Account", noText: "Write it off (Maaf)", cancelText: "Cancel / Enter Payment");
+                var result = await AskDuesActionAsync();
                     
                 if (result == null) 
                 {
@@ -726,9 +727,16 @@
                 : await SalesService.CreateInvoiceAsync(_model);
 
             if (status == VikashERP.SharedKernel.Enums.SalesInvoiceStatus.Approved)
-            { await SalesService.ApproveInvoiceAsync(id); Snackbar.Success("Transaction committed!"); }
+            {
+                if (await SalesService.ApproveInvoiceAsync(id))
+                    Snackbar.Success("Transaction committed!");
+                else
+                    Snackbar.Error("The draft was saved, but approval could not be confirmed. Check its status in Sales Invoices.");
+            }
             else
-            { Snackbar.Info("Saved as draft."); }
+            {
+                Snackbar.Info("Saved as draft.");
+            }
 
             NavManager.NavigateTo("/sales");
         }
