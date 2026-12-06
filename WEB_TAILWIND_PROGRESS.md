@@ -89,3 +89,14 @@ Next slices: shared table, form and dialog controls; inventory and commercial ed
 - On a disposable PostgreSQL database, the real API passed two edits, invoice
   PDF generation, and approval. Exactly one stock movement posted (−5 PCS and
   −10 KG); ₹250 total, ₹75 paid and ₹175 due were unchanged.
+
+## Sales invoice customer and date
+
+- The customer panel, live local search, customer picker, invoice date,
+  retail fields, header actions and loading placeholders now use Tailwind.
+- New and Retail open in the current signed-in tab. Customer profiles opens
+  the existing directory and its New Customer action rather than a missing route.
+- Real API browser QA confirmed draft prefill, customer/search selection,
+  default freight, backdated-save guard, retail optional fields and a 360 px
+  panel layout. The Trade Ledger line inputs and remaining legacy blocks
+  still require migration.

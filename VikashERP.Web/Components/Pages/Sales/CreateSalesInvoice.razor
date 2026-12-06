@@ -16,34 +16,26 @@
 
 <div class="sn-page">
 
-    <!-- ─── HEADER ─────────────────────────────────────── -->
-    <div class="sn-header">
+    <header class="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-            <h1 class="sn-title">Transaction Audit</h1>
-            <p class="sn-sub">Synchronized fiscal auditing &amp; warehouse allocation</p>
+            <h1 class="text-2xl font-semibold text-ink">Transaction Audit</h1>
+            <p class="mt-1 text-sm text-muted">Create or edit a sales invoice.</p>
         </div>
-        <div class="sn-header-btns">
-            <MudButton Variant="Variant.Outlined"
-                       StartIcon="@Icons.Material.Filled.Storefront"
-                       Class="g-btn-khudra"
-                       Href="/sales/create?type=retail"
-                       Target="_blank">
-                RETAIL SALE (KHUDRA)
-            </MudButton>
-            <MudButton Variant="Variant.Filled"
-                       StartIcon="@Icons.Material.Filled.Add"
-                       Class="g-btn-new"
-                       Href="/sales/create"
-                       Target="_blank">
-                NEW TRANSACTION
-            </MudButton>
+        <div class="flex flex-wrap gap-2">
+            <AppButton Secondary Disabled="@_isSaving" OnClick="OpenRetailInvoice"><AppIcon Name="cart" /> Retail sale (Khudra)</AppButton>
+            <AppButton Disabled="@_isSaving" OnClick="OpenNewInvoice"><AppIcon Name="plus" /> New transaction</AppButton>
         </div>
-    </div>
+    </header>
 
     @if (_isLoadingData)
     {
-        <div class="d-flex justify-content-center align-items-center" style="min-height:300px;">
-            <MudProgressCircular Color="Color.Primary" Indeterminate="true" Size="Size.Large" />
+        <div role="status" class="grid gap-4 lg:grid-cols-[2fr_1fr]">
+            <span class="sr-only">Loading sales invoice</span>
+            <div class="grid gap-4" aria-hidden="true">
+                <div class="h-36 animate-pulse rounded-lg border border-line bg-surface motion-reduce:animate-none"></div>
+                <div class="h-56 animate-pulse rounded-lg border border-line bg-surface motion-reduce:animate-none"></div>
+            </div>
+            <div class="h-64 animate-pulse rounded-lg border border-line bg-surface motion-reduce:animate-none" aria-hidden="true"></div>
         </div>
     }
     else
@@ -56,111 +48,99 @@
                 <!-- ══ LEFT COLUMN ══════════════════════════════════ -->
                 <MudItem xs="12" md="8">
 
-                    <!-- CUSTOMER / SHOP -->
-                    <div class="sn-card">
-                        <div class="sn-card-label">Customer / Shop</div>
-                        <MudGrid Spacing="2">
-                            <MudItem xs="12" md="8">
-                                <MudSelect T="Guid"
-                                           Placeholder="Search customer or shop..."
-                                           Variant="Variant.Outlined"
-                                           Margin="Margin.Dense"
-                                           Value="@_model.CustomerId"
-                                           ValueChanged="OnCustomerChanged"
-                                           Required="true"
-                                           Adornment="Adornment.End"
-                                           AdornmentIcon="@Icons.Material.Filled.Search">
-                                    <MudSelectItem T="Guid" Value="Guid.Empty">-- Select Customer --</MudSelectItem>
-                                    @foreach (var c in _customers)
-                                    {
-                                        <MudSelectItem T="Guid" Value="@c.Id">@c.CompanyName (@c.FirstName @c.LastName)</MudSelectItem>
-                                    }
-                                </MudSelect>
-                                <div class="d-flex justify-content-end mt-1">
-                                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" 
-                                               StartIcon="@Icons.Material.Rounded.PersonAdd" 
-                                               OnClick="AddNewCustomerProfile"
-                                               Style="font-weight: 700; font-size: 0.75rem;">
-                                        + Add New Profile
-                                    </MudButton>
+                    <section class="mb-4 rounded-lg border border-line bg-surface p-4 text-ink" aria-labelledby="invoice-customer-heading">
+                        <h2 id="invoice-customer-heading" class="mb-3 font-semibold">Customer / Shop</h2>
+                        <div class="grid gap-3 sm:grid-cols-[2fr_1fr]">
+                            <div class="grid min-w-0 gap-3">
+                                <div class="grid gap-1">
+                                    <label for="invoice-customer-search" class="text-sm font-medium">Find customer or shop</label>
+                                    <input id="invoice-customer-search" type="search" class="@InvoiceFieldClass"
+                                           @bind="_customerSearch" @bind:event="oninput" disabled="@_isSaving" />
                                 </div>
-                            </MudItem>
-                            <MudItem xs="12" md="4">
-                                <MudDatePicker Variant="Variant.Outlined"
-                                               Margin="Margin.Dense"
-                                               @bind-Date="_invoiceDate"
-                                               Required="true"
-                                               Adornment="Adornment.End"
-                                               AdornmentIcon="@Icons.Material.Filled.CalendarMonth"
-                                               MinDate="DateTime.Today"
-                                               DateFormat="dd/MM/yyyy" />
-                            </MudItem>
-                        </MudGrid>
+                                <div class="grid gap-1">
+                                    <label for="invoice-customer" class="text-sm font-medium">Customer / Shop <span aria-hidden="true">*</span></label>
+                                    <InputSelect TValue="Guid" id="invoice-customer" class="@InvoiceFieldClass" Value="@_model.CustomerId"
+                                                 ValueChanged="OnCustomerChanged" ValueExpression="@(() => _model.CustomerId)"
+                                                 aria-required="true" disabled="@_isSaving">
+                                        <option value="@Guid.Empty">Select customer</option>
+                                        @foreach (var customer in MatchingCustomers)
+                                        {
+                                            <option @key="customer.Id" value="@customer.Id">@CustomerOptionLabel(customer)</option>
+                                        }
+                                    </InputSelect>
+                                    @if (!string.IsNullOrWhiteSpace(_customerSearch) && !_customers.Any(MatchesCustomerSearch))
+                                    {
+                                        <p role="status" class="text-sm text-muted">No matching customers.</p>
+                                    }
+                                </div>
+                                <div><AppButton Secondary Disabled="@_isSaving" OnClick="OpenCustomerProfiles">Customer profiles</AppButton></div>
+                            </div>
+                            <div class="grid content-start gap-1">
+                                <label for="invoice-date" class="text-sm font-medium">Invoice date <span aria-hidden="true">*</span></label>
+                                <InputDate TValue="DateTime?" id="invoice-date" class="@InvoiceFieldClass"
+                                           min="@DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
+                                           @bind-Value="_invoiceDate" required disabled="@_isSaving" />
+                                <ValidationMessage For="@(() => _invoiceDate)" />
+                            </div>
+                        </div>
 
-                        @if (_selectedCustomer != null)
+                        @if (_selectedCustomer is { } selected)
                         {
-                            bool isKhudra = _selectedCustomer.FirstName.Contains("Cash", StringComparison.OrdinalIgnoreCase)
-                                         || _selectedCustomer.CompanyName?.Contains("CASH", StringComparison.OrdinalIgnoreCase) == true
-                                         || _selectedCustomer.CompanyName?.Contains("KHUDRA", StringComparison.OrdinalIgnoreCase) == true;
+                            bool isKhudra = selected.FirstName.Contains("Cash", StringComparison.OrdinalIgnoreCase)
+                                         || selected.CompanyName?.Contains("CASH", StringComparison.OrdinalIgnoreCase) == true
+                                         || selected.CompanyName?.Contains("KHUDRA", StringComparison.OrdinalIgnoreCase) == true;
                             if (isKhudra)
                             {
-                                <div class="khudra-details-container mt-3 pa-3" style="background-color: var(--mud-palette-background-grey); border-radius: 8px; border: 1px dashed var(--mud-palette-lines-default);">
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span style="font-size: 0.75rem; font-weight: 700; color: var(--mud-palette-text-secondary); text-transform: uppercase;">Walk-in Customer Details</span>
+                                <fieldset class="mt-4 min-w-0 rounded-md border border-line p-3">
+                                    <legend class="px-1 text-sm font-semibold">Walk-in customer details</legend>
+                                    <div class="grid gap-3 sm:grid-cols-2">
+                                        <label class="grid gap-1 text-sm font-medium">
+                                            Customer name <span class="sr-only">(required)</span>
+                                            <InputText class="@InvoiceFieldClass" @bind-Value="_khudraName" aria-required="true" disabled="@_isSaving" />
+                                        </label>
+                                        <label class="grid gap-1 text-sm font-medium">
+                                            Mobile number
+                                            <InputText type="tel" class="@InvoiceFieldClass" @bind-Value="_khudraPhone" disabled="@_isSaving" />
+                                        </label>
+                                        @if (_showAdvancedKhudra)
+                                        {
+                                            <label class="grid gap-1 text-sm font-medium">
+                                                GSTIN (optional)
+                                                <InputText class="@InvoiceFieldClass" @bind-Value="_khudraGstin" disabled="@_isSaving" />
+                                            </label>
+                                            <label class="grid gap-1 text-sm font-medium">
+                                                Address/city (optional)
+                                                <InputText class="@InvoiceFieldClass" @bind-Value="_khudraAddress" disabled="@_isSaving" />
+                                            </label>
+                                        }
                                     </div>
-                                    <MudGrid Spacing="2">
-                                        <MudItem xs="12" md="6">
-                                            <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense"
-                                                          @bind-Value="_khudraName" Label="Customer Name *"
-                                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Rounded.PersonOutline" />
-                                        </MudItem>
-                                        <MudItem xs="12" md="6">
-                                            <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense"
-                                                          @bind-Value="_khudraPhone" Label="Mobile Number"
-                                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Rounded.Phone" />
-                                        </MudItem>
-                                    </MudGrid>
-                                    
-                                    @if (_showAdvancedKhudra)
-                                    {
-                                        <MudGrid Spacing="2" Class="mt-0">
-                                            <MudItem xs="12" md="6">
-                                                <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense"
-                                                              @bind-Value="_khudraGstin" Label="GSTIN (Optional)" />
-                                            </MudItem>
-                                            <MudItem xs="12" md="6">
-                                                <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense"
-                                                              @bind-Value="_khudraAddress" Label="Address/City (Optional)" />
-                                            </MudItem>
-                                        </MudGrid>
-                                    }
-                                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Class="mt-2 px-1"
-                                               OnClick="@(() => _showAdvancedKhudra = !_showAdvancedKhudra)"
-                                               Style="font-weight: 600; font-size: 0.75rem;">
-                                        @(_showAdvancedKhudra ? "- Hide Details" : "+ Add GST/Address")
-                                    </MudButton>
-                                </div>
+                                    <div class="mt-3">
+                                        <AppButton Secondary Disabled="@_isSaving"
+                                                   aria-expanded="@(_showAdvancedKhudra ? "true" : "false")"
+                                                   OnClick="@(() => _showAdvancedKhudra = !_showAdvancedKhudra)">
+                                            @(_showAdvancedKhudra ? "Hide GST and address" : "Add GST and address")
+                                        </AppButton>
+                                    </div>
+                                </fieldset>
                             }
                             else
                             {
-                                <div class="sn-entity-chip mt-3">
-                                    <MudAvatar Color="Color.Primary" Size="Size.Small" Style="font-weight:700;">
-                                        @(_selectedCustomer.CompanyName?.FirstOrDefault() ?? _selectedCustomer.FirstName.FirstOrDefault())
-                                    </MudAvatar>
-                                    <div>
-                                        <div class="sn-entity-name">@(_selectedCustomer.CompanyName ?? $"{_selectedCustomer.FirstName} {_selectedCustomer.LastName}")</div>
-                                        <div class="sn-entity-meta">
-                                            @_selectedCustomer.FirstName @_selectedCustomer.LastName &bull; @_selectedCustomer.Phone
-                                            @if (!string.IsNullOrWhiteSpace(_selectedCustomer.Gstin))
-                                            {
-                                                <span>&nbsp;&bull; GSTIN: @_selectedCustomer.Gstin</span>
-                                            }
-                                        </div>
+                                <div class="mt-4 flex items-start gap-3 rounded-md border border-line bg-canvas p-3">
+                                    <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-white">
+                                        @(CustomerOptionLabel(selected).FirstOrDefault('C'))
+                                    </span>
+                                    <div class="min-w-0 break-words">
+                                        <p class="text-sm font-semibold">@CustomerOptionLabel(selected)</p>
+                                        <p class="text-xs text-muted">@selected.Phone</p>
+                                        @if (!string.IsNullOrWhiteSpace(selected.Gstin))
+                                        {
+                                            <p class="text-xs text-muted">GSTIN: @selected.Gstin</p>
+                                        }
                                     </div>
                                 </div>
                             }
                         }
-                    </div>
+                    </section>
 
                     <!-- TRADE LEDGER -->
                     <div class="sn-card">
@@ -483,6 +463,24 @@
     private bool _isLoadingData = true;
     private bool _isSaving = false;
     private bool _isGstApplied = false;
+    private const string InvoiceFieldClass = "w-full min-w-0 rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60";
+    private string _customerSearch = "";
+
+    private IEnumerable<CustomerListDto> MatchingCustomers =>
+        _customers.Where(c => c.Id == _model.CustomerId || MatchesCustomerSearch(c));
+
+    private bool MatchesCustomerSearch(CustomerListDto customer) =>
+        string.IsNullOrWhiteSpace(_customerSearch) ||
+        CustomerOptionLabel(customer).Contains(_customerSearch.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private static string CustomerOptionLabel(CustomerListDto customer)
+    {
+        var name = $"{customer.FirstName} {customer.LastName}".Trim();
+        return string.IsNullOrWhiteSpace(customer.CompanyName) ? name : $"{customer.CompanyName} ({name})";
+    }
+
+    private void OpenRetailInvoice() => NavManager.NavigateTo("/sales/create?type=retail", forceLoad: true);
+    private void OpenNewInvoice() => NavManager.NavigateTo("/sales/create", forceLoad: true);
     
     // Khudra Details
     private string _khudraName = string.Empty;
@@ -495,9 +493,9 @@
     private decimal _cashPayment = 0;
     private decimal _acPayment = 0;
 
-    private void AddNewCustomerProfile()
+    private void OpenCustomerProfiles()
     {
-        NavManager.NavigateTo("/customers/create");
+        NavManager.NavigateTo("/customers");
     }
 
     protected override async Task OnInitializedAsync()
