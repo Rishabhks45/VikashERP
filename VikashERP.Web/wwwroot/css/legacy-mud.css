@@ -1,0 +1,3 @@
+/* Keep MudBlazor's global reset below Tailwind utilities while legacy pages remain. */
+@layer theme, base, legacy-mud, components, utilities;
+@import url("../_content/MudBlazor/MudBlazor.min.css") layer(legacy-mud);

@@ -32,6 +32,14 @@ with sync_playwright() as pw:
         return route.continue_()
 
     ctx.route("**/*", isolate)
+    splash = ctx.new_page()
+    splash.route("**/_framework/blazor.webassembly.js", lambda route: route.abort())
+    splash.goto(base + "/")
+    expect(splash.get_by_role("status")).to_contain_text("Starting the ERP workspace")
+    assert splash.get_by_role("status").evaluate("e => parseFloat(getComputedStyle(e.parentElement).paddingLeft)") >= 20
+    splash.close()
+    checks.append("Startup card keeps Tailwind spacing")
+
     page = ctx.new_page()
     page.on("pageerror", lambda error: unhandled.append(str(error)))
     page.goto(base + "/login")
@@ -43,6 +51,10 @@ with sync_playwright() as pw:
     submit = page.get_by_role("button", name="Sign in")
     if submit.count() == 0:
         submit = page.locator("button[type=submit]")
+    bg = submit.evaluate("e => getComputedStyle(e).backgroundColor")
+    assert bg not in ("rgba(0, 0, 0, 0)", "transparent"), "Legacy CSS obscures the login action style"
+    assert page.locator("#login-email").evaluate("e => parseFloat(getComputedStyle(e.closest('form').parentElement).paddingLeft)") >= 20
+    checks.append("Login card spacing and filled sign-in button")
     submit.click()
     expect(page.locator(".validation-message").first).to_be_visible()
     checks.append("Empty login validated before API request")
