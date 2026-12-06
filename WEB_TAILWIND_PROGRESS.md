@@ -112,3 +112,19 @@ Next slices: shared table, form and dialog controls; inventory and commercial ed
   ₹558 with ₹100 paid and ₹458 due.
 - The draft queue, audit summary, UPI display and footer still contain legacy
   markup. Production and the staging release branch were not changed.
+
+## Sales workspace visual pass
+
+- Sales Invoices uses a single compact totals strip, dedicated status tabs
+  and simpler inline row actions. Date/search filters, sortable columns,
+  pagination, and same-tab printing still use the original data and routes.
+- The invoice editor uses a persistent desktop summary and payment panel
+  with the single primary approval action. GST, loading and rounding are
+  shown at their stored precision instead of rolled into a rounded label.
+- The pending draft queue uses the actual API for refresh, and existing
+  drafts can open the editor or their printable view. No draft deletion
+  endpoint exists; the old inert delete button is not shown. Unsaved
+  invoices do not claim a printable file. The UPI QR opens on demand.
+- These two Sales screens no longer use MudBlazor markup. Other Web pages
+  and shared providers still depend on MudBlazor. No backend, calculation,
+  staging or release-branch changes.

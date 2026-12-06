@@ -14,16 +14,16 @@
 
 <PageTitle>Transaction Audit</PageTitle>
 
-<div class="sn-page">
+<div class="min-w-0 pb-6">
 
     <header class="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-            <h1 class="text-2xl font-semibold text-ink">Transaction Audit</h1>
-            <p class="mt-1 text-sm text-muted">Create or edit a sales invoice.</p>
+            <p class="mb-1 text-sm text-muted"><a href="/sales" class="text-link hover:underline">Sales invoices</a> <span aria-hidden="true">/</span> @(_editingDraftId.HasValue ? "Draft" : "New invoice")</p>
+            <h1 class="text-2xl font-semibold text-ink">@(_editingDraftId.HasValue ? "Edit sales invoice" : "New sales invoice")</h1>
         </div>
         <div class="flex flex-wrap gap-2">
             <AppButton Secondary Disabled="@_isSaving" OnClick="OpenRetailInvoice"><AppIcon Name="cart" /> Retail sale (Khudra)</AppButton>
-            <AppButton Disabled="@_isSaving" OnClick="OpenNewInvoice"><AppIcon Name="plus" /> New transaction</AppButton>
+            <AppButton Secondary Disabled="@_isSaving" OnClick="OpenNewInvoice"><AppIcon Name="plus" /> New transaction</AppButton>
         </div>
     </header>
 
@@ -43,10 +43,8 @@
         <EditForm Model="@_model" OnValidSubmit="SaveInvoiceAsync" novalidate>
             <DataAnnotationsValidator />
 
-            <MudGrid Spacing="3">
-
-                <!-- ══ LEFT COLUMN ══════════════════════════════════ -->
-                <MudItem xs="12" md="8">
+            <div class="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+                <div class="min-w-0">
 
                     <section class="mb-4 rounded-lg border border-line bg-surface p-4 text-ink" aria-labelledby="invoice-customer-heading">
                         <h2 id="invoice-customer-heading" class="mb-3 font-semibold">Customer / Shop</h2>
@@ -156,9 +154,9 @@
                         {
                             var item = _model.Items[index];
                             var lineNo = index + 1;
-                            <fieldset @key="item" class="mb-3 min-w-0 rounded-md border border-line p-3">
+                            <fieldset @key="item" class="mb-3 min-w-0 border-b border-line p-2 pb-3">
                                 <legend class="px-1 text-sm font-semibold">Line @lineNo</legend>
-                                <div class="grid min-w-0 gap-3 sm:grid-cols-2">
+                                <div class="grid min-w-0 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
                                     <label class="grid min-w-0 gap-1 text-sm font-medium">
                                         Resource
                                         <InputSelect TValue="Guid" class="@InvoiceFieldClass" Value="@item.SelectedProductId"
@@ -210,7 +208,7 @@
                                     </label>
                                 </div>
                                 <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-                                    <output class="text-sm font-semibold tabular-nums" aria-live="polite">Line total: ₹@item.TotalPrice.ToString("N0")</output>
+                                    <output class="text-sm font-semibold tabular-nums" aria-live="polite">Line total: ₹@item.TotalPrice.ToString("N2")</output>
                                     <AppButton Secondary Disabled="@_isSaving" OnClick="@(() => RemoveItem(item))"
                                                aria-label="@($"Remove line {lineNo}")"><AppIcon Name="trash" /> Remove</AppButton>
                                 </div>
@@ -239,102 +237,31 @@
                         </div>
                     </section>
 
-                    <div class="mb-4 flex flex-wrap gap-3">
-                        <AppButton Type="submit" Loading="@_isSaving">Commit</AppButton>
-                        <AppButton Secondary Disabled="@_isSaving" OnClick="SaveAsDraftAsync">Archive</AppButton>
                     </div>
 
-                    <!-- PENDING DRAFTS -->
-                    <div class="sn-card sn-drafts-card">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div>
-                                <div class="sn-drafts-title">PENDING DRAFTS</div>
-                                <div class="sn-drafts-sub">Unfinished fiscal audits in your queue.</div>
-                            </div>
-                            <MudButton Variant="Variant.Text" Color="Color.Primary"
-                                       StartIcon="@Icons.Material.Filled.Sync"
-                                       Style="font-weight:700; font-size:.75rem; letter-spacing:.05em;">
-                                SYNCHRONIZE QUEUE
-                            </MudButton>
-                        </div>
-
-                        <div class="sn-drafts-head">
-                            <span>Draft ID</span>
-                            <span>Shop / Entity</span>
-                            <span>Date</span>
-                            <span>Total (₹)</span>
-                            <span>Actions</span>
-                        </div>
-
-                        @if (!_drafts.Any())
-                        {
-                            <div class="sn-drafts-empty">
-                                <MudIcon Icon="@Icons.Material.Filled.Description" Style="font-size:2.5rem; opacity:.35;" />
-                                <div style="font-weight:700; margin-top:.5rem;">No pending drafts.</div>
-                                <div style="font-size:.8rem; opacity:.55;">Unfinished fiscal audits in your queue.</div>
-                            </div>
-                        }
-                        else
-                        {
-                            @foreach (var draft in _drafts)
-                            {
-                                <div class="sn-drafts-row">
-                                    <span class="sn-draft-id">@draft.InvoiceNumber</span>
-                                    <span>@draft.CustomerName</span>
-                                    <span style="color:var(--mud-palette-text-secondary);">@draft.InvoiceDate.ToString("dd MMM yyyy")</span>
-                                    <span style="color:var(--mud-palette-success); font-weight:700;">₹ @draft.TotalAmount.ToString("N0")</span>
-                                    <div class="d-flex gap-1">
-                                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small"
-                                                       Color="Color.Primary" Variant="Variant.Outlined"
-                                                       OnClick="@(() => LoadDraftAsync(draft.Id))" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small"
-                                                       Color="Color.Error" Variant="Variant.Outlined" />
-                                    </div>
+                    <aside class="min-w-0 self-start overflow-hidden rounded-md border border-line bg-surface text-ink xl:sticky xl:top-4" aria-labelledby="invoice-summary">
+                        <div class="p-4">
+                            <h2 id="invoice-summary" class="text-base font-semibold">Invoice summary</h2>
+                            <dl class="mt-3 grid gap-2 text-sm tabular-nums">
+                                <div class="flex justify-between gap-3"><dt class="text-muted">Material subtotal</dt><dd class="m-0 text-right">₹@_model.Subtotal.ToString("N2")</dd></div>
+                                <div class="flex justify-between gap-3"><dt class="text-muted">Freight (Bhada)</dt><dd class="m-0 text-right">₹@_model.FreightCharge.ToString("N2")</dd></div>
+                                <div class="flex justify-between gap-3"><dt class="text-muted">Loading</dt><dd class="m-0 text-right">₹@_model.LoadingCharge.ToString("N2")</dd></div>
+                                @if (_isGstApplied)
+                                {
+                                    <div class="flex justify-between gap-3"><dt class="text-muted">CGST (9%)</dt><dd class="m-0 text-right">₹@_model.CgstAmount.ToString("N2")</dd></div>
+                                    <div class="flex justify-between gap-3"><dt class="text-muted">SGST (9%)</dt><dd class="m-0 text-right">₹@_model.SgstAmount.ToString("N2")</dd></div>
+                                }
+                                <div class="flex justify-between gap-3"><dt class="text-muted">Rounding</dt><dd class="m-0 text-right">₹@_model.RoundingAmount.ToString("N2")</dd></div>
+                                <div class="mt-1 flex items-baseline justify-between gap-3 border-t border-line pt-3">
+                                    <dt class="font-semibold">Invoice total</dt>
+                                    <dd class="m-0 text-right text-2xl font-semibold" data-invoice-total>₹@_model.TotalAmount.ToString("N2")</dd>
                                 </div>
-                            }
-                        }
-                    </div>
-
-                </MudItem>
-
-                <!-- ══ RIGHT COLUMN ══════════════════════════════════ -->
-                <MudItem xs="12" md="4">
-
-                    <!-- AUDIT SUMMARY -->
-                    <div class="sn-card">
-                        <div class="sn-card-label">Audit Summary</div>
-                        <div class="sn-sum-row">
-                            <span>Aggregate Base</span>
-                            <span class="sn-sum-val">₹ @_model.Subtotal.ToString("N0")</span>
+                            </dl>
                         </div>
-                        <div class="sn-sum-row">
-                            <span>Logistics (Bhada)</span>
-                            <span class="sn-sum-val">₹ @_model.FreightCharge.ToString("N0")</span>
-                        </div>
-                        <div class="sn-sum-row">
-                            <span>Labour + Rounding</span>
-                            <span class="sn-sum-val">₹ @((_model.LoadingCharge + _model.RoundingAmount).ToString("N0"))</span>
-                        </div>
-                        @if (_isGstApplied)
-                        {
-                            <div class="sn-sum-row" style="color:var(--mud-palette-primary);">
-                                <span>CGST (9%) + SGST (9%)</span>
-                                <span class="sn-sum-val">₹ @((_model.CgstAmount + _model.SgstAmount).ToString("N0"))</span>
-                            </div>
-                        }
-                        <MudDivider Class="my-2" />
-                        <div class="sn-final-row">
-                            <div>
-                                <div class="sn-final-label">FINAL VALUATION</div>
-                                <div class="sn-final-amt">₹ @_model.TotalAmount.ToString("N0")</div>
-                            </div>
-                            <MudIcon Icon="@Icons.Material.Filled.BarChart" Color="Color.Default" Style="opacity:.4;" />
-                        </div>
-                    </div>
 
                     <!-- COLLECTION BREAKDOWN -->
-                    <div class="sn-card">
-                        <div class="sn-card-label">Collection Breakdown</div>
+                    <div class="border-t border-line p-4">
+                        <h3 class="mb-3 text-sm font-semibold">Payment received</h3>
 
                         <div class="grid gap-3 sm:grid-cols-2">
                             <div class="grid gap-1">
@@ -354,41 +281,72 @@
                             <AppButton Secondary Disabled="@_isSaving" OnClick="SetFullCash">Full cash</AppButton>
                             <AppButton Secondary Disabled="@_isSaving" OnClick="SetFullAC">Full A/C</AppButton>
                             <output for="sales-cash-payment sales-bank-payment" aria-live="polite"
-                                    class="ms-auto rounded-md bg-canvas px-3 py-2 text-sm font-semibold tabular-nums text-ink">
-                                Total dues: ₹@_model.DueAmount.ToString("N0")
+                                    class="ms-auto basis-full border-t border-line pt-2 text-sm font-semibold tabular-nums text-ink">
+                                Balance due: ₹@_model.DueAmount.ToString("N2")
                             </output>
                         </div>
 
-                        <!-- UPI / QR -->
-                        <div class="sn-upi-box">
-                            <div class="sn-upi-label">Digital Settlement (UPI)</div>
-                            <img src="@GetQrCodeUrl()" alt="UPI QR" class="sn-upi-qr" />
-                            <div class="sn-upi-id">risham123sharma@ybl</div>
-                            <div class="sn-upi-verified">
-                                <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Style="font-size:14px;" />
-                                Verified: Rishabh Kumar Sharma
-                            </div>
+                        <div class="mt-3">
+                            <button type="button" class="rounded py-1 text-sm font-medium text-link hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+                                    aria-expanded="@(_showUpi ? "true" : "false")" @onclick="@(() => _showUpi = !_showUpi)">
+                                @(_showUpi ? "Hide UPI QR" : "Show UPI QR")
+                            </button>
+                            @if (_showUpi)
+                            {
+                                <div class="mt-2 grid justify-items-start gap-1 text-sm">
+                                    <img src="@GetQrCodeUrl()" alt="UPI payment QR" class="size-[150px] rounded border border-line" />
+                                    <div class="break-all font-medium">risham123sharma@ybl</div>
+                                    <div class="text-muted">Rishabh Kumar Sharma</div>
+                                </div>
+                            }
                         </div>
-
-                        <MudButton FullWidth="true" Variant="Variant.Outlined"
-                                   StartIcon="@Icons.Material.Filled.Visibility" Class="g-btn-inspect mt-2">
-                            INSPECT INVOICE
-                        </MudButton>
                     </div>
-
-                </MudItem>
-            </MudGrid>
+                    <div class="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-canvas p-4">
+                        <AppButton Secondary Disabled="@_isSaving" OnClick="SaveAsDraftAsync">Save draft</AppButton>
+                        <AppButton Type="submit" Loading="@_isSaving">Approve invoice</AppButton>
+                    </div>
+                </aside>
+            </div>
         </EditForm>
-    }
 
-    <!-- ─── FOOTER ─────────────────────────────────────── -->
-    <div class="sn-footer">
-        <div class="d-flex align-items-center gap-2">
-            <MudIcon Icon="@Icons.Material.Filled.Sync" Size="Size.Small" Style="opacity:.5;" />
-            <span>Last updated: @DateTime.Now.ToString("dd MMM yyyy, hh:mm tt")</span>
-        </div>
-        <span>All amounts are in INR (₹)</span>
-    </div>
+        <section class="mt-5 min-w-0 rounded-md border border-line bg-surface text-ink" aria-labelledby="draft-queue-title">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line p-4">
+                <h2 id="draft-queue-title" class="font-semibold">Pending drafts <span class="ml-2 text-sm font-normal tabular-nums text-muted">@_drafts.Count</span></h2>
+                <AppButton Secondary Loading="@_refreshingDrafts" Disabled="@_isSaving" OnClick="RefreshDraftsAsync">Refresh drafts</AppButton>
+            </div>
+            @if (!_drafts.Any())
+            {
+                <p class="m-0 p-4 text-sm text-muted">No pending drafts.</p>
+            }
+            else
+            {
+                <div class="overflow-x-auto" role="region" aria-label="Draft invoice table scroll area" tabindex="0">
+                    <table aria-label="Pending drafts" class="w-full min-w-[32rem] text-left text-sm tabular-nums">
+                        <thead class="border-b border-line bg-canvas text-muted">
+                            <tr><th scope="col" class="px-4 py-2">Invoice no.</th><th scope="col" class="px-4 py-2">Customer</th><th scope="col" class="px-4 py-2">Date</th><th scope="col" class="px-4 py-2 text-right">Total</th><th scope="col" class="px-4 py-2 text-right">Actions</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach (var draft in _drafts)
+                            {
+                                <tr @key="draft.Id">
+                                    <td class="px-4 py-2 font-semibold">@draft.InvoiceNumber</td>
+                                    <td class="px-4 py-2">@draft.CustomerName</td>
+                                    <td class="whitespace-nowrap px-4 py-2">@TimezoneService.FormatDate(draft.InvoiceDate)</td>
+                                    <td class="whitespace-nowrap px-4 py-2 text-right">₹@draft.TotalAmount.ToString("N2")</td>
+                                    <td class="whitespace-nowrap px-4 py-2 text-right">
+                                        <button type="button" class="min-h-9 rounded px-1.5 text-sm font-semibold text-link hover:underline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60"
+                                                disabled="@_isSaving" aria-label="@($"Edit {draft.InvoiceNumber}")" @onclick="@(() => LoadQueuedDraftAsync(draft.Id))">Edit</button>
+                                        <a class="inline-flex min-h-9 items-center rounded px-1.5 font-medium text-link hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+                                           href="@($"/sales/print/{draft.Id}")" aria-label="@($"View or print {draft.InvoiceNumber}")">View / print</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
 </div>
 
 <AppModal Open="@(_duesDecision is not null)" Title="Pending Dues Action" OnClose="@(() => ChooseDuesAction(null))">
@@ -434,6 +392,29 @@
     private List<ProductListDto> _products = new();
     private List<InvoiceListDto> _drafts = new();
     private bool _isLoadingData = true;
+    private bool _refreshingDrafts;
+    private bool _showUpi;
+
+    private async Task RefreshDraftsAsync()
+    {
+        if (_refreshingDrafts) return;
+        _refreshingDrafts = true;
+        try
+        {
+            var invoices = await SalesService.GetInvoicesAsync();
+            _drafts = invoices.Where(i => i.Status == VikashERP.SharedKernel.Enums.SalesInvoiceStatus.Draft).ToList();
+        }
+        catch (Exception error) when (error is HttpRequestException or System.Text.Json.JsonException)
+        {
+            Snackbar.Error("Could not refresh drafts. Try again.");
+        }
+        finally
+        {
+            _refreshingDrafts = false;
+        }
+    }
+
+    private void LoadQueuedDraftAsync(Guid id) => NavManager.NavigateTo($"/sales/create?draftId={id}", forceLoad: true);
     private bool _isSaving = false;
     private bool _isGstApplied = false;
     private const string InvoiceFieldClass = "w-full min-w-0 rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60";
@@ -449,7 +430,10 @@
     private static string CustomerOptionLabel(CustomerListDto customer)
     {
         var name = $"{customer.FirstName} {customer.LastName}".Trim();
-        return string.IsNullOrWhiteSpace(customer.CompanyName) ? name : $"{customer.CompanyName} ({name})";
+        return string.IsNullOrWhiteSpace(customer.CompanyName) ? name
+            : string.IsNullOrWhiteSpace(name) || string.Equals(customer.CompanyName.Trim(), name, StringComparison.OrdinalIgnoreCase)
+                ? customer.CompanyName
+                : $"{customer.CompanyName} ({name})";
     }
 
     private void OpenRetailInvoice() => NavManager.NavigateTo("/sales/create?type=retail", forceLoad: true);

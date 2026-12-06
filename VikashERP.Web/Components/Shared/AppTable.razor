@@ -8,7 +8,7 @@
     <div class="flex flex-wrap items-end gap-3 border-b border-line p-4">
         <label class="grid min-w-0 flex-1 gap-1 text-sm font-medium">
             Search
-            <input aria-label="@SearchLabel" type="search" class="@Field" @bind="_query" @bind:event="oninput" @bind:after="ResetPage" />
+            <input aria-label="@SearchLabel" placeholder="@SearchPlaceholder" type="search" class="@Field" @bind="_query" @bind:event="oninput" @bind:after="ResetPage" />
         </label>
         <label class="grid gap-1 text-sm font-medium">Filter column
             <select aria-label="Filter column" class="@Field" @bind="_filterColumn" @bind:after="ResetPage">
@@ -98,9 +98,11 @@
     [Parameter, EditorRequired] public string Label { get; set; } = "";
     [Parameter, EditorRequired] public IReadOnlyList<TItem> Items { get; set; } = [];
     [Parameter, EditorRequired] public IReadOnlyList<AppTableColumn<TItem>> Columns { get; set; } = [];
+    [Parameter] public object? ResetPageKey { get; set; }
     [Parameter] public RenderFragment? Filters { get; set; }
     [Parameter] public RenderFragment<TItem>? Actions { get; set; }
     [Parameter] public string EmptyMessage { get; set; } = "No matching records.";
+    [Parameter] public string? SearchPlaceholder { get; set; }
     [Parameter] public string SearchLabel { get; set; } = "Search records";
     [Parameter] public bool Loading { get; set; }
     [Parameter] public EventCallback OnRefresh { get; set; }
@@ -111,6 +113,14 @@
     private readonly List<(int Column, bool Descending)> _sort = [];
     private int _pageSize = 10;
     private int _page;
+    private object? _previousPageKey;
+
+    protected override void OnParametersSet()
+    {
+        if (Equals(ResetPageKey, _previousPageKey)) return;
+        _previousPageKey = ResetPageKey;
+        ResetPage();
+    }
 
     private IEnumerable<TItem> FilteredRows
     {

@@ -76,6 +76,8 @@ No production database, file storage, email, order creation, payment or approval
 | SalesInvoiceList (/sales) | New/Edit and View/Print | New and draft links open the editor; View and Print load the correct PDF within the current session | Correct destinations, draft-only edit visibility and API-backed PDF verified; editor mutations not exercised here | PASS |
 | SuperAdminDashboard (not a standalone route) | Loading, rendering, navigation, responsive layout and enabled actions | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
 | Suppliers (/suppliers) | Supplier list, search, CRUD and payment history | Match supported baseline behavior | Not exercised against a seeded API in Chromium | NOT RUN |
+| Sales visual pass | Status tabs, pagination reset, date range, search and print | Filters keep their behaviors; only the invoice table scrolls on narrow screens | Verified at 360 px with actual API: 13 dated rows, three drafts, one cancelled, 14 after clearing dates, and the correct printable invoice | PASS |
+| Invoice visual pass | Exact summary, draft queue refresh/edit, save confirmation and mobile | ₹250 total and ₹175 due; edit the selected draft; refresh via API; dialog retains existing flow | Verified in Chromium on isolated PostgreSQL. No viewport overflow at 360 px. | PASS |
 
 ## Before sign-off
 
