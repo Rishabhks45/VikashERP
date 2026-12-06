@@ -1,8 +1,8 @@
 using FluentValidation;
-using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using MudBlazor.Services;
 using VikashERP.Web.Validation;
+using VikashERP.Web.Api;
 using VikashERP.Web.Auth;
 using VikashERP.Web.Services;
 using VikashERP.Web.Services.Interfaces;
@@ -16,16 +16,8 @@ internal static class DependencyInjection
     {
         var apiUri = ApiEndpoint.Resolve(builder.HostEnvironment.BaseAddress, builder.Configuration["ApiSettings:BaseUrl"]);
 
-        builder.Services.AddHttpClient("VikashERP.Api.Anonymous", client => client.BaseAddress = apiUri);
-        builder.Services.AddHttpClient("VikashERP.Api", client => client.BaseAddress = apiUri)
-            .AddHttpMessageHandler<JwtTokenHandler>();
-        builder.Services.AddTransient<JwtTokenHandler>();
-        builder.Services.AddAuthorizationCore();
-        builder.Services.AddCascadingAuthenticationState();
-        builder.Services.AddSingleton<BrowserAuthenticationStateProvider>();
-        builder.Services.AddSingleton<AuthenticationStateProvider>(services =>
-            services.GetRequiredService<BrowserAuthenticationStateProvider>());
-        builder.Services.AddScoped<HttpClient>(services => services.GetRequiredService<IHttpClientFactory>().CreateClient("VikashERP.Api"));
+        builder.Services.AddWebApi(apiUri);
+        builder.Services.AddWebAuthentication();
 
         // Transitional only: pages are migrated off MudBlazor individually to preserve behavior.
         builder.Services.AddMudServices();

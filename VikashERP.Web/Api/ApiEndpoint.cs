@@ -1,4 +1,4 @@
-namespace VikashERP.Web;
+namespace VikashERP.Web.Api;
 
 internal static class ApiEndpoint
 {

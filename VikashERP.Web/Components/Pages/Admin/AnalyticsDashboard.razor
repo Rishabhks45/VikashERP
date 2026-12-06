@@ -1,6 +1,6 @@
 @page "/"
 @page "/analytics"
-@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "SuperAdmin, Super Admin, Admin, Manager")]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = WebRoles.Management)]
 @using MudBlazor
 
 <PageTitle>Analytics &amp; Insights - The Iron Ledger</PageTitle>

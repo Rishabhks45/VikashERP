@@ -7,7 +7,6 @@
 @inject ICustomerWebService CustomerWebService
 @inject INotificationService NotificationService
 @inject IJSRuntime JSRuntime
-@inject AuthenticationStateProvider AuthStateProvider
 @using OfficeOpenXml
 @using OfficeOpenXml.Style
 @using System.Globalization
@@ -205,24 +204,8 @@
                     <MudTd Class="ta-r drv3-mono drv3-due" DataLabel="Outstanding (Due)">₹@Fmt(context.DueAmount)</MudTd>
                     <MudTd Class="ta-r" DataLabel="Actions">
                         <div class="drv3-actions">
-                            @if (CanModify(context))
-                            {
-                                <button class="drv3-btn drv3-btn-edit" title="Adjust Payment" @onclick="() => OpenEditPayment(context)">
-                                    <MudIcon Icon="@Icons.Material.Filled.Edit" Size="Size.Small" />
-                                </button>
-                            }
-                            else
-                            {
-                                <button class="drv3-btn drv3-btn-lock" title="Locked" disabled>
-                                    <MudIcon Icon="@Icons.Material.Filled.Lock" Size="Size.Small" />
-                                </button>
-                            }
-                            <button class="drv3-btn drv3-btn-view" title="View Details" @onclick="() => ViewInvoiceDetails(context.Id)">
-                                <MudIcon Icon="@Icons.Material.Filled.Visibility" Size="Size.Small" />
-                            </button>
-                            <button class="drv3-btn drv3-btn-print" title="Print Bill" @onclick="() => PrintIndividualBill(context.Id)">
-                                <MudIcon Icon="@Icons.Material.Filled.Print" Size="Size.Small" />
-                            </button>
+                            <DailyRevenuePaymentAction IsWithinEditWindow="@IsWithinPaymentEditWindow(context)"
+                                                       OnAdjust="@(() => OpenEditPayment(context))" />
                         </div>
                     </MudTd>
                 </RowTemplate>
@@ -470,7 +453,6 @@
     private List<RecentCustomerPaymentDto> _payments = new();
     private DateTime? SelectedDate = DateTime.Today;
     private bool Loading = true;
-    private bool IsSuperAdmin = false;
     private string _searchQuery = "";
     private MudTable<InvoiceListDto>? _invoiceTable;
 
@@ -492,9 +474,6 @@
         Loading = true;
         try
         {
-            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-            var user = authState.User;
-            IsSuperAdmin = user.IsInRole("SuperAdmin") || user.IsInRole("Admin");
             _invoices = await SalesService.GetInvoicesAsync();
             _payments = await CustomerWebService.GetRecentPaymentsAsync();
         }
@@ -508,11 +487,8 @@
         }
     }
 
-    private bool CanModify(InvoiceListDto b)
-    {
-        if (IsSuperAdmin) return true;
-        return (DateTime.UtcNow - b.InvoiceDate).TotalHours <= 12;
-    }
+    private static bool IsWithinPaymentEditWindow(InvoiceListDto invoice) =>
+        (DateTime.UtcNow - invoice.InvoiceDate).TotalHours <= 12;
 
     private void OnSearchChanged(string val)
     {

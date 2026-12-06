@@ -6,7 +6,7 @@
 @inject ISalaryConfigurationService SalaryService
 @inject INotificationService Snackbar
 @inject IDialogService DialogService
-@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "SuperAdmin, Super Admin, Admin, Manager")]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = WebRoles.Management)]
 
 <PageTitle>Salary Setup - The Iron Ledger</PageTitle>
 
