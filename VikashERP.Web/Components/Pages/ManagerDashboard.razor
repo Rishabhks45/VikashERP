@@ -1,5 +1,5 @@
 @using VikashERP.Web.Models
-@inject ISnackbar Snackbar
+@inject INotificationService Snackbar
 
 <MudStack Class="dashboard-page" Spacing="3">
     <MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Class="dashboard-header">
@@ -226,7 +226,8 @@
         {
             Approvals.Remove(req);
             string action = approved ? "Approved" : "Rejected";
-            Snackbar.Add($"Request {id} has been {action} successfully.", approved ? Severity.Success : Severity.Warning);
+            if (approved) Snackbar.Success($"Request {id} has been {action} successfully.");
+            else Snackbar.Warning($"Request {id} has been {action} successfully.");
         }
     }
 

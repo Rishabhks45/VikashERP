@@ -7,7 +7,7 @@
 @inject IProductWebService ProductService
 @inject ITimezoneService TimezoneService
 @inject NavigationManager NavManager
-@inject MudBlazor.ISnackbar Snackbar
+@inject INotificationService Snackbar
 @inject MudBlazor.IDialogService DialogService
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
 
@@ -629,11 +629,11 @@
     private async Task ProcessSaveAsync(VikashERP.SharedKernel.Enums.SalesInvoiceStatus status)
     {
         if (_model.CustomerId == Guid.Empty)
-        { Snackbar.Add("Please select a Customer / Shop.", MudBlazor.Severity.Warning); return; }
+        { Snackbar.Warning("Please select a Customer / Shop."); return; }
         if (_invoiceDate.HasValue && _invoiceDate.Value.Date < DateTime.Today)
-        { Snackbar.Add("Back-dated invoices are not allowed.", MudBlazor.Severity.Warning); return; }
+        { Snackbar.Warning("Back-dated invoices are not allowed."); return; }
         if (!_model.Items.Any() || _model.Items.All(i => i.SelectedProductId == Guid.Empty))
-        { Snackbar.Add("Trade ledger cannot be empty.", MudBlazor.Severity.Warning); return; }
+        { Snackbar.Warning("Trade ledger cannot be empty."); return; }
 
         _isSaving = true;
         try
@@ -645,7 +645,7 @@
                  
             if (isKhudra && string.IsNullOrWhiteSpace(_khudraName))
             {
-                Snackbar.Add("Walk-in Customer Name is required.", MudBlazor.Severity.Warning);
+                Snackbar.Warning("Walk-in Customer Name is required.");
                 _isSaving = false;
                 return;
             }
@@ -675,14 +675,14 @@
                     // Register Khudra
                     if (_khudraName.Trim().Equals("KHUDRA Customer", StringComparison.OrdinalIgnoreCase))
                     {
-                        Snackbar.Add("Cannot register credit for generic 'KHUDRA Customer'. Please enter the real name.", MudBlazor.Severity.Warning);
+                        Snackbar.Warning("Cannot register credit for generic 'KHUDRA Customer'. Please enter the real name.");
                         _isSaving = false;
                         return;
                     }
 
                     if (string.IsNullOrWhiteSpace(_khudraPhone) || _khudraPhone.Trim() == "1234567891")
                     {
-                        Snackbar.Add("A valid Mobile Number is mandatory when allowing credit for a retail customer.", MudBlazor.Severity.Warning);
+                        Snackbar.Warning("A valid Mobile Number is mandatory when allowing credit for a retail customer.");
                         _isSaving = false;
                         return;
                     }
@@ -726,13 +726,13 @@
                 : await SalesService.CreateInvoiceAsync(_model);
 
             if (status == VikashERP.SharedKernel.Enums.SalesInvoiceStatus.Approved)
-            { await SalesService.ApproveInvoiceAsync(id); Snackbar.Add("Transaction committed!", MudBlazor.Severity.Success); }
+            { await SalesService.ApproveInvoiceAsync(id); Snackbar.Success("Transaction committed!"); }
             else
-            { Snackbar.Add("Saved as draft.", MudBlazor.Severity.Info); }
+            { Snackbar.Info("Saved as draft."); }
 
             NavManager.NavigateTo("/sales");
         }
-        catch (Exception ex) { Snackbar.Add($"Error: {ex.Message}", MudBlazor.Severity.Error); }
+        catch (Exception ex) { Snackbar.Error($"Error: {ex.Message}"); }
         finally { _isSaving = false; }
     }
 
@@ -796,10 +796,10 @@
                 _selectedCustomer = _customers.FirstOrDefault(c => c.Id == d.CustomerId);
                 _invoiceDate = d.InvoiceDate; _cashPayment = d.CashAmount; _acPayment = d.BankAmount;
                 _isGstApplied = d.CgstAmount > 0;
-                Snackbar.Add("Draft loaded.", MudBlazor.Severity.Success);
+                Snackbar.Success("Draft loaded.");
             }
         }
-        catch (Exception ex) { Snackbar.Add($"Error: {ex.Message}", MudBlazor.Severity.Error); }
+        catch (Exception ex) { Snackbar.Error($"Error: {ex.Message}"); }
         finally { _isLoadingData = false; }
     }
 }

@@ -1,15 +1,15 @@
-/* Premium Glassmorphism Design System connected to MudBlazor Theme */
+/* System settings layout and semantic design tokens */
     .settings-layout, .loader-overlay {
-        --bg-main: var(--mud-palette-background);
+        --bg-main: var(--erp-canvas);
         /* Mix in 5% white to make the panel stand out from the background */
-        --bg-panel: color-mix(in srgb, var(--mud-palette-surface) 95%, white);
-        --border-color: color-mix(in srgb, var(--mud-palette-lines-default) 80%, white);
-        --text-primary: var(--mud-palette-text-primary);
-        --text-secondary: var(--mud-palette-text-secondary);
-        --accent: var(--mud-palette-primary);
-        --accent-hover: var(--mud-palette-primary-darken);
-        --focus-ring: color-mix(in srgb, var(--mud-palette-primary) 20%, transparent);
-        --input-bg: color-mix(in srgb, var(--mud-palette-background) 90%, transparent);
+        --bg-panel: color-mix(in srgb, var(--erp-surface) 95%, white);
+        --border-color: color-mix(in srgb, var(--erp-line) 80%, white);
+        --text-primary: var(--erp-ink);
+        --text-secondary: var(--erp-muted);
+        --accent: var(--color-primary);
+        --accent-hover: var(--color-primary-hover);
+        --focus-ring: color-mix(in srgb, var(--color-primary) 20%, transparent);
+        --input-bg: color-mix(in srgb, var(--erp-canvas) 90%, transparent);
         --radius-sm: 8px;
         --radius-md: 12px;
         --radius-lg: 20px;
@@ -91,13 +91,13 @@
     .pulse-dot {
         width: 6px;
         height: 6px;
-        background-color: var(--mud-palette-success);
+        background-color: var(--erp-success);
         border-radius: 50%;
-        box-shadow: 0 0 0 0 rgba(var(--mud-palette-success-rgb), 0.7);
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--erp-success) 70%, transparent);
         animation: pulse 2s infinite;
     }
     @keyframes pulse {
-        0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mud-palette-success) 70%, transparent); }
+        0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--erp-success) 70%, transparent); }
         70% { box-shadow: 0 0 0 6px rgba(0,0,0,0); }
         100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); }
     }
@@ -383,9 +383,9 @@
         align-items: center;
         gap: 0.75rem;
         padding: 1rem 1.5rem;
-        background: color-mix(in srgb, var(--mud-palette-error) 10%, transparent);
-        color: var(--mud-palette-error);
-        border: 1px solid color-mix(in srgb, var(--mud-palette-error) 30%, transparent);
+        background: color-mix(in srgb, var(--erp-danger-text) 10%, transparent);
+        color: var(--erp-danger-text);
+        border: 1px solid color-mix(in srgb, var(--erp-danger-text) 30%, transparent);
         border-radius: var(--radius-md);
         font-weight: 500;
         margin-bottom: 2rem;
@@ -394,7 +394,7 @@
 
     .loader-overlay {
         position: fixed; inset: 0;
-        background: color-mix(in srgb, var(--mud-palette-background) 80%, transparent);
+        background: color-mix(in srgb, var(--erp-canvas) 80%, transparent);
         backdrop-filter: blur(8px);
         z-index: 9999;
         display: flex;

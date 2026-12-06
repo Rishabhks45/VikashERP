@@ -6,7 +6,7 @@
 @using VikashERP.Web.Services.Interfaces
 @using Blazored.FluentValidation
 @inject ISupplierWebService SupplierService
-@inject ISnackbar Snackbar
+@inject INotificationService Snackbar
 @inject IDialogService DialogService
 
 <PageTitle>Suppliers</PageTitle>
@@ -234,7 +234,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error loading suppliers: {ex.Message}", Severity.Error);
+            Snackbar.Error($"Error loading suppliers: {ex.Message}");
         }
         finally
         {
@@ -278,7 +278,7 @@
         }
         else
         {
-            Snackbar.Add("Failed to load supplier details.", Severity.Error);
+            Snackbar.Error("Failed to load supplier details.");
         }
     }
 
@@ -297,13 +297,13 @@
                 var result = await SupplierService.CreateSupplierAsync(_supplierModel);
                 if (result != null)
                 {
-                    Snackbar.Add("Supplier created successfully", Severity.Success);
+                    Snackbar.Success("Supplier created successfully");
                     _dialogVisible = false;
                     await LoadDataAsync();
                 }
                 else
                 {
-                    Snackbar.Add("Failed to create supplier. Duplicate name or GSTIN?", Severity.Error);
+                    Snackbar.Error("Failed to create supplier. Duplicate name or GSTIN?");
                 }
             }
             else if (_editingSupplierId.HasValue)
@@ -311,19 +311,19 @@
                 var result = await SupplierService.UpdateSupplierAsync(_editingSupplierId.Value, _supplierModel);
                 if (result != null)
                 {
-                    Snackbar.Add("Supplier updated successfully", Severity.Success);
+                    Snackbar.Success("Supplier updated successfully");
                     _dialogVisible = false;
                     await LoadDataAsync();
                 }
                 else
                 {
-                    Snackbar.Add("Failed to update supplier. Duplicate details?", Severity.Error);
+                    Snackbar.Error("Failed to update supplier. Duplicate details?");
                 }
             }
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error saving supplier: {ex.Message}", Severity.Error);
+            Snackbar.Error($"Error saving supplier: {ex.Message}");
         }
         finally
         {
@@ -343,12 +343,12 @@
             var success = await SupplierService.DeleteSupplierAsync(supplier.Id);
             if (success)
             {
-                Snackbar.Add("Supplier deleted successfully", Severity.Success);
+                Snackbar.Success("Supplier deleted successfully");
                 await LoadDataAsync();
             }
             else
             {
-                Snackbar.Add("Failed to delete supplier.", Severity.Error);
+                Snackbar.Error("Failed to delete supplier.");
             }
         }
     }

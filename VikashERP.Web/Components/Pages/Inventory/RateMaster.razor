@@ -3,7 +3,7 @@
 @using VikashERP.Web.Services.Interfaces
 @using MudBlazor
 @inject IProductWebService ProductService
-@inject ISnackbar Snackbar
+@inject INotificationService Snackbar
 @inject IDialogService DialogService
 
 <PageTitle>Rate Master | Vikash Ironx</PageTitle>
@@ -96,7 +96,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error loading rate master: {ex.Message}", Severity.Error);
+            Snackbar.Error($"Error loading rate master: {ex.Message}");
         }
         finally
         {
@@ -167,16 +167,16 @@
                     variant.DefaultMargin = row.DefaultMargin;
                 }
                 row.IsDirty = false;
-                Snackbar.Add($"Margin updated for {row.ProductName} - {row.Size}", Severity.Success);
+                Snackbar.Success($"Margin updated for {row.ProductName} - {row.Size}");
             }
             else
             {
-                Snackbar.Add("Failed to update margin.", Severity.Error);
+                Snackbar.Error("Failed to update margin.");
             }
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error saving: {ex.Message}", Severity.Error);
+            Snackbar.Error($"Error saving: {ex.Message}");
         }
     }
 

@@ -8,7 +8,7 @@
 @using Blazored.FluentValidation
 @inject IProductWebService ProductService
 @inject ICategoryService CategoryService
-@inject ISnackbar Snackbar
+@inject INotificationService Snackbar
 @inject IFileUploadService FileUploadService
 @inject NavigationManager NavigationManager
 
@@ -321,14 +321,14 @@
                 }
                 else
                 {
-                    Snackbar.Add("Product not found.", Severity.Error);
+                    Snackbar.Error("Product not found.");
                     NavigateBack();
                 }
             }
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error loading data: {ex.Message}", Severity.Error);
+            Snackbar.Error($"Error loading data: {ex.Message}");
         }
         finally
         {
@@ -356,7 +356,7 @@
         var validation = await FileUploadService.ValidateFileAsync(file);
         if (!validation.IsValid)
         {
-            Snackbar.Add(validation.ErrorMessage, Severity.Error);
+            Snackbar.Error(validation.ErrorMessage);
             return;
         }
 
@@ -364,11 +364,11 @@
         {
             var url = await FileUploadService.HandleFileUploadAsync(file, folder);
             _productModel.ProductImageUrl = url;
-            Snackbar.Add("Image uploaded successfully.", Severity.Success);
+            Snackbar.Success("Image uploaded successfully.");
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Upload failed: {ex.Message}", Severity.Error);
+            Snackbar.Error($"Upload failed: {ex.Message}");
         }
     }
 
@@ -389,7 +389,7 @@
             var validation = await FileUploadService.ValidateFileAsync(file);
             if (!validation.IsValid)
             {
-                Snackbar.Add($"{file.Name}: {validation.ErrorMessage}", Severity.Error);
+                Snackbar.Error($"{file.Name}: {validation.ErrorMessage}");
                 continue;
             }
 
@@ -405,10 +405,10 @@
             }
             catch (Exception ex)
             {
-                Snackbar.Add($"{file.Name}: Upload failed - {ex.Message}", Severity.Error);
+                Snackbar.Error($"{file.Name}: Upload failed - {ex.Message}");
             }
         }
-        Snackbar.Add("Gallery images uploaded.", Severity.Success);
+        Snackbar.Success("Gallery images uploaded.");
     }
 
     private void RemoveGalleryImage(ProductSubImageFormModel subImage)
@@ -420,13 +420,13 @@
     {
         if (_productModel.CategoryId == Guid.Empty)
         {
-            Snackbar.Add("Please select a category.", Severity.Warning);
+            Snackbar.Warning("Please select a category.");
             return;
         }
 
         if (_productModel.Variants.Count == 0)
         {
-            Snackbar.Add("At least one variant is required.", Severity.Warning);
+            Snackbar.Warning("At least one variant is required.");
             return;
         }
 
@@ -462,12 +462,12 @@
                 var result = await ProductService.CreateProductAsync(createReq);
                 if (result != null)
                 {
-                    Snackbar.Add("Product created successfully.", Severity.Success);
+                    Snackbar.Success("Product created successfully.");
                     NavigateBack();
                 }
                 else
                 {
-                    Snackbar.Add("Failed to create product. Name might already exist.", Severity.Error);
+                    Snackbar.Error("Failed to create product. Name might already exist.");
                 }
             }
             else
@@ -501,18 +501,18 @@
                 var result = await ProductService.UpdateProductAsync(Id!.Value, updateReq);
                 if (result != null)
                 {
-                    Snackbar.Add("Product updated successfully.", Severity.Success);
+                    Snackbar.Success("Product updated successfully.");
                     NavigateBack();
                 }
                 else
                 {
-                    Snackbar.Add("Failed to update product. Name might already exist.", Severity.Error);
+                    Snackbar.Error("Failed to update product. Name might already exist.");
                 }
             }
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error saving: {ex.Message}", Severity.Error);
+            Snackbar.Error($"Error saving: {ex.Message}");
         }
         finally
         {

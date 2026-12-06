@@ -3,7 +3,7 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using System.Security.Claims
 @using VikashERP.Web.Models
-@inject ISnackbar Snackbar
+@inject INotificationService Snackbar
 @inject IDialogService DialogService
 
 <PageTitle>Employee Dashboard - The Iron Ledger</PageTitle>
@@ -296,7 +296,7 @@
                 _shiftTimeline[idx] = new ShiftItem("Check-out", DateTime.Now.ToString("hh:mm tt"), 100, "Done");
             }
 
-            Snackbar.Add("Check-out recorded successfully.", Severity.Info);
+            Snackbar.Info("Check-out recorded successfully.");
         }
         else
         {
@@ -318,7 +318,7 @@
                 _shiftTimeline[checkoutIdx] = new ShiftItem("Check-out", "Expected 06:00 PM", 35, "Active");
             }
 
-            Snackbar.Add("Check-in recorded successfully.", Severity.Success);
+            Snackbar.Success("Check-in recorded successfully.");
         }
     }
 
@@ -340,19 +340,19 @@
     {
         if (string.IsNullOrWhiteSpace(_leaveReason))
         {
-            Snackbar.Add("Please specify a reason for leave.", Severity.Warning);
+            Snackbar.Warning("Please specify a reason for leave.");
             return;
         }
 
         if (!_leaveStartDate.HasValue || !_leaveEndDate.HasValue)
         {
-            Snackbar.Add("Please specify start and end dates.", Severity.Warning);
+            Snackbar.Warning("Please specify start and end dates.");
             return;
         }
 
         if (_leaveEndDate < _leaveStartDate)
         {
-            Snackbar.Add("End date cannot be before start date.", Severity.Warning);
+            Snackbar.Warning("End date cannot be before start date.");
             return;
         }
 
@@ -363,7 +363,7 @@
         _metrics[3] = new Metric("Leave Balance", "12 Days", "New leave request submitted", Icons.Material.Filled.EventAvailable, "accent-red", "trend-down");
 
         _leaveDialogOpen = false;
-        Snackbar.Add("Leave request submitted successfully.", Severity.Success);
+        Snackbar.Success("Leave request submitted successfully.");
     }
 
     private void CompleteAssignment(string title)
@@ -385,7 +385,7 @@
                 _workProgress[progressIndex] = new WorkProgressPoint(progressPoint.Day, progressPoint.Planned, Math.Min(progressPoint.Planned, progressPoint.Completed + 15));
             }
 
-            Snackbar.Add($"Task completed: {title}", Severity.Success);
+            Snackbar.Success($"Task completed: {title}");
         }
     }
 

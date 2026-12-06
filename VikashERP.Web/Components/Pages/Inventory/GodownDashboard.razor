@@ -2,7 +2,7 @@
 @using VikashERP.Web.Models
 @using VikashERP.Web.Services.Interfaces
 @inject IInventoryWebService InventoryService
-@inject ISnackbar Snackbar
+@inject INotificationService Snackbar
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4 mb-8">
     <!-- Premium Header -->
@@ -380,7 +380,7 @@
         {
             stockList = new();
             categories = new();
-            Snackbar.Add($"Failed to load stock: {ex.Message}", Severity.Error);
+            Snackbar.Error($"Failed to load stock: {ex.Message}");
         }
         finally
         {

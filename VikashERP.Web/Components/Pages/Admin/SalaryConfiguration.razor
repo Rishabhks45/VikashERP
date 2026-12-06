@@ -4,7 +4,7 @@
 @using VikashERP.Web.Services
 @using VikashERP.SharedKernel.Enums
 @inject ISalaryConfigurationService SalaryService
-@inject ISnackbar Snackbar
+@inject INotificationService Snackbar
 @inject IDialogService DialogService
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "SuperAdmin, Super Admin, Admin, Manager")]
 
@@ -572,7 +572,7 @@
     {
         if (_editModel.UserId == null || _editModel.UserId == Guid.Empty || _editModel.BasicSalary < 0)
         {
-            Snackbar.Add("Please select a user and enter a valid salary.", Severity.Warning);
+            Snackbar.Warning("Please select a user and enter a valid salary.");
             return;
         }
 
@@ -590,13 +590,13 @@
             var success = await SalaryService.UpdateConfigurationAsync(_editingId, request);
             if (success)
             {
-                Snackbar.Add("Salary updated", Severity.Success);
+                Snackbar.Success("Salary updated");
                 await CloseDrawer();
                 await LoadDataAsync();
             }
             else
             {
-                Snackbar.Add("Failed to update salary", Severity.Error);
+                Snackbar.Error("Failed to update salary");
             }
         }
         else
@@ -611,13 +611,13 @@
             var success = await SalaryService.CreateConfigurationAsync(request);
             if (success)
             {
-                Snackbar.Add("Salary configured", Severity.Success);
+                Snackbar.Success("Salary configured");
                 await CloseDrawer();
                 await LoadDataAsync();
             }
             else
             {
-                Snackbar.Add("Failed or user already configured", Severity.Error);
+                Snackbar.Error("Failed or user already configured");
             }
         }
         
@@ -640,13 +640,13 @@
             var success = await SalaryService.DeleteConfigurationAsync(_editingId);
             if (success)
             {
-                Snackbar.Add("Configuration deleted", Severity.Success);
+                Snackbar.Success("Configuration deleted");
                 await CloseDrawer();
                 await LoadDataAsync();
             }
             else
             {
-                Snackbar.Add("Failed to delete", Severity.Error);
+                Snackbar.Error("Failed to delete");
             }
             
             _isSaving = false;

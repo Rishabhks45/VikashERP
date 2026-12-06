@@ -7,7 +7,7 @@
 @inject IBrokerWebService BrokerService
 @inject IOrganizationBrandingService BrandingService
 @inject IJSRuntime JSRuntime
-@inject ISnackbar Snackbar
+@inject INotificationService Snackbar
 
 <PageTitle>Broker Ledger Statement</PageTitle>
 
@@ -275,7 +275,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error loading brokers: {ex.Message}", Severity.Error);
+            Snackbar.Error($"Error loading brokers: {ex.Message}");
         }
     }
 
@@ -322,7 +322,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error fetching ledger data: {ex.Message}", Severity.Error);
+            Snackbar.Error($"Error fetching ledger data: {ex.Message}");
         }
         finally
         {

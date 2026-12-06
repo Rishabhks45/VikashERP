@@ -6,7 +6,7 @@
 @using VikashERP.Web.Services.Interfaces
 @inject IDarkModeService DarkModeService
 @inject IProductWebService ProductService
-@inject ISnackbar Snackbar
+@inject INotificationService Snackbar
 @inject NavigationManager NavigationManager
 
 <PageTitle>Customer Storefront & Portal - Vikash Iron & Steel</PageTitle>
@@ -1042,7 +1042,7 @@
 
     private void ApplyFiltersTrigger()
     {
-        Snackbar.Add("Filters Applied Successfully.", Severity.Success);
+        Snackbar.Success("Filters Applied Successfully.");
     }
 
     private void ResetFilters()
@@ -1055,7 +1055,7 @@
         _maxPrice = 100000;
         _searchQuery = string.Empty;
         _showWishlistOnly = false;
-        Snackbar.Add("All Filters Reset.", Severity.Info);
+        Snackbar.Info("All Filters Reset.");
     }
 
     private List<CustomerProduct> FilteredCatalogProducts
@@ -1120,24 +1120,24 @@
         if (_wishlistedProductNames.Contains(name))
         {
             _wishlistedProductNames.Remove(name);
-            Snackbar.Add($"{name} removed from your wishlist.", Severity.Info);
+            Snackbar.Info($"{name} removed from your wishlist.");
         }
         else
         {
             _wishlistedProductNames.Add(name);
-            Snackbar.Add($"{name} added to your wishlist.", Severity.Success);
+            Snackbar.Success($"{name} added to your wishlist.");
         }
     }
 
     private void AddToCart(string name)
     {
         _cartCount++;
-        Snackbar.Add($"{name} added to your inquiry cart.", Severity.Success);
+        Snackbar.Success($"{name} added to your inquiry cart.");
     }
 
     private void OpenCartInfo()
     {
-        Snackbar.Add($"Your cart has {_cartCount} inquiry items. Proceeding to Request Quote.", Severity.Info);
+        Snackbar.Info($"Your cart has {_cartCount} inquiry items. Proceeding to Request Quote.");
         ToggleTab("rfq");
     }
 
@@ -1179,23 +1179,23 @@
     {
         _quoteSubmitted = true;
         _randomRfqId = Random.Shared.Next(1000, 9999);
-        Snackbar.Add("Bulk Quotation RFQ Generated Successfully.", Severity.Success);
+        Snackbar.Success("Bulk Quotation RFQ Generated Successfully.");
     }
 
     private void MakePaymentSim()
     {
-        Snackbar.Add("Redirecting to secured gateway for payment of ₹1,24,500...", Severity.Info);
+        Snackbar.Info("Redirecting to secured gateway for payment of ₹1,24,500...");
     }
 
     private void DownloadLedgerSim()
     {
-        Snackbar.Add("Downloading credit statement ledger PDF...", Severity.Success);
+        Snackbar.Success("Downloading credit statement ledger PDF...");
     }
 
     private void ScrollToProducts()
     {
         // Smooth scroll fallback via dialog alert or state change
-        Snackbar.Add("Browsing steel products catalog below.", Severity.Info);
+        Snackbar.Info("Browsing steel products catalog below.");
     }
 
     private void Logout()

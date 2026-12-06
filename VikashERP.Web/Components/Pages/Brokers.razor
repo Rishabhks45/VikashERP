@@ -3,7 +3,7 @@
 @using VikashERP.Web.Models.Brokers
 @using VikashERP.Web.Services.Interfaces
 @inject IBrokerWebService BrokerService
-@inject ISnackbar Snackbar
+@inject INotificationService Snackbar
 @inject IDialogService DialogService
 <PageTitle>Broker Master</PageTitle>
 <MudStack Class="payments-page" Spacing="2">
@@ -454,7 +454,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Failed to load brokers: {ex.Message}", Severity.Error);
+            Snackbar.Error($"Failed to load brokers: {ex.Message}");
         }
         finally
         {
@@ -484,7 +484,7 @@
         }
         else
         {
-            Snackbar.Add("Failed to load broker details.", Severity.Error);
+            Snackbar.Error("Failed to load broker details.");
         }
     }
     private async Task CloseDrawer()
@@ -506,19 +506,19 @@
             if (_editingId == null)
             {
                 await BrokerService.CreateBrokerAsync(_formModel);
-                Snackbar.Add("Broker added successfully", Severity.Success);
+                Snackbar.Success("Broker added successfully");
             }
             else
             {
                 await BrokerService.UpdateBrokerAsync(_editingId.Value, _formModel);
-                Snackbar.Add("Broker updated successfully", Severity.Success);
+                Snackbar.Success("Broker updated successfully");
             }
             await CloseDrawer();
             await LoadDataAsync();
         }
         catch (Exception ex)
         {
-            Snackbar.Add($"Error saving broker: {ex.Message}", Severity.Error);
+            Snackbar.Error($"Error saving broker: {ex.Message}");
         }
         finally
         {
@@ -536,12 +536,12 @@
             var success = await BrokerService.DeleteBrokerAsync(broker.Id);
             if (success)
             {
-                Snackbar.Add("Broker deleted successfully", Severity.Success);
+                Snackbar.Success("Broker deleted successfully");
                 await LoadDataAsync();
             }
             else
             {
-                Snackbar.Add("Failed to delete broker.", Severity.Error);
+                Snackbar.Error("Failed to delete broker.");
             }
         }
     }
