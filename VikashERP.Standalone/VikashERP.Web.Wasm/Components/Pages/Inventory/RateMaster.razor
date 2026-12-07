@@ -13,7 +13,10 @@
 
 @if (_isLoading)
 {
-    <AppTableSkeleton Label="Loading rate master" Columns="5" FilterControls="4" />
+    <section class="erp-table-frame text-ink">
+        @RateFilters
+        <AppTableSkeleton Inset Label="Loading rate master" Columns="5" />
+    </section>
 }
 else if (_loadFailed)
 {
@@ -28,39 +31,8 @@ else
     var totalPages = Math.Max(1, (rows.Count + _pageSize - 1) / _pageSize);
     var currentPage = Math.Min(_page, totalPages - 1);
     var pageRows = rows.Skip(currentPage * _pageSize).Take(_pageSize).ToList();
-    <section class="min-w-0 rounded-lg border border-line bg-surface text-ink">
-        <div class="grid gap-3 border-b border-line p-4 sm:grid-cols-2 lg:grid-cols-4">
-            <label class="grid gap-1 text-sm font-medium">Search variants
-                <input type="search" class="@FieldClass" @bind="_searchString" @bind:event="oninput" @bind:after="ResetPage" />
-            </label>
-            <div class="grid gap-1 text-sm font-medium">Filter by
-                @{
-                    var selectOptions1 = new List<AppSelectOption>();
-                    selectOptions1.Add(AppSelectOption.From("All", "All columns"));
-                    foreach (var column in Columns) { selectOptions1.Add(AppSelectOption.From(column.Key, column.Title)); }
-                }
-                <AppSelect class="@FieldClass" @bind-Value="_filterColumn" @bind-Value:after="ResetPage" aria-label="Filter column" Options="@selectOptions1" />
-</div>
-            <div class="grid gap-1 text-sm font-medium">Group by
-                @{
-                    var selectOptions2 = new List<AppSelectOption>();
-                    selectOptions2.Add(AppSelectOption.From("None", "None"));
-                    selectOptions2.Add(AppSelectOption.From("Category", "Category"));
-                    selectOptions2.Add(AppSelectOption.From("Product", "Product"));
-                    selectOptions2.Add(AppSelectOption.From("CategoryProduct", "Category then product"));
-                }
-                <AppSelect class="@FieldClass" @bind-Value="_group" @bind-Value:after="ResetPage" aria-label="Group" Options="@selectOptions2" />
-</div>
-            <div class="grid gap-1 text-sm font-medium">Rows per page
-                @{
-                    var selectOptions3 = new List<AppSelectOption>();
-                    selectOptions3.Add(AppSelectOption.From("10", "10"));
-                    selectOptions3.Add(AppSelectOption.From("25", "25"));
-                    selectOptions3.Add(AppSelectOption.From("50", "50"));
-                }
-                <AppSelect class="@FieldClass" @bind-Value="_pageSize" @bind-Value:after="ResetPage" aria-label="Page size" Options="@selectOptions3" />
-</div>
-        </div>
+    <section class="erp-table-frame text-ink">
+        @RateFilters
         @if (pageRows.Count == 0)
         {
             <p class="p-8 text-center text-sm text-muted">No matching product variants.</p>
@@ -131,6 +103,41 @@ else
 }
 
 @code {
+    private RenderFragment RateFilters => @<text>
+        <div class="grid items-end gap-2 border-b border-line p-2.5 sm:grid-cols-[minmax(0,16rem)_minmax(0,11rem)] lg:grid-cols-[minmax(0,16rem)_minmax(0,11rem)_minmax(0,11rem)_minmax(0,7rem)] sm:justify-start">
+            <label class="grid gap-1 text-sm font-medium">Search variants
+                <input type="search" class="@FieldClass" placeholder="Search variants" disabled="@_isLoading" @bind="_searchString" @bind:event="oninput" @bind:after="ResetPage" />
+            </label>
+            <div class="grid gap-1 text-sm font-medium">Filter by
+                @{
+                    var selectOptions1 = new List<AppSelectOption>();
+                    selectOptions1.Add(AppSelectOption.From("All", "All columns"));
+                    foreach (var column in Columns) { selectOptions1.Add(AppSelectOption.From(column.Key, column.Title)); }
+                }
+                <AppSelect Disabled="@_isLoading" class="@FieldClass" @bind-Value="_filterColumn" @bind-Value:after="ResetPage" aria-label="Filter column" Options="@selectOptions1" />
+            </div>
+            <div class="grid gap-1 text-sm font-medium">Group by
+                @{
+                    var selectOptions2 = new List<AppSelectOption>();
+                    selectOptions2.Add(AppSelectOption.From("None", "None"));
+                    selectOptions2.Add(AppSelectOption.From("Category", "Category"));
+                    selectOptions2.Add(AppSelectOption.From("Product", "Product"));
+                    selectOptions2.Add(AppSelectOption.From("CategoryProduct", "Category then product"));
+                }
+                <AppSelect Disabled="@_isLoading" class="@FieldClass" @bind-Value="_group" @bind-Value:after="ResetPage" aria-label="Group" Options="@selectOptions2" />
+            </div>
+            <div class="grid gap-1 text-sm font-medium">Rows per page
+                @{
+                    var selectOptions3 = new List<AppSelectOption>();
+                    selectOptions3.Add(AppSelectOption.From("10", "10"));
+                    selectOptions3.Add(AppSelectOption.From("25", "25"));
+                    selectOptions3.Add(AppSelectOption.From("50", "50"));
+                }
+                <AppSelect Disabled="@_isLoading" class="@FieldClass" @bind-Value="_pageSize" @bind-Value:after="ResetPage" aria-label="Page size" Options="@selectOptions3" />
+            </div>
+        </div>
+    </text>;
+
     private bool _isLoading = true;
     private const string FieldClass = "w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary";
     private string _searchString = "";

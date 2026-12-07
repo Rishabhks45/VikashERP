@@ -15,21 +15,19 @@
     <p class="mt-1 text-sm text-muted">Generate and print commission statements for an account and date range.</p>
 </header>
 
-<section aria-label="Statement filters" class="mb-4 grid gap-3 rounded-lg border border-line bg-surface p-4 sm:grid-cols-2 xl:grid-cols-5">
-    <label class="grid gap-1 text-sm font-medium">Search brokers
-        <input type="search" aria-label="Search brokers" class="@Field" @bind="_search" @bind:event="oninput" />
-    </label>
-    <div class="grid gap-1 text-sm font-medium">Broker
+<section aria-label="Statement filters" class="mb-3 grid items-end gap-2 rounded-lg border border-line bg-surface p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,18rem)_minmax(0,11rem)_minmax(0,11rem)_auto] lg:justify-start">
+    <div class="grid min-w-0 gap-1 text-sm font-medium">
+        <label for="broker-ledger-account">Broker</label>
         @{
             var selectOptions1 = new List<AppSelectOption>();
             selectOptions1.Add(AppSelectOption.From(Guid.Empty, "Select broker"));
-            foreach (var broker in MatchingBrokers)
+            foreach (var broker in _brokers)
             {
                 selectOptions1.Add(AppSelectOption.From(broker.Id, $"{broker.Name} ({broker.Phone})"));
             }
         }
-        <AppSelect aria-label="Broker" class="@Field" @bind-Value="_selectedBrokerId" @bind-Value:after="ChangeBroker" Disabled="@_isLoadingData" Options="@selectOptions1" />
-</div>
+        <AppSelect id="broker-ledger-account" Searchable SearchPlaceholder="Search name or phone" class="@Field" @bind-Value="_selectedBrokerId" @bind-Value:after="ChangeBroker" Disabled="@_isLoadingData" Options="@selectOptions1" />
+    </div>
     <div class="grid gap-1 text-sm font-medium"><span>Start date</span>
         <AppDatePicker aria-label="Start date" class="@Field" @bind-Value="_startDate" @bind-Value:after="Invalidate" Disabled="@_isLoadingData"  />
     </div>
@@ -199,12 +197,6 @@ else if (_hasGenerated)
     private Guid _selectedBrokerId;
     private DateTime? _startDate = DateTime.Today.AddDays(-30);
     private DateTime? _endDate = DateTime.Today;
-    private string _search = "";
-    private IEnumerable<BrokerListDto> MatchingBrokers => _brokers.Where(b =>
-        _selectedBrokerId == b.Id || string.IsNullOrWhiteSpace(_search) ||
-        b.Name.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase) ||
-        b.Phone.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase));
-
     private void ChangeBroker()
     {
         _selectedBroker = _brokers.Find(b => b.Id == _selectedBrokerId);
