@@ -19,13 +19,13 @@
         {
             <div class="rounded-lg border border-line bg-surface p-4">
                 <div class="text-sm font-medium text-muted">@metric.Label</div>
-                @if (_isLoading || _loadFailed)
+                @if (_isLoading)
                 {
-                    <div class="mt-2 h-6 w-14 rounded bg-line" aria-hidden="true"></div>
+                    <AppSkeleton Class="mt-1 h-7 w-14" />
                 }
                 else
                 {
-                    <div class="mt-1 text-xl font-semibold tabular-nums text-ink">@metric.Value</div>
+                    <div class="mt-1 text-xl font-semibold tabular-nums text-ink">@(_loadFailed ? "-" : metric.Value.ToString())</div>
                 }
             </div>
         }
@@ -64,10 +64,11 @@
                             @for (var row = 0; row < 5; row++)
                             {
                                 <tr aria-hidden="true">
-                                    @for (var col = 0; col < 5; col++)
-                                    {
-                                        <td class="p-3"><div class="h-5 w-full max-w-24 rounded bg-line motion-safe:animate-pulse"></div></td>
-                                    }
+                                    <td class="min-w-32 p-3"><AppSkeleton Class="h-4 w-24" /></td>
+                                    <td class="p-3"><AppSkeleton Class="h-4 w-20" /></td>
+                                    <td class="p-3"><AppSkeleton Class="ml-auto h-4 w-8" /></td>
+                                    <td class="p-3"><AppSkeleton Class="h-6 w-14 rounded-full" /></td>
+                                    <td class="p-3"><AppSkeleton Class="ml-auto h-5 w-20" /></td>
                                 </tr>
                             }
                         }
@@ -100,7 +101,15 @@
             </div>
         }
 
-        @if (!_isLoading && !_loadFailed && FilteredProducts.Count > 0)
+        @if (_isLoading)
+        {
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line p-3" aria-hidden="true">
+                <AppSkeleton Class="h-11 w-24" />
+                <AppSkeleton Class="h-4 w-28" />
+                <AppSkeleton Class="h-11 w-36" />
+            </div>
+        }
+        else if (!_loadFailed && FilteredProducts.Count > 0)
         {
             <nav aria-label="Product pages" class="flex flex-wrap items-center justify-between gap-2 border-t border-line p-3 text-sm text-ink">
                 <div for="products-page-size" class="flex items-center gap-2">

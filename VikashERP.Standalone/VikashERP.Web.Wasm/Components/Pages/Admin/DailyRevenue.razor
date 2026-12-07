@@ -13,7 +13,11 @@
 
 <PageTitle>Daily Revenue Audit - Vikash Iron &amp; Steel</PageTitle>
 
-<div class="drv3-container">
+<div class="drv3-container" aria-busy="@Loading.ToString().ToLowerInvariant()">
+    @if (Loading)
+    {
+        <span class="sr-only" role="status">Loading daily revenue audit</span>
+    }
 
     <!-- ═══════════════════════════════════════════════ HEADER TOOLBAR ═══ -->
     <div class="drv3-header">
@@ -28,138 +32,154 @@
                     <AppDatePicker @bind-Value="SelectedDate" aria-label="Revenue date" class="drv3-date" />
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <AppButton Secondary OnClick="DownloadLedger"><AppIcon Name="download" /> Export Excel</AppButton>
-                    <AppButton Secondary OnClick="PrintLedger">Print Ledger</AppButton>
+                    <AppButton Secondary Disabled="@Loading" OnClick="DownloadLedger"><AppIcon Name="download" /> Export Excel</AppButton>
+                    <AppButton Secondary Disabled="@Loading" OnClick="PrintLedger">Print Ledger</AppButton>
                 </div>
             </div>
         </div>
     </div>
 
-    @if (Loading)
-    {
-        <AppSummarySkeleton Cards="5" GridClass="grid-cols-2 gap-3 lg:grid-cols-5" />
-        <div class="mt-4 grid gap-4">
-            <AppTableSkeleton Label="Loading daily revenue ledger" Columns="7" />
-            <AppTableSkeleton Label="Loading quick collections" Columns="7" Rows="3" />
-        </div>
-    }
-    else
-    {
-        <!-- ══════════════════════════════════════════════════ KPI CARDS ═══ -->
-        <div class="drv3-kpi-grid">
+    <!-- ══════════════════════════════════════════════════ KPI CARDS ═══ -->
+    <div class="drv3-kpi-grid">
 
-            <!-- Total Daily Revenue -->
-            <div class="drv3-kpi drv3-kpi-revenue">
-                <div class="drv3-kpi-body">
-                    <div class="drv3-kpi-badge drv3-badge-revenue">
-                        <AppIcon Name="chart" Class="drv3-kpi-icon" />
-                    </div>
-                    <div class="drv3-kpi-info">
-                        <span class="drv3-kpi-label">TOTAL DAILY REVENUE</span>
-                        <span class="drv3-kpi-value">₹@Fmt(FilteredInvoices.Sum(b => b.TotalAmount) + FilteredPayments.Sum(p => p.Amount), "N0")</span>
-                        <span class="drv3-kpi-sub">Billing + Quick Collections</span>
-                    </div>
+        <!-- Total Daily Revenue -->
+        <div class="drv3-kpi drv3-kpi-revenue">
+            <div class="drv3-kpi-body">
+                <div class="drv3-kpi-badge drv3-badge-revenue">
+                    <AppIcon Name="chart" Class="drv3-kpi-icon" />
+                </div>
+                <div class="drv3-kpi-info">
+                    <span class="drv3-kpi-label">TOTAL DAILY REVENUE</span>
+                    <span class="drv3-kpi-value">@if (Loading) { <AppSkeleton Class="h-6 w-16" /> } else { <text>₹@Fmt(FilteredInvoices.Sum(b => b.TotalAmount) + FilteredPayments.Sum(p => p.Amount), "N0")</text> }</span>
+                    <span class="drv3-kpi-sub">Billing + Quick Collections</span>
                 </div>
             </div>
-
-            <!-- Total Bill -->
-            <div class="drv3-kpi drv3-kpi-billing">
-                <div class="drv3-kpi-body">
-                    <div class="drv3-kpi-badge drv3-badge-billing">
-                        <AppIcon Name="invoice" Class="drv3-kpi-icon" />
-                    </div>
-                    <div class="drv3-kpi-info">
-                        <span class="drv3-kpi-label">TOTAL BILL</span>
-                        <span class="drv3-kpi-value">₹@Fmt(FilteredInvoices.Sum(b => b.TotalAmount), "N0")</span>
-                        <span class="drv3-kpi-sub">@FilteredInvoices.Count @(FilteredInvoices.Count == 1 ? "Invoice" : "Invoices")</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Total Due -->
-            <div class="drv3-kpi drv3-kpi-due">
-                <div class="drv3-kpi-body">
-                    <div class="drv3-kpi-badge drv3-badge-due">
-                        <AppIcon Name="calendar" Class="drv3-kpi-icon" />
-                    </div>
-                    <div class="drv3-kpi-info">
-                        <span class="drv3-kpi-label">TOTAL DUE</span>
-                        <span class="drv3-kpi-value">₹@Fmt(FilteredInvoices.Sum(b => b.DueAmount), "N0")</span>
-                        <span class="drv3-kpi-sub">Total receivables</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Quick Collections -->
-            <div class="drv3-kpi drv3-kpi-quick">
-                <div class="drv3-kpi-body">
-                    <div class="drv3-kpi-badge drv3-badge-quick">
-                        <AppIcon Name="trend-up" Class="drv3-kpi-icon" />
-                    </div>
-                    <div class="drv3-kpi-info">
-                        <span class="drv3-kpi-label">TOTAL QUICK COLLECTION</span>
-                        <span class="drv3-kpi-value">₹@Fmt(FilteredPayments.Sum(p => p.Amount), "N0")</span>
-                        <span class="drv3-kpi-sub">@FilteredPayments.Count Due payments</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Collection Efficiency -->
-            <div class="drv3-kpi drv3-kpi-efficiency">
-                <div class="drv3-kpi-body">
-                    <div class="drv3-kpi-badge drv3-badge-efficiency">
-                        <AppIcon Name="award" Class="drv3-kpi-icon" />
-                    </div>
-                    <div class="drv3-kpi-info">
-                        <span class="drv3-kpi-label">COLLECTION EFFICIENCY</span>
-                        <span class="drv3-kpi-value">@GetCollectionEfficiency().ToString("N0")%</span>
-                        <span class="drv3-kpi-sub @GetEfficiencyClass(GetCollectionEfficiency())">@GetEfficiencyStatus(GetCollectionEfficiency())</span>
-                    </div>
-                </div>
-            </div>
-
         </div>
 
-        <!-- ═══════════════════════════════════════ TRADE LEDGER SNAPSHOT ═══ -->
-        <div class="drv3-panel">
-            <div class="drv3-panel-header">
-                <div>
-                    <h2 class="drv3-panel-title">TRADE LEDGER SNAPSHOT</h2>
-                    <p class="drv3-panel-sub">Realtime fiscal synchronization</p>
+        <!-- Total Bill -->
+        <div class="drv3-kpi drv3-kpi-billing">
+            <div class="drv3-kpi-body">
+                <div class="drv3-kpi-badge drv3-badge-billing">
+                    <AppIcon Name="invoice" Class="drv3-kpi-icon" />
+                </div>
+                <div class="drv3-kpi-info">
+                    <span class="drv3-kpi-label">TOTAL BILL</span>
+                    <span class="drv3-kpi-value">@if (Loading) { <AppSkeleton Class="h-6 w-16" /> } else { <text>₹@Fmt(FilteredInvoices.Sum(b => b.TotalAmount), "N0")</text> }</span>
+                    <span class="drv3-kpi-sub">@if (Loading) { <AppSkeleton Class="h-3 w-24" /> } else { <text>@FilteredInvoices.Count @(FilteredInvoices.Count == 1 ? "Invoice" : "Invoices")</text> }</span>
                 </div>
             </div>
+        </div>
 
-            <div class="overflow-x-auto"><table class="drv3-ledger-table w-full min-w-[42rem]">
-                <colgroup>
-                    <col style="width: 25%;" />
-                    <col style="width: 10%;" />
-                    <col style="width: 14%;" />
-                    <col style="width: 14%;" />
-                    <col style="width: 14%;" />
-                    <col style="width: 14%;" />
-                    <col style="width: 9%;" />
-                </colgroup>
-                <thead><tr>
-                    <th scope="col">
-                        <button type="button" class="drv3-sort text-inherit hover:underline" @onclick="() => SortInvoice(0)">Invoice No / Customer @SortIndicator(0, _invoiceSort, _invoiceDesc)</button>
-                    </th>
-                    <th scope="col" class="ta-c">
-                        <button type="button" class="drv3-sort text-inherit hover:underline" @onclick="() => SortInvoice(1)">Weight (KG) @SortIndicator(1, _invoiceSort, _invoiceDesc)</button>
-                    </th>
-                    <th scope="col" class="ta-r">
-                        <button type="button" class="drv3-sort text-inherit hover:underline" @onclick="() => SortInvoice(2)">Total Bill (₹) @SortIndicator(2, _invoiceSort, _invoiceDesc)</button>
-                    </th>
-                    <th scope="col" class="ta-r drv3-th-cash">
-                        <button type="button" class="drv3-sort text-inherit hover:underline" @onclick="() => SortInvoice(3)">Collected (Cash) @SortIndicator(3, _invoiceSort, _invoiceDesc)</button>
-                    </th>
-                    <th scope="col" class="ta-r drv3-th-bank">
-                        <button type="button" class="drv3-sort text-inherit hover:underline" @onclick="() => SortInvoice(4)">Collected (A/C) @SortIndicator(4, _invoiceSort, _invoiceDesc)</button>
-                    </th>
-                    <th scope="col" class="ta-r drv3-th-due">
-                        <button type="button" class="drv3-sort text-inherit hover:underline" @onclick="() => SortInvoice(5)">Outstanding (Due) @SortIndicator(5, _invoiceSort, _invoiceDesc)</button>
-                    </th>
-                    <th scope="col" class="ta-r">Actions</th>
-                </tr></thead><tbody>
+        <!-- Total Due -->
+        <div class="drv3-kpi drv3-kpi-due">
+            <div class="drv3-kpi-body">
+                <div class="drv3-kpi-badge drv3-badge-due">
+                    <AppIcon Name="calendar" Class="drv3-kpi-icon" />
+                </div>
+                <div class="drv3-kpi-info">
+                    <span class="drv3-kpi-label">TOTAL DUE</span>
+                    <span class="drv3-kpi-value">@if (Loading) { <AppSkeleton Class="h-6 w-16" /> } else { <text>₹@Fmt(FilteredInvoices.Sum(b => b.DueAmount), "N0")</text> }</span>
+                    <span class="drv3-kpi-sub">Total receivables</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Collections -->
+        <div class="drv3-kpi drv3-kpi-quick">
+            <div class="drv3-kpi-body">
+                <div class="drv3-kpi-badge drv3-badge-quick">
+                    <AppIcon Name="trend-up" Class="drv3-kpi-icon" />
+                </div>
+                <div class="drv3-kpi-info">
+                    <span class="drv3-kpi-label">TOTAL QUICK COLLECTION</span>
+                    <span class="drv3-kpi-value">@if (Loading) { <AppSkeleton Class="h-6 w-16" /> } else { <text>₹@Fmt(FilteredPayments.Sum(p => p.Amount), "N0")</text> }</span>
+                    <span class="drv3-kpi-sub">@if (Loading) { <AppSkeleton Class="h-3 w-24" /> } else { <text>@FilteredPayments.Count Due payments</text> }</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Collection Efficiency -->
+        <div class="drv3-kpi drv3-kpi-efficiency">
+            <div class="drv3-kpi-body">
+                <div class="drv3-kpi-badge drv3-badge-efficiency">
+                    <AppIcon Name="award" Class="drv3-kpi-icon" />
+                </div>
+                <div class="drv3-kpi-info">
+                    <span class="drv3-kpi-label">COLLECTION EFFICIENCY</span>
+                    <span class="drv3-kpi-value">@if (Loading) { <AppSkeleton Class="h-6 w-16" /> } else { <text>@GetCollectionEfficiency().ToString("N0")%</text> }</span>
+                    <span class="drv3-kpi-sub @GetEfficiencyClass(GetCollectionEfficiency())">@if (Loading) { <AppSkeleton Class="h-3 w-24" /> } else { <text>@GetEfficiencyStatus(GetCollectionEfficiency())</text> }</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════ TRADE LEDGER SNAPSHOT ═══ -->
+    <div class="drv3-panel">
+        <div class="drv3-panel-header">
+            <div>
+                <h2 class="drv3-panel-title">TRADE LEDGER SNAPSHOT</h2>
+                <p class="drv3-panel-sub">Realtime fiscal synchronization</p>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto"><table class="drv3-ledger-table w-full min-w-[42rem]">
+            <colgroup>
+                <col style="width: 25%;" />
+                <col style="width: 10%;" />
+                <col style="width: 14%;" />
+                <col style="width: 14%;" />
+                <col style="width: 14%;" />
+                <col style="width: 14%;" />
+                <col style="width: 9%;" />
+            </colgroup>
+            <thead><tr>
+                <th scope="col">
+                    <button type="button" class="drv3-sort text-inherit hover:underline" disabled="@Loading" @onclick="() => SortInvoice(0)">Invoice No / Customer @SortIndicator(0, _invoiceSort, _invoiceDesc)</button>
+                </th>
+                <th scope="col" class="ta-c">
+                    <button type="button" class="drv3-sort text-inherit hover:underline" disabled="@Loading" @onclick="() => SortInvoice(1)">Weight (KG) @SortIndicator(1, _invoiceSort, _invoiceDesc)</button>
+                </th>
+                <th scope="col" class="ta-r">
+                    <button type="button" class="drv3-sort text-inherit hover:underline" disabled="@Loading" @onclick="() => SortInvoice(2)">Total Bill (₹) @SortIndicator(2, _invoiceSort, _invoiceDesc)</button>
+                </th>
+                <th scope="col" class="ta-r drv3-th-cash">
+                    <button type="button" class="drv3-sort text-inherit hover:underline" disabled="@Loading" @onclick="() => SortInvoice(3)">Collected (Cash) @SortIndicator(3, _invoiceSort, _invoiceDesc)</button>
+                </th>
+                <th scope="col" class="ta-r drv3-th-bank">
+                    <button type="button" class="drv3-sort text-inherit hover:underline" disabled="@Loading" @onclick="() => SortInvoice(4)">Collected (A/C) @SortIndicator(4, _invoiceSort, _invoiceDesc)</button>
+                </th>
+                <th scope="col" class="ta-r drv3-th-due">
+                    <button type="button" class="drv3-sort text-inherit hover:underline" disabled="@Loading" @onclick="() => SortInvoice(5)">Outstanding (Due) @SortIndicator(5, _invoiceSort, _invoiceDesc)</button>
+                </th>
+                <th scope="col" class="ta-r">Actions</th>
+            </tr></thead><tbody>
+            @if (Loading)
+            {
+                @for (var row = 0; row < 4; row++)
+                {
+                    <tr aria-hidden="true">
+                        <td>
+                            <div class="drv3-customer">
+                                <AppSkeleton Class="size-8 shrink-0 rounded-full" />
+                                <div class="drv3-cust-info min-w-0">
+                                    <AppSkeleton Class="h-3 w-24 max-w-full" />
+                                    <AppSkeleton Class="mt-1 h-2.5 w-16" />
+                                </div>
+                            </div>
+                        </td>
+                        <td class="ta-c"><AppSkeleton Class="mx-auto h-3 w-12" /></td>
+                        <td class="ta-r"><AppSkeleton Class="ml-auto h-3 w-14" /></td>
+                        @for (var col = 0; col < 3; col++)
+                        {
+                            <td class="ta-r"><AppSkeleton Class="ml-auto h-3 w-14" /></td>
+                        }
+                        <td><AppSkeleton Class="ml-auto h-4 w-16" /></td>
+                    </tr>
+                }
+            }
+            else
+            {
                 @foreach (var context in SortedInvoices)
                 {
                     <tr>
@@ -200,61 +220,87 @@
                     </div>
                 </td></tr>
                 }
-                </tbody>
-                <tfoot><tr>
-                    <td class="drv3-grand-total-label">GRAND TOTAL (कुल योग)</td>
-                    <td class="drv3-grand-total-cell ta-c drv3-mono">@Fmt(FilteredInvoices.Sum(b => b.TotalWeightKg))</td>
-                    <td class="drv3-grand-total-cell ta-r drv3-mono">₹@Fmt(FilteredInvoices.Sum(b => b.TotalAmount))</td>
-                    <td class="drv3-grand-total-cell ta-r drv3-mono drv3-cash">₹@Fmt(FilteredInvoices.Sum(b => b.CashAmount))</td>
-                    <td class="drv3-grand-total-cell ta-r drv3-mono drv3-bank">₹@Fmt(FilteredInvoices.Sum(b => b.BankAmount))</td>
-                    <td class="drv3-grand-total-cell ta-r drv3-mono drv3-due">₹@Fmt(FilteredInvoices.Sum(b => b.DueAmount))</td>
-                    <td class="drv3-grand-total-cell"></td>
-                </tr></tfoot>
-            </table></div>
+            }
+            </tbody>
+            <tfoot><tr>
+                <td class="drv3-grand-total-label">GRAND TOTAL (कुल योग)</td>
+                <td class="drv3-grand-total-cell ta-c drv3-mono">@if (Loading) { <AppSkeleton Class="mx-auto h-3 w-14" /> } else { <text>@Fmt(FilteredInvoices.Sum(b => b.TotalWeightKg))</text> }</td>
+                <td class="drv3-grand-total-cell ta-r drv3-mono">@if (Loading) { <AppSkeleton Class="ml-auto h-3 w-14" /> } else { <text>₹@Fmt(FilteredInvoices.Sum(b => b.TotalAmount))</text> }</td>
+                <td class="drv3-grand-total-cell ta-r drv3-mono drv3-cash">@if (Loading) { <AppSkeleton Class="ml-auto h-3 w-14" /> } else { <text>₹@Fmt(FilteredInvoices.Sum(b => b.CashAmount))</text> }</td>
+                <td class="drv3-grand-total-cell ta-r drv3-mono drv3-bank">@if (Loading) { <AppSkeleton Class="ml-auto h-3 w-14" /> } else { <text>₹@Fmt(FilteredInvoices.Sum(b => b.BankAmount))</text> }</td>
+                <td class="drv3-grand-total-cell ta-r drv3-mono drv3-due">@if (Loading) { <AppSkeleton Class="ml-auto h-3 w-14" /> } else { <text>₹@Fmt(FilteredInvoices.Sum(b => b.DueAmount))</text> }</td>
+                <td class="drv3-grand-total-cell"></td>
+            </tr></tfoot>
+        </table></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ QUICK COLLECTIONS ═══ -->
+    <div class="drv3-panel drv3-panel-quick">
+        <div class="drv3-panel-header">
+            <div>
+                <h2 class="drv3-panel-title">Quick Collections</h2>
+                <p class="drv3-panel-sub">Due payments received today</p>
+            </div>
         </div>
 
-        <!-- ═══════════════════════════════════════════ QUICK COLLECTIONS ═══ -->
-        <div class="drv3-panel drv3-panel-quick">
-            <div class="drv3-panel-header">
-                <div>
-                    <h2 class="drv3-panel-title">Quick Collections</h2>
-                    <p class="drv3-panel-sub">Due payments received today</p>
-                </div>
-            </div>
-
-            <div class="overflow-x-auto"><table class="drv3-ledger-table w-full min-w-[42rem]">
-                <colgroup>
-                    <col style="width: 30%;" />
-                    <col style="width: 15%;" />
-                    <col style="width: 10%;" />
-                    <col style="width: 15%;" />
-                    <col style="width: 15%;" />
-                    <col style="width: 15%;" />
-                    <col style="width: 0%;" />
-                </colgroup>
-                <thead><tr>
-                    <th scope="col">
-                        <button type="button" class="drv3-sort text-inherit hover:underline" @onclick="() => SortPayment(0)">Customer @SortIndicator(0, _paymentSort, _paymentDesc)</button>
-                    </th>
-                    <th scope="col" class="ta-c">
-                        <button type="button" class="drv3-sort text-inherit hover:underline" @onclick="() => SortPayment(1)">Time @SortIndicator(1, _paymentSort, _paymentDesc)</button>
-                    </th>
-                    <th scope="col" class="ta-c">
-                        <button type="button" class="drv3-sort text-inherit hover:underline" @onclick="() => SortPayment(2)">Mode @SortIndicator(2, _paymentSort, _paymentDesc)</button>
-                    </th>
-                    <th scope="col" class="ta-r drv3-th-cash">
-                        <button type="button" class="drv3-sort text-inherit hover:underline" @onclick="() => SortPayment(3)">Collected (Cash) @SortIndicator(3, _paymentSort, _paymentDesc)</button>
-                    </th>
-                    <th scope="col" class="ta-r drv3-th-bank">
-                        <button type="button" class="drv3-sort text-inherit hover:underline" @onclick="() => SortPayment(4)">Collected (A/C) @SortIndicator(4, _paymentSort, _paymentDesc)</button>
-                    </th>
-                    <th scope="col" class="ta-r">
-                        <button type="button" class="drv3-sort text-inherit hover:underline" @onclick="() => SortPayment(5)">Total Received (₹) @SortIndicator(5, _paymentSort, _paymentDesc)</button>
-                    </th>
-                    <th scope="col">
-                        <button type="button" class="drv3-sort text-inherit hover:underline" @onclick="() => SortPayment(6)">Remarks @SortIndicator(6, _paymentSort, _paymentDesc)</button>
-                    </th>
-                </tr></thead><tbody>
+        <div class="overflow-x-auto"><table class="drv3-ledger-table w-full min-w-[42rem]">
+            <colgroup>
+                <col style="width: 30%;" />
+                <col style="width: 15%;" />
+                <col style="width: 10%;" />
+                <col style="width: 15%;" />
+                <col style="width: 15%;" />
+                <col style="width: 15%;" />
+                <col style="width: 0%;" />
+            </colgroup>
+            <thead><tr>
+                <th scope="col">
+                    <button type="button" class="drv3-sort text-inherit hover:underline" disabled="@Loading" @onclick="() => SortPayment(0)">Customer @SortIndicator(0, _paymentSort, _paymentDesc)</button>
+                </th>
+                <th scope="col" class="ta-c">
+                    <button type="button" class="drv3-sort text-inherit hover:underline" disabled="@Loading" @onclick="() => SortPayment(1)">Time @SortIndicator(1, _paymentSort, _paymentDesc)</button>
+                </th>
+                <th scope="col" class="ta-c">
+                    <button type="button" class="drv3-sort text-inherit hover:underline" disabled="@Loading" @onclick="() => SortPayment(2)">Mode @SortIndicator(2, _paymentSort, _paymentDesc)</button>
+                </th>
+                <th scope="col" class="ta-r drv3-th-cash">
+                    <button type="button" class="drv3-sort text-inherit hover:underline" disabled="@Loading" @onclick="() => SortPayment(3)">Collected (Cash) @SortIndicator(3, _paymentSort, _paymentDesc)</button>
+                </th>
+                <th scope="col" class="ta-r drv3-th-bank">
+                    <button type="button" class="drv3-sort text-inherit hover:underline" disabled="@Loading" @onclick="() => SortPayment(4)">Collected (A/C) @SortIndicator(4, _paymentSort, _paymentDesc)</button>
+                </th>
+                <th scope="col" class="ta-r">
+                    <button type="button" class="drv3-sort text-inherit hover:underline" disabled="@Loading" @onclick="() => SortPayment(5)">Total Received (₹) @SortIndicator(5, _paymentSort, _paymentDesc)</button>
+                </th>
+                <th scope="col">
+                    <button type="button" class="drv3-sort text-inherit hover:underline" disabled="@Loading" @onclick="() => SortPayment(6)">Remarks @SortIndicator(6, _paymentSort, _paymentDesc)</button>
+                </th>
+            </tr></thead><tbody>
+            @if (Loading)
+            {
+                @for (var row = 0; row < 4; row++)
+                {
+                    <tr aria-hidden="true">
+                        <td>
+                            <div class="drv3-customer">
+                                <AppSkeleton Class="size-8 shrink-0 rounded-full" />
+                                <div class="drv3-cust-info min-w-0">
+                                    <AppSkeleton Class="h-3 w-24 max-w-full" />
+                                </div>
+                            </div>
+                        </td>
+                        <td class="ta-c"><AppSkeleton Class="mx-auto h-3 w-12" /></td>
+                        <td class="ta-c"><AppSkeleton Class="mx-auto h-3 w-14" /></td>
+                        @for (var col = 0; col < 3; col++)
+                        {
+                            <td class="ta-r"><AppSkeleton Class="ml-auto h-3 w-14" /></td>
+                        }
+                        <td><AppSkeleton Class=" h-4 w-16" /></td>
+                    </tr>
+                }
+            }
+            else
+            {
                 @foreach (var context in SortedPayments)
                 {
                     <tr>
@@ -291,97 +337,96 @@
                     </div>
                 </td></tr>
                 }
-                </tbody>
-                <tfoot><tr>
-                    <td class="drv3-grand-total-label" colspan="3">GRAND TOTAL (कुल योग)</td>
-                    <td class="drv3-grand-total-cell ta-r drv3-mono drv3-cash">₹@Fmt(FilteredPayments.Where(p => string.Equals(p.PaymentMode, "Cash", StringComparison.OrdinalIgnoreCase)).Sum(p => p.Amount))</td>
-                    <td class="drv3-grand-total-cell ta-r drv3-mono drv3-bank">₹@Fmt(FilteredPayments.Where(p => !string.Equals(p.PaymentMode, "Cash", StringComparison.OrdinalIgnoreCase)).Sum(p => p.Amount))</td>
-                    <td class="drv3-grand-total-cell ta-r drv3-mono drv3-total-received">₹@Fmt(FilteredPayments.Sum(p => p.Amount))</td>
-                    <td class="drv3-grand-total-cell"></td>
-                </tr></tfoot>
-            </table></div>
+            }
+            </tbody>
+            <tfoot><tr>
+                <td class="drv3-grand-total-label" colspan="3">GRAND TOTAL (कुल योग)</td>
+                <td class="drv3-grand-total-cell ta-r drv3-mono drv3-cash">@if (Loading) { <AppSkeleton Class="ml-auto h-3 w-14" /> } else { <text>₹@Fmt(FilteredPayments.Where(p => string.Equals(p.PaymentMode, "Cash", StringComparison.OrdinalIgnoreCase)).Sum(p => p.Amount))</text> }</td>
+                <td class="drv3-grand-total-cell ta-r drv3-mono drv3-bank">@if (Loading) { <AppSkeleton Class="ml-auto h-3 w-14" /> } else { <text>₹@Fmt(FilteredPayments.Where(p => !string.Equals(p.PaymentMode, "Cash", StringComparison.OrdinalIgnoreCase)).Sum(p => p.Amount))</text> }</td>
+                <td class="drv3-grand-total-cell ta-r drv3-mono drv3-total-received">@if (Loading) { <AppSkeleton Class="ml-auto h-3 w-14" /> } else { <text>₹@Fmt(FilteredPayments.Sum(p => p.Amount))</text> }</td>
+                <td class="drv3-grand-total-cell"></td>
+            </tr></tfoot>
+        </table></div>
+    </div>
+
+
+
+    <!-- ══════════════════════════════════════ OVERALL RECONCILIATION ═══ -->
+    <div class="drv3-panel drv3-reconcile-panel">
+        <div class="drv3-panel-header">
+            <h2 class="drv3-panel-title">OVERALL RECONCILIATION</h2>
         </div>
+        <div class="drv3-reconcile-body">
 
-
-
-        <!-- ══════════════════════════════════════ OVERALL RECONCILIATION ═══ -->
-        <div class="drv3-panel drv3-reconcile-panel">
-            <div class="drv3-panel-header">
-                <h2 class="drv3-panel-title">OVERALL RECONCILIATION</h2>
-            </div>
-            <div class="drv3-reconcile-body">
-
-                <!-- Cash Summary -->
-                <div class="drv3-recon-side drv3-recon-cash-side">
-                    <div class="drv3-recon-side-label drv3-recon-cash-label">CASH SUMMARY</div>
-                    <div class="drv3-equation">
-                        <div class="drv3-eq-block">
-                            <span class="drv3-eq-label">Total Daily Revenue (Cash)</span>
-                            <span class="drv3-eq-val drv3-cash">₹@Fmt(ReconInvCash)</span>
-                        </div>
-                        <span class="drv3-eq-op">+</span>
-                        <div class="drv3-eq-block">
-                            <span class="drv3-eq-label">Quick Collection (Cash)</span>
-                            <span class="drv3-eq-val drv3-cash">₹@Fmt(ReconQkCash)</span>
-                        </div>
-                        <span class="drv3-eq-op">−</span>
-                        <div class="drv3-eq-block">
-                            <span class="drv3-eq-label">Daily Kharcha (Cash)</span>
-                            <span class="drv3-eq-val">₹0.00</span>
-                        </div>
-                        <span class="drv3-eq-op">=</span>
-                        <div class="drv3-eq-block drv3-eq-result drv3-eq-result-cash">
-                            <span class="drv3-eq-label">Total Cash Surplus</span>
-                            <span class="drv3-eq-val drv3-surplus-cash">₹@Fmt(ReconTotalCash)</span>
-                        </div>
+            <!-- Cash Summary -->
+            <div class="drv3-recon-side drv3-recon-cash-side">
+                <div class="drv3-recon-side-label drv3-recon-cash-label">CASH SUMMARY</div>
+                <div class="drv3-equation">
+                    <div class="drv3-eq-block">
+                        <span class="drv3-eq-label">Total Daily Revenue (Cash)</span>
+                        <span class="drv3-eq-val drv3-cash">@if (Loading) { <AppSkeleton Class="h-4 w-14" /> } else { <text>₹@Fmt(ReconInvCash)</text> }</span>
+                    </div>
+                    <span class="drv3-eq-op">+</span>
+                    <div class="drv3-eq-block">
+                        <span class="drv3-eq-label">Quick Collection (Cash)</span>
+                        <span class="drv3-eq-val drv3-cash">@if (Loading) { <AppSkeleton Class="h-4 w-14" /> } else { <text>₹@Fmt(ReconQkCash)</text> }</span>
+                    </div>
+                    <span class="drv3-eq-op">−</span>
+                    <div class="drv3-eq-block">
+                        <span class="drv3-eq-label">Daily Kharcha (Cash)</span>
+                        <span class="drv3-eq-val">@if (Loading) { <AppSkeleton Class="h-4 w-14" /> } else { <text>₹0.00</text> }</span>
+                    </div>
+                    <span class="drv3-eq-op">=</span>
+                    <div class="drv3-eq-block drv3-eq-result drv3-eq-result-cash">
+                        <span class="drv3-eq-label">Total Cash Surplus</span>
+                        <span class="drv3-eq-val drv3-surplus-cash">@if (Loading) { <AppSkeleton Class="h-4 w-14" /> } else { <text>₹@Fmt(ReconTotalCash)</text> }</span>
                     </div>
                 </div>
+            </div>
 
-                <div class="drv3-recon-divider"></div>
+            <div class="drv3-recon-divider"></div>
 
-                <!-- A/C Summary -->
-                <div class="drv3-recon-side drv3-recon-bank-side">
-                    <div class="drv3-recon-side-label drv3-recon-bank-label">A/C SUMMARY</div>
-                    <div class="drv3-equation">
-                        <div class="drv3-eq-block">
-                            <span class="drv3-eq-label">Total Daily Revenue (A/C)</span>
-                            <span class="drv3-eq-val drv3-bank">₹@Fmt(ReconInvBank)</span>
-                        </div>
-                        <span class="drv3-eq-op">+</span>
-                        <div class="drv3-eq-block">
-                            <span class="drv3-eq-label">Quick Collection (A/C)</span>
-                            <span class="drv3-eq-val drv3-bank">₹@Fmt(ReconQkBank)</span>
-                        </div>
-                        <span class="drv3-eq-op">−</span>
-                        <div class="drv3-eq-block">
-                            <span class="drv3-eq-label">Daily Kharcha (A/C)</span>
-                            <span class="drv3-eq-val">₹0.00</span>
-                        </div>
-                        <span class="drv3-eq-op">=</span>
-                        <div class="drv3-eq-block drv3-eq-result drv3-eq-result-bank">
-                            <span class="drv3-eq-label">Total A/C Surplus</span>
-                            <span class="drv3-eq-val drv3-surplus-bank">₹@Fmt(ReconTotalBank)</span>
-                        </div>
+            <!-- A/C Summary -->
+            <div class="drv3-recon-side drv3-recon-bank-side">
+                <div class="drv3-recon-side-label drv3-recon-bank-label">A/C SUMMARY</div>
+                <div class="drv3-equation">
+                    <div class="drv3-eq-block">
+                        <span class="drv3-eq-label">Total Daily Revenue (A/C)</span>
+                        <span class="drv3-eq-val drv3-bank">@if (Loading) { <AppSkeleton Class="h-4 w-14" /> } else { <text>₹@Fmt(ReconInvBank)</text> }</span>
+                    </div>
+                    <span class="drv3-eq-op">+</span>
+                    <div class="drv3-eq-block">
+                        <span class="drv3-eq-label">Quick Collection (A/C)</span>
+                        <span class="drv3-eq-val drv3-bank">@if (Loading) { <AppSkeleton Class="h-4 w-14" /> } else { <text>₹@Fmt(ReconQkBank)</text> }</span>
+                    </div>
+                    <span class="drv3-eq-op">−</span>
+                    <div class="drv3-eq-block">
+                        <span class="drv3-eq-label">Daily Kharcha (A/C)</span>
+                        <span class="drv3-eq-val">@if (Loading) { <AppSkeleton Class="h-4 w-14" /> } else { <text>₹0.00</text> }</span>
+                    </div>
+                    <span class="drv3-eq-op">=</span>
+                    <div class="drv3-eq-block drv3-eq-result drv3-eq-result-bank">
+                        <span class="drv3-eq-label">Total A/C Surplus</span>
+                        <span class="drv3-eq-val drv3-surplus-bank">@if (Loading) { <AppSkeleton Class="h-4 w-14" /> } else { <text>₹@Fmt(ReconTotalBank)</text> }</span>
                     </div>
                 </div>
-
             </div>
 
-            <!-- Bill & Due Summary footer -->
-            <div class="drv3-recon-footer">
-                <div class="drv3-recon-footer-left">
-                    <span class="drv3-footer-label">TOTAL BILL (कुल बिल)</span>
-                    <span class="drv3-footer-val drv3-footer-bill">₹@Fmt(ReconTotalBill)</span>
-                </div>
-                <div class="drv3-recon-footer-divider"></div>
-                <div class="drv3-recon-footer-right">
-                    <span class="drv3-footer-label drv3-footer-due-lbl">TOTAL DUE (कुल बकाया)</span>
-                    <span class="drv3-footer-val drv3-footer-due">₹@Fmt(ReconTotalDue)</span>
-                </div>
-            </div>
         </div>
 
-    }
+        <!-- Bill & Due Summary footer -->
+        <div class="drv3-recon-footer">
+            <div class="drv3-recon-footer-left">
+                <span class="drv3-footer-label">TOTAL BILL (कुल बिल)</span>
+                <span class="drv3-footer-val drv3-footer-bill">@if (Loading) { <AppSkeleton Class="h-4 w-14" /> } else { <text>₹@Fmt(ReconTotalBill)</text> }</span>
+            </div>
+            <div class="drv3-recon-footer-divider"></div>
+            <div class="drv3-recon-footer-right">
+                <span class="drv3-footer-label drv3-footer-due-lbl">TOTAL DUE (कुल बकाया)</span>
+                <span class="drv3-footer-val drv3-footer-due">@if (Loading) { <AppSkeleton Class="h-4 w-14" /> } else { <text>₹@Fmt(ReconTotalDue)</text> }</span>
+            </div>
+        </div>
+    </div>
 
     <!-- Audit Timestamp Footer -->
     <div class="drv3-page-footer">

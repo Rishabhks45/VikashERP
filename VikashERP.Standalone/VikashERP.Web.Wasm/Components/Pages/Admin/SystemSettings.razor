@@ -40,30 +40,16 @@
             @_loadError
         </div>
     }
-    else if (_loading)
-    {
-        <div class="settings-container">
-            <div class="settings-nav" aria-hidden="true">
-                <div class="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
-                    @for (var tab = 0; tab < 6; tab++)
-                    {
-                        <AppSkeleton Class="h-10 w-full" />
-                    }
-                </div>
-            </div>
-            <AppFormSkeleton Label="Loading company settings" Fields="6" LongField />
-        </div>
-    }
     else
     {
-        <div class="settings-container">
+        <div class="settings-container" aria-busy="@_loading.ToString().ToLowerInvariant()">
             <nav class="settings-nav" aria-label="Settings sections">
                 <p class="mb-2 hidden px-2 text-xs font-semibold uppercase tracking-wide text-muted lg:block">Sections</p>
                 <div class="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
                     @foreach (var section in SettingsSections)
                     {
                         <button @key="section.Key" type="button" aria-current="@(_activeTab == section.Key ? "true" : null)"
-                                class="settings-nav-item" @onclick="() => SetTab(section.Key)">
+                                class="settings-nav-item" disabled="@_loading" @onclick="() => SetTab(section.Key)">
                             <AppIcon Name="@section.Icon" Size="17" />
                             <span>@section.Label</span>
                         </button>
@@ -77,324 +63,356 @@
                     <span class="inline-flex items-center gap-2 text-sm font-semibold"><AppIcon Name="settings" Size="16" /> Organization workspace</span>
                     <span class="rounded-full border border-line bg-surface px-2 py-1 text-xs text-muted">@(_isEditing ? "Editing" : "Read-only")</span>
                 </div>
-                <fieldset class="settings-section" disabled="@(!_isEditing || _saving)">
-                    @if (_activeTab == "General")
-                    {
+                @if (_loading)
+                {
+                    <div class="settings-section">
+                        <span class="sr-only" role="status">Loading company settings</span>
                         <h2>Company Profile</h2>
                         <p class="section-desc">The primary identity of your organization used in invoices and reports.</p>
-                        
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label for="setting-LegalName">Legal Name</label>
-                                <input id="setting-LegalName" type="text" @bind="Model.LegalName" class="custom-input" placeholder="Registered Company Name" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-DisplayName">Display Name</label>
-                                <input id="setting-DisplayName" type="text" @bind="Model.DisplayName" class="custom-input" disabled="@(!_isEditing)" placeholder="Website Title" />
-                            </div>
-                            <div class="form-group col-span-2">
-                                <label for="setting-Tagline">Tagline</label>
-                                <input id="setting-Tagline" type="text" @bind="Model.Tagline" class="custom-input" disabled="@(!_isEditing)" placeholder="Brief company description" />
-                            </div>
+
+                        <div class="form-grid" aria-hidden="true">
+                            @foreach (var label in new[] { "Legal Name", "Display Name", "Tagline" })
+                            {
+                                <div class="@(label == "Tagline" ? "form-group col-span-2" : "form-group")">
+                                    <span class="text-sm text-muted">@label</span>
+                                    <AppSkeleton Class="h-10 w-full" />
+                                </div>
+                            }
                         </div>
 
                         <h3 class="mt-8 mb-4">Branding Assets</h3>
-                        <div class="branding-grid">
-                            <div class="branding-card">
-                                <label>Logo URL</label>
-                                <div class="file-input-group">
-                                    <input type="text" @bind="Model.LogoUrl" class="custom-input" disabled="@(!_isEditing)" placeholder="https://" />
-                                    <InputFile id="logo-file" OnChange="@((e) => UploadBrandingFileAsync(e, "logo"))" accept="image/*" class="sr-only" />
-                                    <label for="logo-file" class="btn-upload">Upload</label>
+                        <div class="branding-grid" aria-hidden="true">
+                            @foreach (var label in new[] { "Logo URL", "Favicon URL", "Login Background", "Primary Color", "Secondary Color" })
+                            {
+                                <div class="form-group">
+                                    <span class="text-sm text-muted">@label</span>
+                                    <AppSkeleton Class="h-10 w-full" />
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <fieldset class="settings-section" disabled="@(!_isEditing || _saving)">
+                        @if (_activeTab == "General")
+                        {
+                            <h2>Company Profile</h2>
+                            <p class="section-desc">The primary identity of your organization used in invoices and reports.</p>
+
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="setting-LegalName">Legal Name</label>
+                                    <input id="setting-LegalName" type="text" @bind="Model.LegalName" class="custom-input" placeholder="Registered Company Name" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-DisplayName">Display Name</label>
+                                    <input id="setting-DisplayName" type="text" @bind="Model.DisplayName" class="custom-input" disabled="@(!_isEditing)" placeholder="Website Title" />
+                                </div>
+                                <div class="form-group col-span-2">
+                                    <label for="setting-Tagline">Tagline</label>
+                                    <input id="setting-Tagline" type="text" @bind="Model.Tagline" class="custom-input" disabled="@(!_isEditing)" placeholder="Brief company description" />
                                 </div>
                             </div>
-                            <div class="branding-card">
-                                <label>Favicon URL</label>
-                                <div class="file-input-group">
-                                    <input type="text" @bind="Model.FaviconUrl" class="custom-input" disabled="@(!_isEditing)" placeholder="https://" />
-                                    <InputFile id="favicon-file" OnChange="@((e) => UploadBrandingFileAsync(e, "favicon"))" accept="image/*" class="sr-only" />
-                                    <label for="favicon-file" class="btn-upload">Upload</label>
-                                </div>
-                            </div>
-                            <div class="branding-card">
-                                <label>Login Background</label>
-                                <div class="file-input-group">
-                                    <input type="text" @bind="Model.LoginBackgroundUrl" class="custom-input" disabled="@(!_isEditing)" placeholder="https://" />
-                                    <InputFile id="bg-file" OnChange="@((e) => UploadBrandingFileAsync(e, "background"))" accept="image/*" class="sr-only" />
-                                    <label for="bg-file" class="btn-upload">Upload</label>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-PrimaryColor">Primary Color</label>
-                                <input id="setting-PrimaryColor" type="color" @bind="Model.PrimaryColor" class="custom-input" disabled="@(!_isEditing)" style="padding: 0.2rem; height: 42px;" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-SecondaryColor">Secondary Color</label>
-                                <input id="setting-SecondaryColor" type="color" @bind="Model.SecondaryColor" class="custom-input" disabled="@(!_isEditing)" style="padding: 0.2rem; height: 42px;" />
-                            </div>
-                        </div>
-                    }
 
-                    @if (_activeTab == "Contact")
-                    {
-                        <h2>Contact Information</h2>
-                        <p class="section-desc">Where customers can reach you.</p>
-                        
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label for="setting-Email">Email Address</label>
-                                <input id="setting-Email" type="email" @bind="Model.Email" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-Phone">Phone Number</label>
-                                <input id="setting-Phone" type="text" @bind="Model.Phone" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-WhatsAppNumber">WhatsApp Number</label>
-                                <input id="setting-WhatsAppNumber" type="text" @bind="Model.WhatsAppNumber" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-WebsiteUrl">Website URL</label>
-                                <input id="setting-WebsiteUrl" type="text" @bind="Model.WebsiteUrl" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                        </div>
-
-                        <h3 class="mt-8 mb-4">Corporate Address</h3>
-                        <div class="form-grid">
-                            <div class="form-group col-span-2">
-                                <label for="setting-AddressLine1">Address Line 1</label>
-                                <input id="setting-AddressLine1" type="text" @bind="Model.AddressLine1" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                            <div class="form-group col-span-2">
-                                <label for="setting-AddressLine2">Address Line 2</label>
-                                <input id="setting-AddressLine2" type="text" @bind="Model.AddressLine2" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-City">City</label>
-                                <input id="setting-City" type="text" @bind="Model.City" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-State">State / Province</label>
-                                <input id="setting-State" type="text" @bind="Model.State" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-PinCode">PIN / ZIP Code</label>
-                                <input id="setting-PinCode" type="text" @bind="Model.PinCode" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-Country">Country</label>
-                                <input id="setting-Country" type="text" @bind="Model.Country" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                        </div>
-                    }
-
-                    @if (_activeTab == "Tax")
-                    {
-                        <h2>Tax & Bank Details</h2>
-                        <p class="section-desc">Financial identifiers used on invoices.</p>
-                        
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label for="setting-Gstin">GSTIN</label>
-                                <input id="setting-Gstin" type="text" @bind="Model.Gstin" class="custom-input uppercase" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-Pan">PAN</label>
-                                <input id="setting-Pan" type="text" @bind="Model.Pan" class="custom-input uppercase" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-BankName">Bank Name</label>
-                                <input id="setting-BankName" type="text" @bind="Model.BankName" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-BankAccountName">Account Holder Name</label>
-                                <input id="setting-BankAccountName" type="text" @bind="Model.BankAccountName" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-BankAccountNumber">Account Number</label>
-                                <input id="setting-BankAccountNumber" type="text" @bind="Model.BankAccountNumber" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-IfscCode">IFSC Code</label>
-                                <input id="setting-IfscCode" type="text" @bind="Model.IfscCode" class="custom-input uppercase" />
-                            </div>
-                        </div>
-                    }
-
-                    @if (_activeTab == "Website")
-                    {
-                        <h2>Website & SEO</h2>
-                        <p class="section-desc">Control how your portal appears on search engines and social media.</p>
-                        
-                        <div class="form-grid">
-                            <div class="form-group col-span-2">
-                                <label for="setting-MetaTitle">Meta Title</label>
-                                <input id="setting-MetaTitle" type="text" @bind="Model.MetaTitle" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                            <div class="form-group col-span-2">
-                                <label for="setting-MetaDescription">Meta Description</label>
-                                <textarea id="setting-MetaDescription" @bind="Model.MetaDescription" class="custom-input" disabled="@(!_isEditing)" rows="3"></textarea>
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-SocialFacebookUrl">Facebook URL</label>
-                                <input id="setting-SocialFacebookUrl" type="text" @bind="Model.SocialFacebookUrl" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-SocialInstagramUrl">Instagram URL</label>
-                                <input id="setting-SocialInstagramUrl" type="text" @bind="Model.SocialInstagramUrl" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-SocialLinkedInUrl">LinkedIn URL</label>
-                                <input id="setting-SocialLinkedInUrl" type="text" @bind="Model.SocialLinkedInUrl" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-SocialYoutubeUrl">YouTube URL</label>
-                                <input id="setting-SocialYoutubeUrl" type="text" @bind="Model.SocialYoutubeUrl" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-
-                            <div class="col-span-2 mt-4">
-                                <h3>Footer Configurations</h3>
-                            </div>
-                            <div class="form-group col-span-2">
-                                <label for="setting-FooterText">Footer Text</label>
-                                <textarea id="setting-FooterText" @bind="Model.FooterText" class="custom-input" rows="2" disabled="@(!_isEditing)"></textarea>
-                            </div>
-                            <div class="form-group col-span-2">
-                                <label for="setting-CopyrightText">Copyright Text</label>
-                                <input id="setting-CopyrightText" type="text" @bind="Model.CopyrightText" class="custom-input" disabled="@(!_isEditing)" />
-                            </div>
-                        </div>
-                    }
-
-                    @if (_activeTab == "Automation")
-                    {
-                        <h2>Automation Preferences</h2>
-                        <p class="section-desc">Toggle system-wide behaviors.</p>
-                        
-                        <div class="form-grid">
-                            <div class="col-span-2">
-                                <h3>Email Sender Identity</h3>
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-EmailFromName">Sender Name</label>
-                                <input id="setting-EmailFromName" type="text" @bind="Model.EmailFromName" class="custom-input" disabled="@(!_isEditing)" placeholder="Vikash Iron & Steel" />
-                            </div>
-                            <div class="form-group">
-                                <label for="setting-EmailFromAddress">Sender Address</label>
-                                <input id="setting-EmailFromAddress" type="email" @bind="Model.EmailFromAddress" class="custom-input" disabled="@(!_isEditing)" placeholder="no-reply@vikashiron.com" />
-                            </div>
-
-                            <div class="col-span-2 mt-4">
-                                <h3>System Toggles</h3>
-                            </div>
-                            <div class="col-span-2">
-                                <label class="toggle-row @(_isEditing ? "" : "disabled")">
-                                    <div class="toggle-info">
-                                        <span class="toggle-title">Customer Portal</span>
-                                        <span class="toggle-desc">Allow customers to sign in and view ledger.</span>
+                            <h3 class="mt-8 mb-4">Branding Assets</h3>
+                            <div class="branding-grid">
+                                <div class="branding-card">
+                                    <label>Logo URL</label>
+                                    <div class="file-input-group">
+                                        <input type="text" @bind="Model.LogoUrl" class="custom-input" disabled="@(!_isEditing)" placeholder="https://" />
+                                        <InputFile id="logo-file" OnChange="@((e) => UploadBrandingFileAsync(e, "logo"))" accept="image/*" class="sr-only" />
+                                        <label for="logo-file" class="btn-upload">Upload</label>
                                     </div>
-                                    <div class="toggle-switch">
-                                        <input type="checkbox" disabled="@(!_isEditing)" @bind="Model.EnableCustomerPortal" />
-                                        <span class="slider"></span>
+                                </div>
+                                <div class="branding-card">
+                                    <label>Favicon URL</label>
+                                    <div class="file-input-group">
+                                        <input type="text" @bind="Model.FaviconUrl" class="custom-input" disabled="@(!_isEditing)" placeholder="https://" />
+                                        <InputFile id="favicon-file" OnChange="@((e) => UploadBrandingFileAsync(e, "favicon"))" accept="image/*" class="sr-only" />
+                                        <label for="favicon-file" class="btn-upload">Upload</label>
                                     </div>
-                                </label>
+                                </div>
+                                <div class="branding-card">
+                                    <label>Login Background</label>
+                                    <div class="file-input-group">
+                                        <input type="text" @bind="Model.LoginBackgroundUrl" class="custom-input" disabled="@(!_isEditing)" placeholder="https://" />
+                                        <InputFile id="bg-file" OnChange="@((e) => UploadBrandingFileAsync(e, "background"))" accept="image/*" class="sr-only" />
+                                        <label for="bg-file" class="btn-upload">Upload</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-PrimaryColor">Primary Color</label>
+                                    <input id="setting-PrimaryColor" type="color" @bind="Model.PrimaryColor" class="custom-input" disabled="@(!_isEditing)" style="padding: 0.2rem; height: 42px;" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-SecondaryColor">Secondary Color</label>
+                                    <input id="setting-SecondaryColor" type="color" @bind="Model.SecondaryColor" class="custom-input" disabled="@(!_isEditing)" style="padding: 0.2rem; height: 42px;" />
+                                </div>
+                            </div>
+                        }
+
+                        @if (_activeTab == "Contact")
+                        {
+                            <h2>Contact Information</h2>
+                            <p class="section-desc">Where customers can reach you.</p>
+                        
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="setting-Email">Email Address</label>
+                                    <input id="setting-Email" type="email" @bind="Model.Email" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-Phone">Phone Number</label>
+                                    <input id="setting-Phone" type="text" @bind="Model.Phone" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-WhatsAppNumber">WhatsApp Number</label>
+                                    <input id="setting-WhatsAppNumber" type="text" @bind="Model.WhatsAppNumber" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-WebsiteUrl">Website URL</label>
+                                    <input id="setting-WebsiteUrl" type="text" @bind="Model.WebsiteUrl" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                            </div>
+
+                            <h3 class="mt-8 mb-4">Corporate Address</h3>
+                            <div class="form-grid">
+                                <div class="form-group col-span-2">
+                                    <label for="setting-AddressLine1">Address Line 1</label>
+                                    <input id="setting-AddressLine1" type="text" @bind="Model.AddressLine1" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                                <div class="form-group col-span-2">
+                                    <label for="setting-AddressLine2">Address Line 2</label>
+                                    <input id="setting-AddressLine2" type="text" @bind="Model.AddressLine2" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-City">City</label>
+                                    <input id="setting-City" type="text" @bind="Model.City" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-State">State / Province</label>
+                                    <input id="setting-State" type="text" @bind="Model.State" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-PinCode">PIN / ZIP Code</label>
+                                    <input id="setting-PinCode" type="text" @bind="Model.PinCode" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-Country">Country</label>
+                                    <input id="setting-Country" type="text" @bind="Model.Country" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                            </div>
+                        }
+
+                        @if (_activeTab == "Tax")
+                        {
+                            <h2>Tax & Bank Details</h2>
+                            <p class="section-desc">Financial identifiers used on invoices.</p>
+                        
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="setting-Gstin">GSTIN</label>
+                                    <input id="setting-Gstin" type="text" @bind="Model.Gstin" class="custom-input uppercase" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-Pan">PAN</label>
+                                    <input id="setting-Pan" type="text" @bind="Model.Pan" class="custom-input uppercase" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-BankName">Bank Name</label>
+                                    <input id="setting-BankName" type="text" @bind="Model.BankName" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-BankAccountName">Account Holder Name</label>
+                                    <input id="setting-BankAccountName" type="text" @bind="Model.BankAccountName" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-BankAccountNumber">Account Number</label>
+                                    <input id="setting-BankAccountNumber" type="text" @bind="Model.BankAccountNumber" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-IfscCode">IFSC Code</label>
+                                    <input id="setting-IfscCode" type="text" @bind="Model.IfscCode" class="custom-input uppercase" />
+                                </div>
+                            </div>
+                        }
+
+                        @if (_activeTab == "Website")
+                        {
+                            <h2>Website & SEO</h2>
+                            <p class="section-desc">Control how your portal appears on search engines and social media.</p>
+                        
+                            <div class="form-grid">
+                                <div class="form-group col-span-2">
+                                    <label for="setting-MetaTitle">Meta Title</label>
+                                    <input id="setting-MetaTitle" type="text" @bind="Model.MetaTitle" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                                <div class="form-group col-span-2">
+                                    <label for="setting-MetaDescription">Meta Description</label>
+                                    <textarea id="setting-MetaDescription" @bind="Model.MetaDescription" class="custom-input" disabled="@(!_isEditing)" rows="3"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-SocialFacebookUrl">Facebook URL</label>
+                                    <input id="setting-SocialFacebookUrl" type="text" @bind="Model.SocialFacebookUrl" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-SocialInstagramUrl">Instagram URL</label>
+                                    <input id="setting-SocialInstagramUrl" type="text" @bind="Model.SocialInstagramUrl" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-SocialLinkedInUrl">LinkedIn URL</label>
+                                    <input id="setting-SocialLinkedInUrl" type="text" @bind="Model.SocialLinkedInUrl" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-SocialYoutubeUrl">YouTube URL</label>
+                                    <input id="setting-SocialYoutubeUrl" type="text" @bind="Model.SocialYoutubeUrl" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+
+                                <div class="col-span-2 mt-4">
+                                    <h3>Footer Configurations</h3>
+                                </div>
+                                <div class="form-group col-span-2">
+                                    <label for="setting-FooterText">Footer Text</label>
+                                    <textarea id="setting-FooterText" @bind="Model.FooterText" class="custom-input" rows="2" disabled="@(!_isEditing)"></textarea>
+                                </div>
+                                <div class="form-group col-span-2">
+                                    <label for="setting-CopyrightText">Copyright Text</label>
+                                    <input id="setting-CopyrightText" type="text" @bind="Model.CopyrightText" class="custom-input" disabled="@(!_isEditing)" />
+                                </div>
+                            </div>
+                        }
+
+                        @if (_activeTab == "Automation")
+                        {
+                            <h2>Automation Preferences</h2>
+                            <p class="section-desc">Toggle system-wide behaviors.</p>
+                        
+                            <div class="form-grid">
+                                <div class="col-span-2">
+                                    <h3>Email Sender Identity</h3>
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-EmailFromName">Sender Name</label>
+                                    <input id="setting-EmailFromName" type="text" @bind="Model.EmailFromName" class="custom-input" disabled="@(!_isEditing)" placeholder="Vikash Iron & Steel" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-EmailFromAddress">Sender Address</label>
+                                    <input id="setting-EmailFromAddress" type="email" @bind="Model.EmailFromAddress" class="custom-input" disabled="@(!_isEditing)" placeholder="no-reply@vikashiron.com" />
+                                </div>
+
+                                <div class="col-span-2 mt-4">
+                                    <h3>System Toggles</h3>
+                                </div>
+                                <div class="col-span-2">
+                                    <label class="toggle-row @(_isEditing ? "" : "disabled")">
+                                        <div class="toggle-info">
+                                            <span class="toggle-title">Customer Portal</span>
+                                            <span class="toggle-desc">Allow customers to sign in and view ledger.</span>
+                                        </div>
+                                        <div class="toggle-switch">
+                                            <input type="checkbox" disabled="@(!_isEditing)" @bind="Model.EnableCustomerPortal" />
+                                            <span class="slider"></span>
+                                        </div>
+                                    </label>
                                 
-                                <label class="toggle-row @(_isEditing ? "" : "disabled")">
-                                    <div class="toggle-info">
-                                        <span class="toggle-title">Low Stock Alerts</span>
-                                        <span class="toggle-desc">Notify when inventory falls below threshold.</span>
-                                    </div>
-                                    <div class="toggle-switch">
-                                        <input type="checkbox" disabled="@(!_isEditing)" @bind="Model.EnableLowStockAlerts" />
-                                        <span class="slider"></span>
-                                    </div>
-                                </label>
+                                    <label class="toggle-row @(_isEditing ? "" : "disabled")">
+                                        <div class="toggle-info">
+                                            <span class="toggle-title">Low Stock Alerts</span>
+                                            <span class="toggle-desc">Notify when inventory falls below threshold.</span>
+                                        </div>
+                                        <div class="toggle-switch">
+                                            <input type="checkbox" disabled="@(!_isEditing)" @bind="Model.EnableLowStockAlerts" />
+                                            <span class="slider"></span>
+                                        </div>
+                                    </label>
 
-                                <label class="toggle-row @(_isEditing ? "" : "disabled")">
-                                    <div class="toggle-info">
-                                        <span class="toggle-title">Payment Reminders</span>
-                                        <span class="toggle-desc">Send reminders for overdue balances.</span>
-                                    </div>
-                                    <div class="toggle-switch">
-                                        <input type="checkbox" disabled="@(!_isEditing)" @bind="Model.EnablePaymentReminders" />
-                                        <span class="slider"></span>
-                                    </div>
-                                </label>
-                                <label class="toggle-row @(_isEditing ? "" : "disabled")">
-                                    <div class="toggle-info">
-                                        <span class="toggle-title">Daily Report Email</span>
-                                        <span class="toggle-desc">Send automated daily summary reports to admins.</span>
-                                    </div>
-                                    <div class="toggle-switch">
-                                        <input type="checkbox" disabled="@(!_isEditing)" @bind="Model.EnableDailyReportEmail" />
-                                        <span class="slider"></span>
-                                    </div>
-                                </label>
-                                <label class="toggle-row @(_isEditing ? "" : "disabled")">
-                                    <div class="toggle-info">
-                                        <span class="toggle-title">Trade Confirmations</span>
-                                        <span class="toggle-desc">Automatically email trade confirmations to customers.</span>
-                                    </div>
-                                    <div class="toggle-switch">
-                                        <input type="checkbox" disabled="@(!_isEditing)" @bind="Model.EnableTradeConfirmations" />
-                                        <span class="slider"></span>
-                                    </div>
-                                </label>
+                                    <label class="toggle-row @(_isEditing ? "" : "disabled")">
+                                        <div class="toggle-info">
+                                            <span class="toggle-title">Payment Reminders</span>
+                                            <span class="toggle-desc">Send reminders for overdue balances.</span>
+                                        </div>
+                                        <div class="toggle-switch">
+                                            <input type="checkbox" disabled="@(!_isEditing)" @bind="Model.EnablePaymentReminders" />
+                                            <span class="slider"></span>
+                                        </div>
+                                    </label>
+                                    <label class="toggle-row @(_isEditing ? "" : "disabled")">
+                                        <div class="toggle-info">
+                                            <span class="toggle-title">Daily Report Email</span>
+                                            <span class="toggle-desc">Send automated daily summary reports to admins.</span>
+                                        </div>
+                                        <div class="toggle-switch">
+                                            <input type="checkbox" disabled="@(!_isEditing)" @bind="Model.EnableDailyReportEmail" />
+                                            <span class="slider"></span>
+                                        </div>
+                                    </label>
+                                    <label class="toggle-row @(_isEditing ? "" : "disabled")">
+                                        <div class="toggle-info">
+                                            <span class="toggle-title">Trade Confirmations</span>
+                                            <span class="toggle-desc">Automatically email trade confirmations to customers.</span>
+                                        </div>
+                                        <div class="toggle-switch">
+                                            <input type="checkbox" disabled="@(!_isEditing)" @bind="Model.EnableTradeConfirmations" />
+                                            <span class="slider"></span>
+                                        </div>
+                                    </label>
+                                </div>
                             </div>
-                        </div>
-                    }
+                        }
 
-                    @if (_activeTab == "Regional")
-                    {
-                        <h2>Regional Settings</h2>
-                        <p class="section-desc">Localization defaults.</p>
+                        @if (_activeTab == "Regional")
+                        {
+                            <h2>Regional Settings</h2>
+                            <p class="section-desc">Localization defaults.</p>
                         
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label>Primary Currency</label>
-                                @{
-                                    var selectOptions1 = new List<AppSelectOption>();
-                                    selectOptions1.Add(AppSelectOption.From("INR", "INR - Indian Rupee (₹)"));
-                                    selectOptions1.Add(AppSelectOption.From("USD", "USD - US Dollar ($)"));
-                                    selectOptions1.Add(AppSelectOption.From("EUR", "EUR - Euro (€)"));
-                                }
-                                <AppSelect @bind-Value="Model.DefaultCurrency" class="custom-select" Disabled="@(!_isEditing)" aria-label="Default currency" Options="@selectOptions1" />
-                            </div>
-                            <div class="form-group">
-                                <label>Weight Unit</label>
-                                @{
-                                    var selectOptions2 = new List<AppSelectOption>();
-                                    selectOptions2.Add(AppSelectOption.From("KG", "Kilograms (KG)"));
-                                    selectOptions2.Add(AppSelectOption.From("MT", "Metric Tonnes (MT)"));
-                                }
-                                <AppSelect @bind-Value="Model.DefaultWeightUnit" class="custom-select" Disabled="@(!_isEditing)" aria-label="Default weight unit" Options="@selectOptions2" />
-                            </div>
-                            <div class="form-group">
-                                <label>Time Zone</label>
-                                @{
-                                    var selectOptions3 = new List<AppSelectOption>();
-                                    if (_timezones == null || !_timezones.Any())
-                                    {
-                                        selectOptions3.Add(AppSelectOption.From("", "Loading timezones..."));
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Primary Currency</label>
+                                    @{
+                                        var selectOptions1 = new List<AppSelectOption>();
+                                        selectOptions1.Add(AppSelectOption.From("INR", "INR - Indian Rupee (₹)"));
+                                        selectOptions1.Add(AppSelectOption.From("USD", "USD - US Dollar ($)"));
+                                        selectOptions1.Add(AppSelectOption.From("EUR", "EUR - Euro (€)"));
                                     }
-                                    else
-                                    {
-                                        selectOptions3.Add(AppSelectOption.From("", "Select Time Zone"));
-                                        foreach (var tz in _timezones)
+                                    <AppSelect @bind-Value="Model.DefaultCurrency" class="custom-select" Disabled="@(!_isEditing)" aria-label="Default currency" Options="@selectOptions1" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Weight Unit</label>
+                                    @{
+                                        var selectOptions2 = new List<AppSelectOption>();
+                                        selectOptions2.Add(AppSelectOption.From("KG", "Kilograms (KG)"));
+                                        selectOptions2.Add(AppSelectOption.From("MT", "Metric Tonnes (MT)"));
+                                    }
+                                    <AppSelect @bind-Value="Model.DefaultWeightUnit" class="custom-select" Disabled="@(!_isEditing)" aria-label="Default weight unit" Options="@selectOptions2" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Time Zone</label>
+                                    @{
+                                        var selectOptions3 = new List<AppSelectOption>();
+                                        if (_timezones == null || !_timezones.Any())
                                         {
-                                            selectOptions3.Add(AppSelectOption.From(tz.IanaId, tz.DisplayName));
+                                            selectOptions3.Add(AppSelectOption.From("", "Loading timezones..."));
+                                        }
+                                        else
+                                        {
+                                            selectOptions3.Add(AppSelectOption.From("", "Select Time Zone"));
+                                            foreach (var tz in _timezones)
+                                            {
+                                                selectOptions3.Add(AppSelectOption.From(tz.IanaId, tz.DisplayName));
+                                            }
                                         }
                                     }
-                                }
-                                <AppSelect @bind-Value="Model.TimeZone" class="custom-select" Disabled="@(!_isEditing)" aria-label="Time zone" Options="@selectOptions3" />
+                                    <AppSelect @bind-Value="Model.TimeZone" class="custom-select" Disabled="@(!_isEditing)" aria-label="Time zone" Options="@selectOptions3" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="setting-DateFormat">Date Format</label>
+                                    <input id="setting-DateFormat" type="text" @bind="Model.DateFormat" class="custom-input" placeholder="dd-MM-yyyy" />
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <label for="setting-DateFormat">Date Format</label>
-                                <input id="setting-DateFormat" type="text" @bind="Model.DateFormat" class="custom-input" placeholder="dd-MM-yyyy" />
-                            </div>
-                        </div>
-                    }
-                </fieldset>
+                        }
+                    </fieldset>
+                }
             </div>
         </div>
     }

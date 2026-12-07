@@ -10,7 +10,16 @@
     <PageHeader Title="Material Catalog" Section="Inventory" Description="Browse materials by category and compare sizes, thicknesses and units.">
     </PageHeader>
 
-    @if (Categories.Count > 0 && !_loadFailed)
+    @if (_isLoading)
+    {
+        <div class="flex gap-2 overflow-hidden pb-2" aria-hidden="true">
+            @for (var i = 0; i < 4; i++)
+            {
+                <AppSkeleton Class="h-9 w-28 shrink-0" />
+            }
+        </div>
+    }
+    else if (Categories.Count > 0 && !_loadFailed)
     {
         <nav aria-label="Material categories" class="flex gap-2 overflow-x-auto pb-2">
             <button type="button" aria-pressed="@string.IsNullOrEmpty(_selectedCategory).ToString().ToLowerInvariant()" class="@CategoryButton(string.Empty)" @onclick="() => SelectCategory(string.Empty)">All materials · @AllProducts.Count</button>
@@ -79,16 +88,31 @@
         <section aria-label="Catalog results" aria-busy="@_isLoading.ToString().ToLowerInvariant()" class="min-w-0">
             @if (_isLoading)
             {
-                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <span class="sr-only" role="status">Loading materials</span>
+                <div class="mb-3 flex h-5 items-center" aria-hidden="true"><AppSkeleton Class="h-3 w-20" /></div>
+                <div class="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
                     @for (var i = 0; i < 6; i++)
                     {
-                        <div class="@CardClass" aria-hidden="true">
-                            <div class="h-36 bg-line motion-safe:animate-pulse"></div>
-                            <div class="space-y-3 p-4">
-                                <div class="h-5 w-3/4 rounded bg-line"></div>
-                                <div class="h-3 w-1/2 rounded bg-line"></div>
+                        <article class="@CardClass">
+                            <div class="relative grid h-36 place-items-center bg-canvas">
+                                <AppSkeleton Class="size-9" />
+                                <AppSkeleton Class="absolute bottom-2 left-2 h-6 w-20" />
                             </div>
-                        </div>
+                            <div class="space-y-3 p-4">
+                                <AppSkeleton Class="h-6 w-3/4" />
+                                <div class="grid grid-cols-2 gap-2">
+                                    @for (var field = 0; field < 4; field++)
+                                    {
+                                        <div class="space-y-1"><AppSkeleton Class="h-3 w-12" /><AppSkeleton Class="h-4 w-16" /></div>
+                                    }
+                                </div>
+                                <div class="flex flex-wrap gap-1">
+                                    <AppSkeleton Class="h-6 w-14" />
+                                    <AppSkeleton Class="h-6 w-16" />
+                                    <AppSkeleton Class="h-6 w-12" />
+                                </div>
+                            </div>
+                        </article>
                     }
                 </div>
             }
