@@ -11,36 +11,27 @@
 <PageTitle>System Settings</PageTitle>
 
 <div class="settings-layout">
-    <div class="minimal-header">
-        <div class="header-titles">
-            <h1 class="text-xl font-semibold text-ink">System Dynamics</h1>
-            <p class="section-desc text-sm text-muted">Configure company profile, website branding, notifications, and regional defaults.</p>
-        </div>
-        <div class="header-actions">
-            @if (_lastUpdated.HasValue && !_isEditing)
+    <PageHeader Title="System Settings" Section="Administration"
+                Description="Manage company details, branding, notifications and regional defaults.">
+        <Actions>
+            @if (_lastUpdated.HasValue && !_isEditing && !_loading)
             {
-                <span class="last-updated">
-                    <span class="pulse-dot"></span> Last saved: @_lastUpdated.Value.ToKolkataTime().ToString("MMM dd, yyyy - hh:mm tt")
+                <span class="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-2 text-xs text-muted">
+                    <AppIcon Name="check-circle" Size="14" Class="text-success-text" />
+                    Saved @_lastUpdated.Value.ToKolkataTime().ToString("dd MMM, HH:mm")
                 </span>
             }
-            
-            @if (!_isEditing)
+            @if (_isEditing)
             {
-                <button class="btn-edit" disabled="@_loading" @onclick="() => _isEditing = true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="action-icon"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                    Edit Settings
-                </button>
+                <AppButton Secondary Disabled="@_saving" OnClick="CancelEdit">Cancel</AppButton>
+                <AppButton Loading="@_saving" Disabled="@(_loading || _loadError is not null)" OnClick="SaveAsync"><AppIcon Name="save" /> Save changes</AppButton>
             }
             else
             {
-                <button class="btn-cancel" disabled="@_saving" @onclick="CancelEdit">Cancel</button>
-                <button class="btn-save" disabled="@(_loading || _saving || _loadError is not null)" @onclick="SaveAsync">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="action-icon"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
-                    @(_saving ? "Saving..." : "Save Changes")
-                </button>
+                <AppButton Secondary Disabled="@(_loading || _loadError is not null)" OnClick="BeginEdit"><AppIcon Name="edit" /> Edit settings</AppButton>
             }
-        </div>
-    </div>
+        </Actions>
+    </PageHeader>
 
     @if (_loadError is not null)
     {
@@ -64,19 +55,27 @@
     else
     {
         <div class="settings-container">
-            <!-- Horizontal Navigation Tabs -->
-            <nav class="settings-tabs">
-                <button class="nav-item @(_activeTab == "General" ? "active" : "")" @onclick="@(() => SetTab("General"))">General</button>
-                <button class="nav-item @(_activeTab == "Contact" ? "active" : "")" @onclick="@(() => SetTab("Contact"))">Contact & Address</button>
-                <button class="nav-item @(_activeTab == "Tax" ? "active" : "")" @onclick="@(() => SetTab("Tax"))">Tax & Bank Details</button>
-                <button class="nav-item @(_activeTab == "Website" ? "active" : "")" @onclick="@(() => SetTab("Website"))">Website & SEO</button>
-                <button class="nav-item @(_activeTab == "Automation" ? "active" : "")" @onclick="@(() => SetTab("Automation"))">Automation</button>
-                <button class="nav-item @(_activeTab == "Regional" ? "active" : "")" @onclick="@(() => SetTab("Regional"))">Regional</button>
+            <nav class="settings-nav" aria-label="Settings sections">
+                <p class="mb-2 hidden px-2 text-xs font-semibold uppercase tracking-wide text-muted lg:block">Sections</p>
+                <div class="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
+                    @foreach (var section in SettingsSections)
+                    {
+                        <button @key="section.Key" type="button" aria-current="@(_activeTab == section.Key ? "true" : null)"
+                                class="settings-nav-item" @onclick="() => SetTab(section.Key)">
+                            <AppIcon Name="@section.Icon" Size="17" />
+                            <span>@section.Label</span>
+                        </button>
+                    }
+                </div>
             </nav>
 
             <!-- Main Content Area -->
             <div class="settings-card">
-                <div class="settings-section">
+                <div class="settings-card-header">
+                    <span class="inline-flex items-center gap-2 text-sm font-semibold"><AppIcon Name="settings" Size="16" /> Organization workspace</span>
+                    <span class="rounded-full border border-line bg-surface px-2 py-1 text-xs text-muted">@(_isEditing ? "Editing" : "Read-only")</span>
+                </div>
+                <fieldset class="settings-section" disabled="@(!_isEditing || _saving)">
                     @if (_activeTab == "General")
                     {
                         <h2>Company Profile</h2>
@@ -84,16 +83,16 @@
                         
                         <div class="form-grid">
                             <div class="form-group col-span-2">
-                                <label>Legal Name</label>
-                                <input type="text" @bind="Model.LegalName" class="custom-input" placeholder="Registered Company Name" />
+                                <label for="setting-LegalName">Legal Name</label>
+                                <input id="setting-LegalName" type="text" @bind="Model.LegalName" class="custom-input" placeholder="Registered Company Name" />
                             </div>
                             <div class="form-group col-span-2">
-                                <label>Display Name</label>
-                                <input type="text" @bind="Model.DisplayName" class="custom-input" disabled="@(!_isEditing)" placeholder="Website Title" />
+                                <label for="setting-DisplayName">Display Name</label>
+                                <input id="setting-DisplayName" type="text" @bind="Model.DisplayName" class="custom-input" disabled="@(!_isEditing)" placeholder="Website Title" />
                             </div>
                             <div class="form-group col-span-2">
-                                <label>Tagline</label>
-                                <input type="text" @bind="Model.Tagline" class="custom-input" disabled="@(!_isEditing)" placeholder="Brief company description" />
+                                <label for="setting-Tagline">Tagline</label>
+                                <input id="setting-Tagline" type="text" @bind="Model.Tagline" class="custom-input" disabled="@(!_isEditing)" placeholder="Brief company description" />
                             </div>
                         </div>
 
@@ -120,16 +119,16 @@
                                 <div class="file-input-group">
                                     <input type="text" @bind="Model.LoginBackgroundUrl" class="custom-input" disabled="@(!_isEditing)" placeholder="https://" />
                                     <InputFile id="bg-file" OnChange="@((e) => UploadBrandingFileAsync(e, "background"))" accept="image/*" style="display: none;" />
-                                    <label for="bg-file" class="btn-upload" disabled="@(!_isEditing)">Upload</label>
+                                    <label for="bg-file" class="btn-upload">Upload</label>
                                 </div>
                             </div>
                             <div class="form-group">
-                                <label>Primary Color</label>
-                                <input type="color" @bind="Model.PrimaryColor" class="custom-input" disabled="@(!_isEditing)" style="padding: 0.2rem; height: 42px;" />
+                                <label for="setting-PrimaryColor">Primary Color</label>
+                                <input id="setting-PrimaryColor" type="color" @bind="Model.PrimaryColor" class="custom-input" disabled="@(!_isEditing)" style="padding: 0.2rem; height: 42px;" />
                             </div>
                             <div class="form-group">
-                                <label>Secondary Color</label>
-                                <input type="color" @bind="Model.SecondaryColor" class="custom-input" disabled="@(!_isEditing)" style="padding: 0.2rem; height: 42px;" />
+                                <label for="setting-SecondaryColor">Secondary Color</label>
+                                <input id="setting-SecondaryColor" type="color" @bind="Model.SecondaryColor" class="custom-input" disabled="@(!_isEditing)" style="padding: 0.2rem; height: 42px;" />
                             </div>
                         </div>
                     }
@@ -141,48 +140,48 @@
                         
                         <div class="form-grid">
                             <div class="form-group">
-                                <label>Email Address</label>
-                                <input type="email" @bind="Model.Email" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-Email">Email Address</label>
+                                <input id="setting-Email" type="email" @bind="Model.Email" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                             <div class="form-group">
-                                <label>Phone Number</label>
-                                <input type="text" @bind="Model.Phone" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-Phone">Phone Number</label>
+                                <input id="setting-Phone" type="text" @bind="Model.Phone" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                             <div class="form-group">
-                                <label>WhatsApp Number</label>
-                                <input type="text" @bind="Model.WhatsAppNumber" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-WhatsAppNumber">WhatsApp Number</label>
+                                <input id="setting-WhatsAppNumber" type="text" @bind="Model.WhatsAppNumber" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                             <div class="form-group">
-                                <label>Website URL</label>
-                                <input type="text" @bind="Model.WebsiteUrl" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-WebsiteUrl">Website URL</label>
+                                <input id="setting-WebsiteUrl" type="text" @bind="Model.WebsiteUrl" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                         </div>
 
                         <h3 class="mt-8 mb-4">Corporate Address</h3>
                         <div class="form-grid">
                             <div class="form-group col-span-2">
-                                <label>Address Line 1</label>
-                                <input type="text" @bind="Model.AddressLine1" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-AddressLine1">Address Line 1</label>
+                                <input id="setting-AddressLine1" type="text" @bind="Model.AddressLine1" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                             <div class="form-group col-span-2">
-                                <label>Address Line 2</label>
-                                <input type="text" @bind="Model.AddressLine2" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-AddressLine2">Address Line 2</label>
+                                <input id="setting-AddressLine2" type="text" @bind="Model.AddressLine2" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                             <div class="form-group">
-                                <label>City</label>
-                                <input type="text" @bind="Model.City" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-City">City</label>
+                                <input id="setting-City" type="text" @bind="Model.City" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                             <div class="form-group">
-                                <label>State / Province</label>
-                                <input type="text" @bind="Model.State" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-State">State / Province</label>
+                                <input id="setting-State" type="text" @bind="Model.State" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                             <div class="form-group">
-                                <label>PIN / ZIP Code</label>
-                                <input type="text" @bind="Model.PinCode" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-PinCode">PIN / ZIP Code</label>
+                                <input id="setting-PinCode" type="text" @bind="Model.PinCode" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                             <div class="form-group">
-                                <label>Country</label>
-                                <input type="text" @bind="Model.Country" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-Country">Country</label>
+                                <input id="setting-Country" type="text" @bind="Model.Country" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                         </div>
                     }
@@ -194,28 +193,28 @@
                         
                         <div class="form-grid">
                             <div class="form-group">
-                                <label>GSTIN</label>
-                                <input type="text" @bind="Model.Gstin" class="custom-input uppercase" />
+                                <label for="setting-Gstin">GSTIN</label>
+                                <input id="setting-Gstin" type="text" @bind="Model.Gstin" class="custom-input uppercase" />
                             </div>
                             <div class="form-group">
-                                <label>PAN</label>
-                                <input type="text" @bind="Model.Pan" class="custom-input uppercase" />
+                                <label for="setting-Pan">PAN</label>
+                                <input id="setting-Pan" type="text" @bind="Model.Pan" class="custom-input uppercase" />
                             </div>
                             <div class="form-group">
-                                <label>Bank Name</label>
-                                <input type="text" @bind="Model.BankName" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-BankName">Bank Name</label>
+                                <input id="setting-BankName" type="text" @bind="Model.BankName" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                             <div class="form-group">
-                                <label>Account Holder Name</label>
-                                <input type="text" @bind="Model.BankAccountName" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-BankAccountName">Account Holder Name</label>
+                                <input id="setting-BankAccountName" type="text" @bind="Model.BankAccountName" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                             <div class="form-group">
-                                <label>Account Number</label>
-                                <input type="text" @bind="Model.BankAccountNumber" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-BankAccountNumber">Account Number</label>
+                                <input id="setting-BankAccountNumber" type="text" @bind="Model.BankAccountNumber" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                             <div class="form-group">
-                                <label>IFSC Code</label>
-                                <input type="text" @bind="Model.IfscCode" class="custom-input uppercase" />
+                                <label for="setting-IfscCode">IFSC Code</label>
+                                <input id="setting-IfscCode" type="text" @bind="Model.IfscCode" class="custom-input uppercase" />
                             </div>
                         </div>
                     }
@@ -227,44 +226,40 @@
                         
                         <div class="form-grid">
                             <div class="form-group col-span-2">
-                                <label>Meta Title</label>
-                                <input type="text" @bind="Model.MetaTitle" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-MetaTitle">Meta Title</label>
+                                <input id="setting-MetaTitle" type="text" @bind="Model.MetaTitle" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                             <div class="form-group col-span-2">
-                                <label>Meta Description</label>
-                                <textarea @bind="Model.MetaDescription" class="custom-input" disabled="@(!_isEditing)" rows="3"></textarea>
-                            </div>
-                            <div class="form-group col-span-2">
-                                <label>Footer Text</label>
-                                <input type="text" @bind="Model.FooterText" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-MetaDescription">Meta Description</label>
+                                <textarea id="setting-MetaDescription" @bind="Model.MetaDescription" class="custom-input" disabled="@(!_isEditing)" rows="3"></textarea>
                             </div>
                             <div class="form-group">
-                                <label>Facebook URL</label>
-                                <input type="text" @bind="Model.SocialFacebookUrl" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-SocialFacebookUrl">Facebook URL</label>
+                                <input id="setting-SocialFacebookUrl" type="text" @bind="Model.SocialFacebookUrl" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                             <div class="form-group">
-                                <label>Instagram URL</label>
-                                <input type="text" @bind="Model.SocialInstagramUrl" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-SocialInstagramUrl">Instagram URL</label>
+                                <input id="setting-SocialInstagramUrl" type="text" @bind="Model.SocialInstagramUrl" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                             <div class="form-group">
-                                <label>LinkedIn URL</label>
-                                <input type="text" @bind="Model.SocialLinkedInUrl" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-SocialLinkedInUrl">LinkedIn URL</label>
+                                <input id="setting-SocialLinkedInUrl" type="text" @bind="Model.SocialLinkedInUrl" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                             <div class="form-group">
-                                <label>YouTube URL</label>
-                                <input type="text" @bind="Model.SocialYoutubeUrl" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-SocialYoutubeUrl">YouTube URL</label>
+                                <input id="setting-SocialYoutubeUrl" type="text" @bind="Model.SocialYoutubeUrl" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
 
                             <div class="col-span-2 mt-4">
                                 <h3>Footer Configurations</h3>
                             </div>
                             <div class="form-group col-span-2">
-                                <label>Footer Text</label>
-                                <textarea @bind="Model.FooterText" class="custom-input" rows="2" disabled="@(!_isEditing)"></textarea>
+                                <label for="setting-FooterText">Footer Text</label>
+                                <textarea id="setting-FooterText" @bind="Model.FooterText" class="custom-input" rows="2" disabled="@(!_isEditing)"></textarea>
                             </div>
                             <div class="form-group col-span-2">
-                                <label>Copyright Text</label>
-                                <input type="text" @bind="Model.CopyrightText" class="custom-input" disabled="@(!_isEditing)" />
+                                <label for="setting-CopyrightText">Copyright Text</label>
+                                <input id="setting-CopyrightText" type="text" @bind="Model.CopyrightText" class="custom-input" disabled="@(!_isEditing)" />
                             </div>
                         </div>
                     }
@@ -279,12 +274,12 @@
                                 <h3>Email Sender Identity</h3>
                             </div>
                             <div class="form-group">
-                                <label>Sender Name</label>
-                                <input type="text" @bind="Model.EmailFromName" class="custom-input" disabled="@(!_isEditing)" placeholder="Vikash Iron & Steel" />
+                                <label for="setting-EmailFromName">Sender Name</label>
+                                <input id="setting-EmailFromName" type="text" @bind="Model.EmailFromName" class="custom-input" disabled="@(!_isEditing)" placeholder="Vikash Iron & Steel" />
                             </div>
                             <div class="form-group">
-                                <label>Sender Address</label>
-                                <input type="email" @bind="Model.EmailFromAddress" class="custom-input" disabled="@(!_isEditing)" placeholder="no-reply@vikashiron.com" />
+                                <label for="setting-EmailFromAddress">Sender Address</label>
+                                <input id="setting-EmailFromAddress" type="email" @bind="Model.EmailFromAddress" class="custom-input" disabled="@(!_isEditing)" placeholder="no-reply@vikashiron.com" />
                             </div>
 
                             <div class="col-span-2 mt-4">
@@ -392,18 +387,31 @@
                                 <AppSelect @bind-Value="Model.TimeZone" class="custom-select" Disabled="@(!_isEditing)" aria-label="Time zone" Options="@selectOptions3" />
                             </div>
                             <div class="form-group">
-                                <label>Date Format</label>
-                                <input type="text" @bind="Model.DateFormat" class="custom-input" placeholder="dd-MM-yyyy" />
+                                <label for="setting-DateFormat">Date Format</label>
+                                <input id="setting-DateFormat" type="text" @bind="Model.DateFormat" class="custom-input" placeholder="dd-MM-yyyy" />
                             </div>
                         </div>
                     }
-                </div>
+                </fieldset>
             </div>
         </div>
     }
 </div>
 
 @code {
+    private static readonly (string Key, string Label, string Icon)[] SettingsSections =
+    [
+        ("General", "Company & branding", "stock"),
+        ("Contact", "Contact & address", "people"),
+        ("Tax", "Tax & banking", "wallet"),
+        ("Website", "Website & SEO", "layers"),
+        ("Automation", "Notifications", "mail"),
+        ("Regional", "Regional defaults", "calendar")
+    ];
+
+    private void BeginEdit() => _isEditing = true;
+
+
     private OrganizationFormModel Model { get; set; } = new();
     private OrganizationResponse? _originalDto;
     private bool _loading = true;

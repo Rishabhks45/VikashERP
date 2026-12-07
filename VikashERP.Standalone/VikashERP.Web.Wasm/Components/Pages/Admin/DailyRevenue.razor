@@ -17,10 +17,8 @@
 
     <!-- ═══════════════════════════════════════════════ HEADER TOOLBAR ═══ -->
     <div class="drv3-header">
-        <div class="drv3-header-left">
-            <h1 class="drv3-title">Daily Revenue Audit</h1>
-            <p class="drv3-subtitle">Fiscal tracking for @(SelectedDate?.ToString("dd MMMM yyyy") ?? "all time")</p>
-        </div>
+        <PageHeader Title="Daily Revenue Audit" Section="Billing & Collections"
+                    Description="@($"Fiscal tracking for {SelectedDate?.ToString("dd MMMM yyyy") ?? "all time"}")" />
         <div class="drv3-header-right">
             <div class="drv3-toolbar-controls">
                 <div class="drv3-search-wrap">
@@ -30,9 +28,9 @@
                     <AppDatePicker @bind-Value="SelectedDate" aria-label="Revenue date" class="drv3-date" />
                 </div>
                 <div class="flex flex-wrap gap-2">
-    <AppButton Secondary OnClick="DownloadLedger"><AppIcon Name="download" /> Export Excel</AppButton>
-    <AppButton Secondary OnClick="PrintLedger">Print Ledger</AppButton>
-</div>
+                    <AppButton Secondary OnClick="DownloadLedger"><AppIcon Name="download" /> Export Excel</AppButton>
+                    <AppButton Secondary OnClick="PrintLedger">Print Ledger</AppButton>
+                </div>
             </div>
         </div>
     </div>

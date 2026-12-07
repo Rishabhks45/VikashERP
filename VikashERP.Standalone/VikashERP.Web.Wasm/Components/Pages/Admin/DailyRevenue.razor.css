@@ -8,130 +8,70 @@
 
 /* ─── Theme tokens (light default) ─── */
 .drv3-container {
-    --drv3-page-bg: #f8fafc;
-    --drv3-text: #334155;
-    --drv3-text-muted: #64748b;
-    --drv3-text-dim: #94a3b8;
-    --drv3-title: #0f172a;
-    --drv3-surface: #ffffff;
-    --drv3-border: #e2e8f0;
-    --drv3-border-strong: #cbd5e1;
-    --drv3-kpi-value: #0f172a;
-    --drv3-table-text: #334155;
-    --drv3-thead-bg: #f8fafc;
-    --drv3-thead-text: #64748b;
-    --drv3-row-border: #f1f5f9;
-    --drv3-row-hover: rgba(15, 23, 42, 0.04);
-    --drv3-totals-bg: #f8fafc;
-    --drv3-totals-text: #1e293b;
-    --drv3-totals-label: #64748b;
-    --drv3-input-bg: #ffffff;
-    --drv3-input-border: #e2e8f0;
-    --drv3-input-text: #0f172a;
-    --drv3-cust-name: #1e293b;
-    --drv3-total-bill: #0f172a;
-    --drv3-eq-block-bg: #f8fafc;
-    --drv3-eq-val-neutral: #475569;
-    --drv3-eq-op: #94a3b8;
-    --drv3-overlay-bg: #ffffff;
-    --drv3-overlay-text: #0f172a;
-    --drv3-overlay-muted: #64748b;
-    --drv3-overlay-body: #334155;
-    --drv3-overlay-border: #e2e8f0;
+    --drv3-page-bg: var(--erp-canvas);
+    --drv3-text: var(--erp-ink);
+    --drv3-text-muted: var(--erp-muted);
+    --drv3-text-dim: var(--erp-muted);
+    --drv3-title: var(--erp-ink);
+    --drv3-surface: var(--erp-surface);
+    --drv3-border: var(--erp-line);
+    --drv3-border-strong: var(--erp-line);
+    --drv3-kpi-value: var(--erp-ink);
+    --drv3-table-text: var(--erp-ink);
+    --drv3-thead-bg: var(--erp-canvas);
+    --drv3-thead-text: var(--erp-muted);
+    --drv3-row-border: var(--erp-line);
+    --drv3-row-hover: var(--erp-canvas);
+    --drv3-totals-bg: var(--erp-canvas);
+    --drv3-totals-text: var(--erp-ink);
+    --drv3-totals-label: var(--erp-muted);
+    --drv3-input-bg: var(--erp-surface);
+    --drv3-input-border: var(--erp-line);
+    --drv3-input-text: var(--erp-ink);
+    --drv3-cust-name: var(--erp-ink);
+    --drv3-total-bill: var(--erp-ink);
+    --drv3-eq-block-bg: var(--erp-canvas);
+    --drv3-eq-val-neutral: var(--erp-ink);
+    --drv3-eq-op: var(--erp-muted);
+    --drv3-overlay-bg: var(--erp-surface);
+    --drv3-overlay-text: var(--erp-ink);
+    --drv3-overlay-muted: var(--erp-muted);
+    --drv3-overlay-body: var(--erp-ink);
+    --drv3-overlay-border: var(--erp-line);
     --drv3-overlay-shadow: 0 24px 48px rgba(15, 23, 42, 0.12);
-    --drv3-overlay-subtle: #f8fafc;
-    --drv3-btn-view-bg: rgba(124, 58, 237, 0.08);
-    --drv3-btn-view-border: rgba(124, 58, 237, 0.2);
-    --drv3-btn-view-color: #7c3aed;
-    --drv3-btn-view-hover-bg: rgba(124, 58, 237, 0.14);
-    --drv3-sort-hover: #475569;
-    --drv3-sort-active: #0f172a;
-    --drv3-empty: #94a3b8;
-    --drv3-cash: #16a34a;
-    --drv3-bank: #0284c7;
-    --drv3-due: #dc2626;
-    --drv3-received: #9333ea;
-    --drv3-recon-cash-label: #0891b2;
-    --drv3-recon-bank-label: #2563eb;
-    --drv3-footer-bill: #2563eb;
-    --drv3-footer-due: #dc2626;
-    --drv3-eff-excellent: #059669;
-    --drv3-eff-good: #2563eb;
-    --drv3-eff-average: #d97706;
-    --drv3-eff-poor: #dc2626;
-    --drv3-eq-result-cash-bg: rgba(22, 163, 74, 0.08);
-    --drv3-eq-result-cash-border: rgba(22, 163, 74, 0.25);
-    --drv3-eq-result-bank-bg: rgba(2, 132, 199, 0.08);
-    --drv3-eq-result-bank-border: rgba(2, 132, 199, 0.25);
+    --drv3-overlay-subtle: var(--erp-canvas);
+    --drv3-btn-view-bg: var(--erp-canvas);
+    --drv3-btn-view-border: var(--erp-line);
+    --drv3-btn-view-color: var(--erp-link);
+    --drv3-btn-view-hover-bg: var(--erp-line);
+    --drv3-sort-hover: var(--erp-link);
+    --drv3-sort-active: var(--erp-ink);
+    --drv3-empty: var(--erp-muted);
+    --drv3-cash: var(--erp-success-text);
+    --drv3-bank: var(--erp-link);
+    --drv3-due: var(--erp-danger-text);
+    --drv3-received: var(--erp-ink);
+    --drv3-recon-cash-label: var(--erp-muted);
+    --drv3-recon-bank-label: var(--erp-muted);
+    --drv3-footer-bill: var(--erp-ink);
+    --drv3-footer-due: var(--erp-danger-text);
+    --drv3-eff-excellent: var(--erp-success-text);
+    --drv3-eff-good: var(--erp-ink);
+    --drv3-eff-average: var(--erp-warning-text);
+    --drv3-eff-poor: var(--erp-danger-text);
+    --drv3-eq-result-cash-bg: var(--erp-canvas);
+    --drv3-eq-result-cash-border: var(--erp-line);
+    --drv3-eq-result-bank-bg: var(--erp-canvas);
+    --drv3-eq-result-bank-border: var(--erp-line);
     --drv3-surface-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
     --drv3-kpi-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 
     background-color: var(--drv3-page-bg);
     color: var(--drv3-text);
-    min-height: calc(100vh - 60px);
-    padding: 14px 18px 28px;
-    font-family: 'Inter', 'Roboto', sans-serif;
+    min-width: 0;
+    padding: 0 0 1.5rem;
 }
 
-.app-dark-mode .drv3-container {
-    --drv3-page-bg: #0a0e17;
-    --drv3-text: #e2e8f0;
-    --drv3-text-muted: #64748b;
-    --drv3-text-dim: #94a3b8;
-    --drv3-title: #ffffff;
-    --drv3-surface: #111827;
-    --drv3-border: #1e293b;
-    --drv3-border-strong: #334155;
-    --drv3-kpi-value: #ffffff;
-    --drv3-table-text: #cbd5e1;
-    --drv3-thead-bg: rgba(255, 255, 255, 0.015);
-    --drv3-thead-text: #64748b;
-    --drv3-row-border: #1a2332;
-    --drv3-row-hover: rgba(255, 255, 255, 0.015);
-    --drv3-totals-bg: rgba(255, 255, 255, 0.02);
-    --drv3-totals-text: #e2e8f0;
-    --drv3-totals-label: #94a3b8;
-    --drv3-input-bg: #111827;
-    --drv3-input-border: #1e293b;
-    --drv3-input-text: #cbd5e1;
-    --drv3-cust-name: #e2e8f0;
-    --drv3-total-bill: #f1f5f9;
-    --drv3-eq-block-bg: rgba(255, 255, 255, 0.02);
-    --drv3-eq-val-neutral: #94a3b8;
-    --drv3-eq-op: #475569;
-    --drv3-overlay-bg: rgba(17, 24, 39, 0.98);
-    --drv3-overlay-text: #ffffff;
-    --drv3-overlay-muted: #9ca3af;
-    --drv3-overlay-body: #e5e7eb;
-    --drv3-overlay-border: #1e293b;
-    --drv3-overlay-shadow: 0 24px 48px rgba(0, 0, 0, 0.8);
-    --drv3-overlay-subtle: rgba(255, 255, 255, 0.02);
-    --drv3-btn-view-bg: rgba(139, 92, 246, 0.1);
-    --drv3-btn-view-border: rgba(167, 139, 250, 0.25);
-    --drv3-btn-view-color: #a78bfa;
-    --drv3-btn-view-hover-bg: rgba(139, 92, 246, 0.2);
-    --drv3-sort-hover: #cbd5e1;
-    --drv3-sort-active: #e2e8f0;
-    --drv3-empty: #64748b;
-    --drv3-cash: #22c55e;
-    --drv3-bank: #38bdf8;
-    --drv3-due: #f87171;
-    --drv3-received: #c084fc;
-    --drv3-recon-cash-label: #22d3ee;
-    --drv3-recon-bank-label: #60a5fa;
-    --drv3-footer-bill: #3b82f6;
-    --drv3-footer-due: #ef4444;
-    --drv3-eff-excellent: #34d399;
-    --drv3-eff-good: #60a5fa;
-    --drv3-eff-average: #fbbf24;
-    --drv3-eff-poor: #f87171;
-    --drv3-eq-result-cash-bg: rgba(34, 197, 94, 0.06);
-    --drv3-eq-result-cash-border: rgba(34, 197, 94, 0.22);
-    --drv3-eq-result-bank-bg: rgba(56, 189, 248, 0.06);
-    --drv3-eq-result-bank-border: rgba(56, 189, 248, 0.22);
-    --drv3-surface-shadow: none;
-    --drv3-kpi-shadow: none;
-}
 
 /* ─── Header Toolbar ─── */
 .drv3-header {
@@ -267,11 +207,11 @@
     top: 0; left: 0; right: 0;
     height: 3px;
 }
-.drv3-kpi-revenue::before    { background: #2563eb; }
-.drv3-kpi-billing::before    { background: #1d4ed8; }
+.drv3-kpi-revenue::before    { background: var(--erp-primary); }
+.drv3-kpi-billing::before    { background: var(--erp-primary); }
 .drv3-kpi-due::before        { background: #dc2626; }
-.drv3-kpi-quick::before      { background: #7c3aed; }
-.drv3-kpi-efficiency::before { background: #059669; }
+.drv3-kpi-quick::before      { background: var(--erp-primary); }
+.drv3-kpi-efficiency::before { background: var(--erp-primary); }
 
 .drv3-kpi-body {
     display: flex;
@@ -289,16 +229,15 @@
     flex-shrink: 0;
 }
 
-.drv3-badge-revenue    { background: #2563eb; }
-.drv3-badge-billing    { background: #1e3a8a; }
+.drv3-badge-revenue    { background: var(--erp-primary); }
+.drv3-badge-billing    { background: var(--erp-primary); }
 .drv3-badge-due        { background: #dc2626; }
-.drv3-badge-quick      { background: #7c3aed; }
-.drv3-badge-efficiency { background: #059669; }
+.drv3-badge-quick      { background: var(--erp-primary); }
+.drv3-badge-efficiency { background: var(--erp-primary); }
 
 .drv3-kpi-badge svg,
 .drv3-kpi-icon { color: #ffffff !important; font-size: 21px !important; }
 .drv3-badge-billing svg,
-.drv3-badge-billing .drv3-kpi-icon { color: #bfdbfe !important; }
 
 .drv3-kpi-info {
     display: flex;
@@ -527,8 +466,8 @@
     letter-spacing: 0.02em;
 }
 
-.drv3-avatar-ledger { background: #2563eb; }
-.drv3-avatar-quick  { background: #7c3aed; }
+.drv3-avatar-ledger { background: var(--erp-link); }
+.drv3-avatar-quick  { background: var(--erp-link); }
 
 .drv3-cust-info { display: flex; flex-direction: column; }
 .drv3-cust-name { font-weight: 600; color: var(--drv3-cust-name); font-size: 0.84rem; line-height: 1.25; }
@@ -575,17 +514,17 @@
 
 /* Custom Action Button Types for Daily Revenue page */
 .drv3-btn-edit {
-    border-color: rgba(37, 99, 235, 0.2) !important;
-    background: rgba(37, 99, 235, 0.08) !important;
-    color: #2563eb !important;
+    border-color: var(--erp-line) !important;
+    background: var(--erp-canvas) !important;
+    color: var(--erp-link) !important;
 }
 .drv3-btn-edit:hover {
-    background: rgba(37, 99, 235, 0.14) !important;
+    background: var(--erp-line) !important;
 }
 .app-dark-mode .drv3-btn-edit {
     border-color: rgba(96, 165, 250, 0.25) !important;
     background: rgba(96, 165, 250, 0.1) !important;
-    color: #60a5fa !important;
+    color: var(--erp-link) !important;
 }
 .app-dark-mode .drv3-btn-edit:hover {
     background: rgba(96, 165, 250, 0.2) !important;
@@ -594,7 +533,7 @@
 .drv3-btn-print {
     border-color: rgba(5, 150, 105, 0.2) !important;
     background: rgba(5, 150, 105, 0.08) !important;
-    color: #059669 !important;
+    color: var(--erp-success-text) !important;
 }
 .drv3-btn-print:hover {
     background: rgba(5, 150, 105, 0.14) !important;
@@ -602,7 +541,7 @@
 .app-dark-mode .drv3-btn-print {
     border-color: rgba(52, 211, 153, 0.25) !important;
     background: rgba(52, 211, 153, 0.1) !important;
-    color: #34d399 !important;
+    color: var(--erp-success-text) !important;
 }
 .app-dark-mode .drv3-btn-print:hover {
     background: rgba(5, 211, 153, 0.2) !important;

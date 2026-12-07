@@ -8,36 +8,34 @@
 <PageTitle>Product Catalog</PageTitle>
 
 <section class="space-y-4">
-    <header class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-            <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">Product catalog</h1>
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Manage products, their sizes, thicknesses, and unit conversion rules.</p>
-        </div>
+    <PageHeader Title="Product Catalog" Section="Master Data" Description="Manage products, variants and unit conversion rules.">
+        <Actions>
         <a href="products/add" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary"><AppIcon Name="plus" /> New product</a>
-    </header>
+        </Actions>
+    </PageHeader>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-busy="@_isLoading.ToString().ToLowerInvariant()">
         @foreach (var metric in Metrics)
         {
-            <div class="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-                <div class="text-sm font-medium text-slate-600 dark:text-slate-300">@metric.Label</div>
+            <div class="rounded-lg border border-line bg-surface p-4">
+                <div class="text-sm font-medium text-muted">@metric.Label</div>
                 @if (_isLoading || _loadFailed)
                 {
-                    <div class="mt-2 h-6 w-14 rounded bg-slate-200 dark:bg-slate-700" aria-hidden="true"></div>
+                    <div class="mt-2 h-6 w-14 rounded bg-line" aria-hidden="true"></div>
                 }
                 else
                 {
-                    <div class="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">@metric.Value</div>
+                    <div class="mt-1 text-xl font-semibold tabular-nums text-ink">@metric.Value</div>
                 }
             </div>
         }
     </div>
 
-    <div class="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div class="border-b border-slate-200 p-4 dark:border-slate-800">
-            <label for="products-search" class="mb-1 block text-sm font-medium text-slate-900 dark:text-slate-100">Search products</label>
+    <div class="rounded-lg border border-line bg-surface">
+        <div class="border-b border-line p-4">
+            <label for="products-search" class="mb-1 block text-sm font-medium text-ink">Search products</label>
             <input id="products-search" type="search" placeholder="Name or category" value="@_searchQuery" @oninput="SearchChanged"
-                   class="block min-h-11 w-full max-w-sm rounded-md border border-slate-300 px-3 text-sm focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />
+                   class="block min-h-11 w-full max-w-sm rounded-md border border-line px-3 text-sm focus-visible:ring-2 focus-visible:ring-primary" />
         </div>
 
         @if (_loadFailed)
@@ -51,7 +49,7 @@
         {
             <div class="overflow-x-auto">
                 <table aria-label="Products" aria-busy="@_isLoading.ToString().ToLowerInvariant()" class="min-w-full text-left text-sm">
-                    <thead class="bg-slate-50 text-slate-700 dark:bg-slate-950 dark:text-slate-200">
+                    <thead class="bg-canvas text-ink">
                         <tr>
                             <th scope="col" aria-sort="@SortState("name")" class="px-3"><button type="button" class="@SortButton" @onclick='() => SortBy("name")'>Product name @SortArrow("name")</button></th>
                             <th scope="col" aria-sort="@SortState("category")" class="px-3"><button type="button" class="@SortButton" @onclick='() => SortBy("category")'>Category @SortArrow("category")</button></th>
@@ -60,7 +58,7 @@
                             <th scope="col" class="px-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                    <tbody class="divide-y divide-line dark:divide-slate-800">
                         @if (_isLoading)
                         {
                             @for (var row = 0; row < 5; row++)
@@ -68,30 +66,30 @@
                                 <tr aria-hidden="true">
                                     @for (var col = 0; col < 5; col++)
                                     {
-                                        <td class="p-3"><div class="h-5 w-full max-w-24 rounded bg-slate-200 motion-safe:animate-pulse dark:bg-slate-800"></div></td>
+                                        <td class="p-3"><div class="h-5 w-full max-w-24 rounded bg-line motion-safe:animate-pulse"></div></td>
                                     }
                                 </tr>
                             }
                         }
                         else if (FilteredProducts.Count == 0)
                         {
-                            <tr><td colspan="5" class="p-4 text-slate-600 dark:text-slate-300">@(ProductList.Count == 0 ? "No products have been added." : "No products match this search.")</td></tr>
+                            <tr><td colspan="5" class="p-4 text-muted">@(ProductList.Count == 0 ?"No products have been added." :"No products match this search.")</td></tr>
                         }
                         else
                         {
                             @foreach (var product in VisibleProducts)
                             {
-                                <tr @key="product.Id" class="text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800">
+                                <tr @key="product.Id" class="text-ink hover:bg-canvas">
                                     <th scope="row" class="min-w-32 p-3 font-semibold">@product.Name</th>
                                     <td class="p-3">@product.CategoryName</td>
                                     <td class="p-3 text-right tabular-nums">@product.TotalVariants</td>
                                     <td class="p-3">
-                                        <span class="@(product.IsActive ? ActiveBadge : InactiveBadge)">@(product.IsActive ? "Active" : "Inactive")</span>
+                                        <span class="@(product.IsActive ? ActiveBadge : InactiveBadge)">@(product.IsActive ?"Active" :"Inactive")</span>
                                     </td>
                                     <td class="whitespace-nowrap px-3 text-right">
                                         <a href="@($"products/edit/{product.Id}")" aria-label="@($"Edit {product.Name}")" class="inline-flex min-h-11 items-center px-2 font-medium text-link hover:underline">Edit</a>
                                         <button type="button" disabled="@(_deletingId.HasValue)" aria-label="@($"Delete {product.Name}")" class="min-h-11 px-2 font-medium text-red-700 hover:underline disabled:opacity-50 dark:text-red-300" @onclick="() => DeleteProductAsync(product)">
-                                            @(_deletingId == product.Id ? "Deleting…" : "Delete")
+                                            @(_deletingId == product.Id ?"Deleting…" :"Delete")
                                         </button>
                                     </td>
                                 </tr>
@@ -104,17 +102,17 @@
 
         @if (!_isLoading && !_loadFailed && FilteredProducts.Count > 0)
         {
-            <nav aria-label="Product pages" class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 p-3 text-sm text-slate-700 dark:border-slate-800 dark:text-slate-200">
+            <nav aria-label="Product pages" class="flex flex-wrap items-center justify-between gap-2 border-t border-line p-3 text-sm text-ink">
                 <div for="products-page-size" class="flex items-center gap-2">
                     Rows
                     @{
                         var selectOptions1 = new List<AppSelectOption>();
-                        selectOptions1.Add(AppSelectOption.From("10", "10"));
-                        selectOptions1.Add(AppSelectOption.From("25", "25"));
-                        selectOptions1.Add(AppSelectOption.From("50", "50"));
-                        selectOptions1.Add(AppSelectOption.From("100", "100"));
+                        selectOptions1.Add(AppSelectOption.From("10","10"));
+                        selectOptions1.Add(AppSelectOption.From("25","25"));
+                        selectOptions1.Add(AppSelectOption.From("50","50"));
+                        selectOptions1.Add(AppSelectOption.From("100","100"));
                     }
-                    <AppSelect id="products-page-size" class="min-h-11 rounded-md border border-slate-300 px-2 dark:border-slate-700 dark:bg-slate-950" @bind-Value:get="_pageSize" @bind-Value:set="PageSizeChanged" Options="@selectOptions1" />
+                    <AppSelect id="products-page-size" class="min-h-11 rounded-md border border-line px-2" @bind-Value:get="_pageSize" @bind-Value:set="PageSizeChanged" Options="@selectOptions1" />
 </div>
                 <span aria-live="polite">@((CurrentPage - 1) * _pageSize + 1)–@Math.Min(CurrentPage * _pageSize, FilteredProducts.Count) of @FilteredProducts.Count</span>
                 <div class="flex gap-2">
@@ -127,10 +125,10 @@
 </section>
 
 @code {
-    private const string SortButton = "min-h-11 text-left font-semibold hover:underline focus-visible:ring-2 focus-visible:ring-primary";
-    private const string PagerButton = "min-h-11 rounded-md border border-slate-300 px-3 font-medium hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-45 dark:border-slate-700 dark:hover:bg-slate-800";
-    private const string ActiveBadge = "rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800 dark:bg-green-950 dark:text-green-200";
-    private const string InactiveBadge = "rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200";
+    private const string SortButton ="min-h-11 text-left font-semibold hover:underline focus-visible:ring-2 focus-visible:ring-primary";
+    private const string PagerButton ="min-h-11 rounded-md border border-line px-3 font-medium hover:bg-canvas focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-45";
+    private const string ActiveBadge ="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800 dark:bg-green-950 dark:text-green-200";
+    private const string InactiveBadge ="rounded-full bg-canvas px-2 py-1 text-xs font-medium text-ink";
     private string _searchQuery = string.Empty;
     private bool _isLoading = true;
     private bool _loadFailed;
@@ -152,8 +150,8 @@
     private int PageCount => Math.Max(1, (FilteredProducts.Count + _pageSize - 1) / _pageSize);
     private int CurrentPage => Math.Min(_page, PageCount);
     private IEnumerable<ProductListDto> VisibleProducts => FilteredProducts.Skip((CurrentPage - 1) * _pageSize).Take(_pageSize);
-    private string SortState(string key) => _sortBy != key ? "none" : _descending ? "descending" : "ascending";
-    private string SortArrow(string key) => _sortBy != key ? string.Empty : _descending ? "↓" : "↑";
+    private string SortState(string key) => _sortBy != key ?"none" : _descending ?"descending" :"ascending";
+    private string SortArrow(string key) => _sortBy != key ? string.Empty : _descending ?"↓" :"↑";
 
     protected override Task OnInitializedAsync() => LoadProductsAsync();
 
