@@ -6,10 +6,10 @@
 }
 <section class="erp-table-frame text-ink" aria-label="@Label" aria-busy="@(Loading ? "true" : "false")">
     @if (Loading) { <span class="sr-only" role="status">Loading @Label</span> }
-    <div class="erp-table-toolbar flex flex-wrap items-end border-b border-line p-3">
-        <label class="grid min-w-0 flex-1 gap-1 text-sm font-medium">
-            Search
-            <input aria-label="@SearchLabel" placeholder="@SearchPlaceholder" type="search" disabled="@Loading" class="@Field" @bind="_query" @bind:event="oninput" @bind:after="ResetPage" />
+    <div class="erp-table-toolbar flex flex-wrap items-end border-b border-line p-2.5">
+        <label class="erp-search-field grid min-w-0 gap-1">
+            <span class="sr-only">@SearchLabel</span>
+            <input aria-label="@SearchLabel" placeholder="@(SearchPlaceholder ?? SearchLabel)" type="search" disabled="@Loading" class="@Field" @bind="_query" @bind:event="oninput" @bind:after="ResetPage" />
         </label>
         <label class="grid gap-1 text-sm font-medium">Filter column
             @{

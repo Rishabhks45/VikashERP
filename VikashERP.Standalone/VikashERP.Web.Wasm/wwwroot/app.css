@@ -1426,3 +1426,67 @@ h1:focus {
 [data-app-select-panel] [hidden] {
     display: none;
 }
+
+/* Keep workspace search compact without shrinking inputs inside dropdowns. */
+@media screen {
+    #workspace {
+        --erp-search-width: 17rem;
+        --erp-heading-gap: 0.5rem;
+    }
+
+    #workspace .erp-page-heading {
+        gap: var(--erp-heading-gap);
+        margin-block-start: 0;
+        margin-block-end: var(--erp-heading-after, 0);
+        padding-block: 0;
+        min-height: 0;
+    }
+
+    #workspace .erp-page-heading.erp-heading-spaced {
+        --erp-heading-after: 0.75rem;
+    }
+
+    #workspace .erp-page-heading h1 {
+        font-size: 1.25rem;
+        line-height: 1.25;
+        margin-block: 0;
+    }
+
+    #workspace .erp-page-heading p {
+        margin-block: 0.125rem 0;
+        line-height: 1.35;
+    }
+
+    #workspace .drv3-header {
+        gap: 0.5rem;
+        padding-bottom: 0;
+        margin-bottom: 0.75rem;
+    }
+
+    #workspace .drv3-toolbar-controls {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+
+    #workspace .erp-search-field,
+    #workspace input[type="search"]:not([data-app-select-search]) {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    #workspace .erp-search-field {
+        flex: 0 1 var(--erp-search-width);
+    }
+
+    #workspace .erp-search-field--short {
+        --erp-search-width: 14rem;
+    }
+
+    @media (min-width: 640px) {
+        #workspace .erp-search-field,
+        #workspace input[type="search"]:not([data-app-select-search]) {
+            max-width: var(--erp-search-width);
+        }
+    }
+}

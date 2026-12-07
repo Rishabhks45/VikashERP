@@ -1,13 +1,13 @@
-<header class="mb-5 flex flex-wrap items-start justify-between gap-3">
+<header class="erp-page-heading flex flex-wrap items-start justify-between gap-2">
     <div class="min-w-0">
         @if (!string.IsNullOrWhiteSpace(Section))
         {
-            <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">@Section</p>
+            <p class="mb-0.5 text-[0.6875rem] font-semibold uppercase leading-tight tracking-wide text-muted">@Section</p>
         }
-        <h1 class="text-xl font-semibold tracking-tight text-ink md:text-2xl">@Title</h1>
+        <h1 class="text-xl font-semibold leading-tight tracking-tight text-ink">@Title</h1>
         @if (!string.IsNullOrWhiteSpace(Description))
         {
-            <p class="mt-1 text-sm text-muted">@Description</p>
+            <p class="mt-0.5 text-sm leading-snug text-muted">@Description</p>
         }
     </div>
     @if (Actions is not null)

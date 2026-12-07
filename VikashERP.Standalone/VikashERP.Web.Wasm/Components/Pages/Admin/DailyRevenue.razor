@@ -25,7 +25,7 @@
                     Description="@($"Fiscal tracking for {SelectedDate?.ToString("dd MMMM yyyy") ?? "all time"}")" />
         <div class="drv3-header-right">
             <div class="drv3-toolbar-controls">
-                <div class="drv3-search-wrap">
+                <div class="drv3-search-wrap erp-search-field erp-search-field--short">
                     <input type="search" aria-label="Search customer or invoice" class="drv3-search w-full rounded-md border border-line bg-surface px-3 py-2" value="@_searchQuery" @oninput="e => OnSearchChanged(e.Value?.ToString() ?? string.Empty)" placeholder="Search customer, invoice..." />
                 </div>
                 <div class="drv3-date-wrap">

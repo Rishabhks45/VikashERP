@@ -7,7 +7,7 @@
 
 <PageTitle>Purchase Entries</PageTitle>
 
-<section class="space-y-4">
+<section class="space-y-3">
     <PageHeader Title="Purchase Entries" Section="Purchasing" Description="Manage incoming stock and supplier invoices.">
         <Actions>
         <a href="purchases/new" class="@PrimaryAction">
@@ -42,7 +42,7 @@
                 </div>
                 <div class="flex w-full flex-wrap gap-2 sm:w-auto">
                     <label for="purchase-search" class="sr-only">Search purchase entries</label>
-                    <input id="purchase-search" type="search" class="@("flex-1 sm:w-64" + InputClass)" placeholder="Entry, invoice or supplier" @bind="_query" @bind:event="oninput" />
+                    <input id="purchase-search" type="search" class="@("min-w-0" + InputClass)" placeholder="Entry, invoice or supplier" @bind="_query" @bind:event="oninput" />
                     <label for="purchase-status" class="sr-only">Purchase status</label>
                     @{
                         var selectOptions1 = new List<AppSelectOption>();

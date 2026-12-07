@@ -7,7 +7,7 @@
 
 <PageTitle>Product Catalog</PageTitle>
 
-<section class="space-y-4">
+<section class="space-y-3">
     <PageHeader Title="Product Catalog" Section="Master Data" Description="Manage products, variants and unit conversion rules.">
         <Actions>
         <a href="products/add" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary"><AppIcon Name="plus" /> New product</a>
@@ -32,10 +32,10 @@
     </div>
 
     <div class="rounded-lg border border-line bg-surface">
-        <div class="border-b border-line p-4">
-            <label for="products-search" class="mb-1 block text-sm font-medium text-ink">Search products</label>
-            <input id="products-search" type="search" placeholder="Name or category" value="@_searchQuery" @oninput="SearchChanged"
-                   class="block min-h-11 w-full max-w-sm rounded-md border border-line px-3 text-sm focus-visible:ring-2 focus-visible:ring-primary" />
+        <div class="border-b border-line p-2.5">
+            <label for="products-search" class="sr-only">Search products</label>
+            <input id="products-search" type="search" placeholder="Search name or category" value="@_searchQuery" @oninput="SearchChanged"
+                   class="block min-h-9 w-full rounded-md border border-line px-3 text-sm focus-visible:ring-2 focus-visible:ring-primary" />
         </div>
 
         @if (_loadFailed)
