@@ -28,10 +28,16 @@
 
     @if (_isLoading)
     {
-        <div class="loading-overlay">
-            <span class="inline-block size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" aria-hidden="true"></span>
-            <p class="mt-2 text-muted" role="status">Loading product details...</p>
-        </div>
+        <AppGrid Class="items-start gap-4 xl:grid-cols-[2fr_1fr]">
+            <div class="grid gap-4">
+                <AppFormSkeleton Label="Loading product details" Fields="6" LongField />
+                <AppTableSkeleton Label="Loading product variants" Columns="6" Rows="3" />
+            </div>
+            <div class="grid gap-3 rounded-lg border border-line bg-surface p-4" aria-hidden="true">
+                <AppSkeleton Class="h-5 w-36" />
+                <AppSkeleton Class="aspect-video w-full" />
+            </div>
+        </AppGrid>
     }
     else
     {
@@ -252,7 +258,6 @@
     
     .empty-state { text-align: center; padding: 3rem 1rem; border: 2px dashed var(--border); border-radius: 12px; color: var(--text-muted); }
     .form-actions { display: flex; justify-content: flex-end; }
-    .loading-overlay { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem; }
 </style>
 
 @code {

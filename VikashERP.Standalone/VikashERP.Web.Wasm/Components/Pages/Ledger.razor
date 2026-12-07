@@ -37,7 +37,7 @@
 
     @if (_isLoadingData)
     {
-        <PageLoader IsVisible="true" Text="Loading ledger statement..." />
+        <AppStatementSkeleton Label="Loading customer ledger statement" />
     }
     else if (!_hasGenerated)
     {

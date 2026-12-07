@@ -11,8 +11,6 @@
 
 <PageTitle>Email Templates</PageTitle>
 
-<PageLoader IsVisible="@(_loading || _saving || _deleting)" Text="@GetLoaderText()" />
-
 <div class="email-templates-page grid gap-2">
     <div class="et-hero">
         <div class="et-hero-copy">
@@ -27,7 +25,11 @@
         </AppButton>
     </div>
 
-    @if (!_loading && _loadError is null)
+    @if (_loading)
+    {
+        <AppSummarySkeleton Cards="3" GridClass="grid-cols-1 gap-3 sm:grid-cols-3" />
+    }
+    else if (_loadError is null)
     {
         <div class="et-stats">
             <div class="et-stat-card">
@@ -65,7 +67,11 @@
         {
             <p role="alert" class="et-alert rounded-md border border-rose-500 p-3">@_loadError</p>
         }
-        else if (!_loading)
+        else if (_loading)
+        {
+            <AppTableSkeleton Inset Label="Loading email templates" Columns="6" FilterControls="2" />
+        }
+        else
         {
             <div class="et-toolbar">
                 <div class="et-toolbar-search">
@@ -443,14 +449,6 @@
     private int ActiveTemplateCount => _templates.Count(t => t.IsActive);
 
     private int FilteredTemplateCount => FilteredTemplates.Count();
-
-    private string GetLoaderText() => (_loading, _saving, _deleting) switch
-    {
-        (true, _, _) => "Loading templates...",
-        (_, true, _) => "Saving template...",
-        (_, _, true) => "Deleting template...",
-        _ => "Loading..."
-    };
 
     private IEnumerable<EmailTemplateListItem> FilteredTemplates
     {

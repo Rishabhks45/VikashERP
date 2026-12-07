@@ -11,22 +11,25 @@
 
 <PageTitle>Broker Quick Payments & Commission</PageTitle>
 
-<PageLoader IsVisible="@_loading" Text="Loading payments ledger..." />
-
 <div class="mb-8 grid min-w-0 gap-4 text-ink">
     <header class="flex flex-col items-start justify-between gap-3 border-b border-line pb-3 sm:flex-row sm:items-center">
         <div><h1 class="text-xl font-bold">Broker Payments & Commission</h1><p class="mt-1 text-sm text-muted">Record payouts and commission credits for brokers and review the transaction history.</p></div>
         <AppButton OnClick="OpenAddDrawer" Disabled="@_loading"><AppIcon Name="wallet" /> Record Transaction</AppButton>
     </header>
 
-    @if (!_loading)
+    @if (_loading)
     {
-        <section class="grid grid-cols-2 gap-2.5 lg:grid-cols-4" aria-label="Summary">
+        <AppSummarySkeleton />
+        <AppTableSkeleton Label="Loading broker transactions" Columns="6" FilterControls="4" />
+    }
+    else
+    {
+        <AppGrid Class="grid-cols-2 gap-2.5 lg:grid-cols-4" role="region" aria-label="Summary">
             <div class="@Metric"><span class="text-xs text-muted">Payments Today</span><strong class="@MetricValue">&#8377;@TodayPayments.ToString("N0")</strong></div>
             <div class="@Metric"><span class="text-xs text-muted">Payments This Month</span><strong class="@MetricValue">&#8377;@MonthlyPayments.ToString("N0")</strong></div>
             <div class="@Metric"><span class="text-xs text-muted">Commission This Month</span><strong class="@MetricValue">&#8377;@MonthlyCommission.ToString("N0")</strong></div>
             <div class="@Metric"><span class="text-xs text-muted">Cash vs Digital</span><strong class="@MetricValue">@PaymentSplit</strong></div>
-        </section>
+        </AppGrid>
         <AppTable TItem="RecentBrokerTransactionDto" Label="Transaction History" Items="@FilteredTransactions.ToArray()" Columns="@Columns"
                   ResetPageKey="@((_transactionTypeFilter, _dateRange))" SearchPlaceholder="Search broker or transaction…" EmptyMessage="No records match these filters.">
             <Filters>

@@ -9,22 +9,25 @@
 
 <PageTitle>Daily Expenses</PageTitle>
 
-<PageLoader IsVisible="@_loading" Text="Loading expenses ledger..." />
-
 <div class="mb-8 grid min-w-0 gap-4 text-ink">
     <header class="flex flex-col items-start justify-between gap-3 border-b border-line pb-3 sm:flex-row sm:items-center">
         <div><h1 class="text-xl font-bold">Daily Expenses</h1><p class="mt-1 text-sm text-muted">Record operating costs and review the expense ledger.</p></div>
         <AppButton OnClick="OpenAddDrawer" Disabled="@_loading"><AppIcon Name="wallet" /> Log Expense</AppButton>
     </header>
 
-    @if (!_loading)
+    @if (_loading)
     {
-        <section class="grid grid-cols-2 gap-2.5 lg:grid-cols-4" aria-label="Summary">
+        <AppSummarySkeleton />
+        <AppTableSkeleton Label="Loading expense history" Columns="6" FilterControls="5" />
+    }
+    else
+    {
+        <AppGrid Class="grid-cols-2 gap-2.5 lg:grid-cols-4" role="region" aria-label="Summary">
             <div class="@Metric"><span class="text-xs text-muted">Expenses This Month</span><strong class="@MetricValue">&#8377;@TotalMonthlyExpenses.ToString("N0")</strong></div>
             <div class="@Metric"><span class="text-xs text-muted">Expenses Today</span><strong class="@MetricValue">&#8377;@TodayExpenses.ToString("N0")</strong></div>
             <div class="@Metric"><span class="text-xs text-muted">Top Expense Category</span><strong class="@MetricValue">@TopCategory</strong></div>
             <div class="@Metric"><span class="text-xs text-muted">Cash vs Digital</span><strong class="@MetricValue">@PaymentModeSplit</strong></div>
-        </section>
+        </AppGrid>
         <AppTable TItem="ExpenseListDto" Label="Expense History" Items="@FilteredExpenses.ToArray()" Columns="@Columns"
                   ResetPageKey="@((_categoryFilter, _paymentModeFilter, _dateRange))" SearchPlaceholder="Search expenses…" EmptyMessage="No records match these filters.">
             <Filters>

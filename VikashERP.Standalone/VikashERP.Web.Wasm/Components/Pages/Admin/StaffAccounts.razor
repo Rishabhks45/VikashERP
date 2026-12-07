@@ -23,13 +23,8 @@
 
     @if (_loading)
     {
-        <div class="grid gap-2 rounded-lg border border-line bg-surface p-3" role="status">
-            <span class="sr-only">Loading staff directory</span>
-            @for (var row = 0; row < 4; row++)
-            {
-                <div class="h-9 animate-pulse rounded bg-canvas motion-reduce:animate-none"></div>
-            }
-        </div>
+        <AppSummarySkeleton GridClass="grid-cols-2 gap-2 sm:grid-cols-4" />
+        <AppTableSkeleton Label="Loading staff directory" Columns="6" Rows="4" FilterControls="3" />
     }
     else if (_loadError is not null)
     {

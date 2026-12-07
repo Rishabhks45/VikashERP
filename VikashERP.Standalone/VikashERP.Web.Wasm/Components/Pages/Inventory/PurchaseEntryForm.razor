@@ -24,10 +24,13 @@
 
     @if (isLoadingData)
     {
-        <div style="display:flex; align-items:center; gap:0.75rem; padding:2rem;">
-            <span class="inline-block size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" aria-hidden="true"></span>
-            <span style="color:var(--erp-muted); font-size:0.875rem;">Loading...</span>
-        </div>
+        <AppGrid Class="items-start gap-3 xl:grid-cols-3">
+            <div class="grid gap-3 xl:col-span-2">
+                <AppFormSkeleton Label="Loading purchase details" Fields="4" />
+                <AppTableSkeleton Label="Loading purchase materials" Columns="6" Rows="4" FilterControls="1" />
+            </div>
+            <AppFormSkeleton Label="Loading purchase totals" Fields="3" />
+        </AppGrid>
     }
     else
     {

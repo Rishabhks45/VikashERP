@@ -39,9 +39,10 @@
 
     @if (Loading)
     {
-        <div class="drv3-loader">
-            <div role="status" aria-label="Loading revenue" class="size-8 animate-spin rounded-full border-2 border-line border-t-primary"></div>
-            <p>Loading financial records...</p>
+        <AppSummarySkeleton Cards="5" GridClass="grid-cols-2 gap-3 lg:grid-cols-5" />
+        <div class="mt-4 grid gap-4">
+            <AppTableSkeleton Label="Loading daily revenue ledger" Columns="7" />
+            <AppTableSkeleton Label="Loading quick collections" Columns="7" Rows="3" />
         </div>
     }
     else

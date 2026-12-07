@@ -8,8 +8,6 @@
 
 <PageTitle>Entity Profiles</PageTitle>
 
-<PageLoader IsVisible="@_loading" Text="Loading customer profiles..." />
-
 <div class="mb-8 grid gap-4 text-ink">
     <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
         <div><h1 class="text-xl font-bold">Entity Profiles</h1>
@@ -17,14 +15,19 @@
         <AppButton OnClick="OpenAddDrawer" Disabled="@_loading"><AppIcon Name="people" /> New Customer</AppButton>
     </header>
 
-    @if (!_loading)
+    @if (_loading)
     {
-        <section class="grid grid-cols-2 gap-2.5 lg:grid-cols-4" aria-label="Customer summary">
+        <AppSummarySkeleton />
+        <AppTableSkeleton Label="Loading customer profiles" Columns="9" FilterControls="2" />
+    }
+    else
+    {
+        <AppGrid Class="grid-cols-2 gap-2.5 lg:grid-cols-4" role="region" aria-label="Customer summary">
             <div class="@Metric"><p class="text-xs text-muted">Total Customers</p><strong>@CustomerList.Count</strong></div>
             <div class="@Metric"><p class="text-xs text-muted">Outstanding Dues</p><strong>@FormatCurrency(TotalDues)</strong><p class="text-xs text-muted">@DueCustomerCount accounts</p></div>
             <div class="@Metric"><p class="text-xs text-muted">Advance Balance</p><strong>@FormatCurrency(TotalAdvance)</strong><p class="text-xs text-muted">@AdvanceCustomerCount accounts</p></div>
             <div class="@Metric"><p class="text-xs text-muted">A/C Customers</p><strong>@CustomerList.Count(c => c.DefaultPaymentMode == "A/C")</strong></div>
-        </section>
+        </AppGrid>
 
         <AppTable TItem="CustomerListDto" Label="Customers" Items="@CustomerList" Columns="@Columns"
                   SearchPlaceholder="Search by name, account no., phone or company…" EmptyMessage="No customers match your search.">

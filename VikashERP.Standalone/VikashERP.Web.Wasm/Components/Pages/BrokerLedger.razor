@@ -47,7 +47,7 @@
 
 @if (_isLoadingData)
 {
-    <p role="status" class="rounded-lg border border-line bg-surface p-4 text-sm text-muted">Loading statement…</p>
+    <AppStatementSkeleton Label="Loading broker ledger statement" />
 }
 else if (_selectedBroker is null)
 {

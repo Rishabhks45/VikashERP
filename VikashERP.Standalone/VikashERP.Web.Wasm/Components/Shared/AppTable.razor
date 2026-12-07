@@ -4,11 +4,11 @@
     var pageCount = Math.Max(1, (filtered.Length + _pageSize - 1) / _pageSize);
     var page = Math.Min(_page, pageCount - 1);
 }
-<section class="min-w-0 rounded-lg border border-line bg-surface text-ink" aria-label="@Label">
+<section class="min-w-0 rounded-lg border border-line bg-surface text-ink" aria-label="@Label" aria-busy="@(Loading ? "true" : "false")">
     <div class="flex flex-wrap items-end gap-3 border-b border-line p-4">
         <label class="grid min-w-0 flex-1 gap-1 text-sm font-medium">
             Search
-            <input aria-label="@SearchLabel" placeholder="@SearchPlaceholder" type="search" class="@Field" @bind="_query" @bind:event="oninput" @bind:after="ResetPage" />
+            <input aria-label="@SearchLabel" placeholder="@SearchPlaceholder" type="search" disabled="@Loading" class="@Field" @bind="_query" @bind:event="oninput" @bind:after="ResetPage" />
         </label>
         <label class="grid gap-1 text-sm font-medium">Filter column
             @{
@@ -16,7 +16,7 @@
                 selectOptions1.Add(AppSelectOption.From("-1", "All columns"));
                 for (var i = 0; i < Columns.Count; i++) { selectOptions1.Add(AppSelectOption.From(i, Columns[i].Title)); }
             }
-            <AppSelect aria-label="Filter column" class="@Field" @bind-Value="_filterColumn" @bind-Value:after="ResetPage" Options="@selectOptions1" />
+            <AppSelect Disabled="@Loading" aria-label="Filter column" class="@Field" @bind-Value="_filterColumn" @bind-Value:after="ResetPage" Options="@selectOptions1" />
         </label>
         @Filters
         @if (OnRefresh.HasDelegate)
@@ -26,13 +26,7 @@
     </div>
     @if (Loading)
     {
-        <div role="status" class="grid gap-3 p-4">
-            <span class="sr-only">Loading @Label</span>
-            @for (var i = 0; i < 4; i++)
-            {
-                <div class="h-8 animate-pulse rounded bg-canvas motion-reduce:animate-none" aria-hidden="true"></div>
-            }
-        </div>
+        <AppTableSkeleton Inset Label="@($"Loading {Label}")" Columns="@(Columns.Count + (Actions is null ? 0 : 1))" Rows="4" />
     }
     else if (filtered.Length == 0)
     {

@@ -13,9 +13,7 @@
 
 @if (_isLoading)
 {
-    <div class="h-64 animate-pulse rounded-lg border border-line bg-surface motion-reduce:animate-none" role="status">
-        <span class="sr-only">Loading rate master</span>
-    </div>
+    <AppTableSkeleton Label="Loading rate master" Columns="5" FilterControls="4" />
 }
 else if (_loadFailed)
 {

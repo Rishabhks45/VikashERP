@@ -15,10 +15,17 @@
         <AppButton OnClick="OpenAddForm" Disabled="@_isLoading"><AppIcon Name="plus" /> New Configuration</AppButton>
     </header>
 
-    <section class="grid grid-cols-2 gap-2.5 lg:grid-cols-4" aria-label="Salary summary">
+    @if (_isLoading)
+    {
+        <AppSummarySkeleton Cards="2" />
+    }
+    else
+    {
+        <AppGrid Class="grid-cols-2 gap-2.5 lg:grid-cols-4" role="region" aria-label="Salary summary">
         <div class="rounded-lg border border-line bg-surface p-3"><p class="text-xs text-muted">Total Configured</p><strong class="tabular-nums">@_configurations.Count</strong></div>
         <div class="rounded-lg border border-line bg-surface p-3"><p class="text-xs text-muted">Total Basic Salary</p><strong class="tabular-nums">&#8377;@_configurations.Sum(c => c.BasicSalary).ToString("N0")</strong></div>
-    </section>
+        </AppGrid>
+    }
 
     <AppTable TItem="SalaryConfigDto" Items="@_configurations" Columns="@Columns" Label="Salary Configuration"
               Loading="@_isLoading" SearchPlaceholder="Search by name or role…" EmptyMessage="No salary configurations found.">

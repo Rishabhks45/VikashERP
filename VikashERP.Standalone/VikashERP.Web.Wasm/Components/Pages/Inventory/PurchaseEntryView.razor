@@ -24,11 +24,10 @@
 
 @if (isLoading)
 {
-    <div role="status" class="grid gap-4 lg:grid-cols-3">
-        <span class="sr-only">Loading purchase details</span>
-        <div class="h-64 animate-pulse rounded-lg border border-line bg-surface motion-reduce:animate-none"></div>
-        <div class="h-64 animate-pulse rounded-lg border border-line bg-surface motion-reduce:animate-none lg:col-span-2"></div>
-    </div>
+    <AppGrid Class="items-start gap-4 lg:grid-cols-3">
+        <AppFormSkeleton Label="Loading purchase summary" Fields="4" />
+        <div class="lg:col-span-2"><AppTableSkeleton Label="Loading purchased materials" Columns="5" Rows="5" /></div>
+    </AppGrid>
 }
 else if (purchaseDto is null)
 {

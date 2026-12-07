@@ -10,13 +10,6 @@
 
 <PageTitle>System Settings</PageTitle>
 
-@if (_loading || _saving)
-{
-    <div class="loader-overlay">
-        <div class="spinner"></div>
-        <p>@(_saving ? "Saving configuration..." : "Loading settings...")</p>
-    </div>
-}
 <div class="settings-layout">
     <div class="minimal-header">
         <div class="header-titles">
@@ -33,14 +26,14 @@
             
             @if (!_isEditing)
             {
-                <button class="btn-edit" @onclick="() => _isEditing = true">
+                <button class="btn-edit" disabled="@_loading" @onclick="() => _isEditing = true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="action-icon"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                     Edit Settings
                 </button>
             }
             else
             {
-                <button class="btn-cancel" @onclick="CancelEdit">Cancel</button>
+                <button class="btn-cancel" disabled="@_saving" @onclick="CancelEdit">Cancel</button>
                 <button class="btn-save" disabled="@(_loading || _saving || _loadError is not null)" @onclick="SaveAsync">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="action-icon"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
                     @(_saving ? "Saving..." : "Save Changes")
@@ -56,7 +49,19 @@
             @_loadError
         </div>
     }
-    else if (!_loading)
+    else if (_loading)
+    {
+        <div class="grid gap-3">
+            <div class="flex flex-wrap gap-2 rounded-lg border border-line bg-surface p-3" aria-hidden="true">
+                @for (var tab = 0; tab < 6; tab++)
+                {
+                    <AppSkeleton Class="h-8 w-24" />
+                }
+            </div>
+            <AppFormSkeleton Label="Loading company settings" Fields="6" LongField />
+        </div>
+    }
+    else
     {
         <div class="settings-container">
             <!-- Horizontal Navigation Tabs -->

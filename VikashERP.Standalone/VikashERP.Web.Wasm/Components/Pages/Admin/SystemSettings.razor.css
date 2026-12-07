@@ -1,5 +1,5 @@
 /* System settings layout and semantic design tokens */
-    .settings-layout, .loader-overlay {
+    .settings-layout {
         --bg-main: var(--erp-canvas);
         /* Mix in 5% white to make the panel stand out from the background */
         --bg-panel: color-mix(in srgb, var(--erp-surface) 95%, white);
@@ -392,26 +392,6 @@
     }
     .alert-error svg { width: 20px; height: 20px; }
 
-    .loader-overlay {
-        position: fixed; inset: 0;
-        background: color-mix(in srgb, var(--erp-canvas) 80%, transparent);
-        backdrop-filter: blur(8px);
-        z-index: 9999;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        color: var(--text-primary);
-        font-weight: 500;
-    }
-    .spinner {
-        width: 40px; height: 40px;
-        border: 3px solid color-mix(in srgb, var(--accent) 30%, transparent);
-        border-radius: 50%;
-        border-top-color: var(--accent);
-        animation: spin 1s ease-in-out infinite;
-        margin-bottom: 1rem;
-    }
     @keyframes spin { to { transform: rotate(360deg); } }
     .custom-input:disabled, .custom-select:disabled, textarea:disabled {
         background: color-mix(in srgb, var(--input-bg) 50%, transparent);

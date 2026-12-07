@@ -11,7 +11,13 @@
         <AppButton OnClick="LoadData" Loading="@isLoading">Refresh Data</AppButton>
     </header>
 
-    <section class="grid grid-cols-2 gap-2.5 lg:grid-cols-4" aria-label="Stock summary">
+    @if (isLoading)
+    {
+        <AppSummarySkeleton />
+    }
+    else
+    {
+        <AppGrid Class="grid-cols-2 gap-2.5 lg:grid-cols-4" role="region" aria-label="Stock summary">
         @foreach (var metric in Metrics)
         {
             <div class="flex items-center gap-2 rounded-lg border border-line bg-surface p-3">
@@ -20,7 +26,8 @@
                      <strong class="text-base tabular-nums">@(isLoading ? "…" : metric.Count.ToString("N0"))</strong></div>
             </div>
         }
-    </section>
+        </AppGrid>
+    }
 
     <AppTable TItem="GodownStockDto" Items="@GetFilteredItems().ToArray()" Columns="@StockColumns"
               Label="Godown Stock" SearchPlaceholder="Search products, sizes or categories..." Loading="@isLoading"

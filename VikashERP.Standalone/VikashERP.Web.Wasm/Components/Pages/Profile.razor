@@ -12,9 +12,31 @@
 @inject ICustomerShopService CustomerShopService
 @inject IHttpClientFactory HttpClientFactory
 
-<PageLoader IsVisible="_loading" Text="Loading profile..." />
-
-@if (!_loading)
+@if (_loading)
+{
+    <div class="profile-container grid gap-4">
+        <div class="flex flex-wrap justify-between gap-3 border-b border-line pb-3" aria-hidden="true">
+            <div class="space-y-2"><AppSkeleton Class="h-6 w-36" /><AppSkeleton Class="h-3 w-56" /></div>
+            <AppSkeleton Class="h-10 w-32" />
+        </div>
+        <AppGrid Class="items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <div class="grid justify-items-center gap-4 rounded-lg border border-line bg-surface p-5" aria-hidden="true">
+                <AppSkeleton Class="size-24 rounded-full" />
+                <AppSkeleton Class="h-5 w-32" />
+                <AppSkeleton Class="h-10 w-full" />
+                <AppSkeleton Class="h-10 w-full" />
+                <AppSkeleton Class="h-10 w-full" />
+            </div>
+            <div class="grid gap-3">
+                <div class="flex gap-2 rounded-lg border border-line bg-surface p-3" aria-hidden="true">
+                    <AppSkeleton Class="h-8 w-24" /><AppSkeleton Class="h-8 w-20" /><AppSkeleton Class="h-8 w-20" />
+                </div>
+                <AppFormSkeleton Label="Loading profile" Fields="5" LongField />
+            </div>
+        </AppGrid>
+    </div>
+}
+else
 {
     <div class="profile-container">
         <header class="profile-header">
