@@ -22,6 +22,7 @@
 textarea.custom-input { resize: vertical; }
 .file-input-group { display: flex; gap: .4rem; }
 .btn-upload { display: inline-flex; min-height: 2.4rem; align-items: center; padding: 0 .65rem; border: 1px solid var(--erp-line); border-radius: .4rem; background: var(--erp-canvas); color: var(--erp-link); font-size: .8rem; font-weight: 600; cursor: pointer; }
+.file-input-group:focus-within .btn-upload { outline: 2px solid var(--erp-link); outline-offset: 2px; }
 fieldset:disabled .btn-upload { opacity: .55; cursor: default; }
 .toggle-row { display: flex; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-top: 1px solid var(--erp-line); cursor: pointer; }
 .toggle-row.disabled { cursor: default; }

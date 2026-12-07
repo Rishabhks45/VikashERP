@@ -42,12 +42,14 @@
     }
     else if (_loading)
     {
-        <div class="grid gap-3">
-            <div class="flex flex-wrap gap-2 rounded-lg border border-line bg-surface p-3" aria-hidden="true">
-                @for (var tab = 0; tab < 6; tab++)
-                {
-                    <AppSkeleton Class="h-8 w-24" />
-                }
+        <div class="settings-container">
+            <div class="settings-nav" aria-hidden="true">
+                <div class="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
+                    @for (var tab = 0; tab < 6; tab++)
+                    {
+                        <AppSkeleton Class="h-10 w-full" />
+                    }
+                </div>
             </div>
             <AppFormSkeleton Label="Loading company settings" Fields="6" LongField />
         </div>
@@ -82,11 +84,11 @@
                         <p class="section-desc">The primary identity of your organization used in invoices and reports.</p>
                         
                         <div class="form-grid">
-                            <div class="form-group col-span-2">
+                            <div class="form-group">
                                 <label for="setting-LegalName">Legal Name</label>
                                 <input id="setting-LegalName" type="text" @bind="Model.LegalName" class="custom-input" placeholder="Registered Company Name" />
                             </div>
-                            <div class="form-group col-span-2">
+                            <div class="form-group">
                                 <label for="setting-DisplayName">Display Name</label>
                                 <input id="setting-DisplayName" type="text" @bind="Model.DisplayName" class="custom-input" disabled="@(!_isEditing)" placeholder="Website Title" />
                             </div>
@@ -102,7 +104,7 @@
                                 <label>Logo URL</label>
                                 <div class="file-input-group">
                                     <input type="text" @bind="Model.LogoUrl" class="custom-input" disabled="@(!_isEditing)" placeholder="https://" />
-                                    <InputFile id="logo-file" OnChange="@((e) => UploadBrandingFileAsync(e, "logo"))" accept="image/*" style="display: none;" />
+                                    <InputFile id="logo-file" OnChange="@((e) => UploadBrandingFileAsync(e, "logo"))" accept="image/*" class="sr-only" />
                                     <label for="logo-file" class="btn-upload">Upload</label>
                                 </div>
                             </div>
@@ -110,7 +112,7 @@
                                 <label>Favicon URL</label>
                                 <div class="file-input-group">
                                     <input type="text" @bind="Model.FaviconUrl" class="custom-input" disabled="@(!_isEditing)" placeholder="https://" />
-                                    <InputFile id="favicon-file" OnChange="@((e) => UploadBrandingFileAsync(e, "favicon"))" accept="image/*" style="display: none;" />
+                                    <InputFile id="favicon-file" OnChange="@((e) => UploadBrandingFileAsync(e, "favicon"))" accept="image/*" class="sr-only" />
                                     <label for="favicon-file" class="btn-upload">Upload</label>
                                 </div>
                             </div>
@@ -118,7 +120,7 @@
                                 <label>Login Background</label>
                                 <div class="file-input-group">
                                     <input type="text" @bind="Model.LoginBackgroundUrl" class="custom-input" disabled="@(!_isEditing)" placeholder="https://" />
-                                    <InputFile id="bg-file" OnChange="@((e) => UploadBrandingFileAsync(e, "background"))" accept="image/*" style="display: none;" />
+                                    <InputFile id="bg-file" OnChange="@((e) => UploadBrandingFileAsync(e, "background"))" accept="image/*" class="sr-only" />
                                     <label for="bg-file" class="btn-upload">Upload</label>
                                 </div>
                             </div>
