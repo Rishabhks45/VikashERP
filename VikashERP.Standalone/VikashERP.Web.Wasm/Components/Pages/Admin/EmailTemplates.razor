@@ -114,7 +114,7 @@
                         <MudTh Class="et-th"><MudTableSortLabel SortBy="new Func<EmailTemplateListItem, object>(x => x.Subject)">Subject</MudTableSortLabel></MudTh>
                         <MudTh Class="et-th et-th-center"><MudTableSortLabel SortBy="new Func<EmailTemplateListItem, object>(x => x.NotificationType)">Channel</MudTableSortLabel></MudTh>
                         <MudTh Class="et-th et-th-center"><MudTableSortLabel SortBy="new Func<EmailTemplateListItem, object>(x => x.IsActive)">Status</MudTableSortLabel></MudTh>
-                        <MudTh Class="et-th"><MudTableSortLabel SortBy="new Func<EmailTemplateListItem, object>(x => x.UpdatedAt)">Last updated</MudTableSortLabel></MudTh>
+                        <MudTh Class="et-th"><MudTableSortLabel SortBy="new Func<EmailTemplateListItem, object>(x => x.UpdatedAt ?? DateTime.MinValue)">Last updated</MudTableSortLabel></MudTh>
                         <MudTh Class="et-th et-th-actions">Actions</MudTh>
                     </HeaderContent>
 
@@ -146,8 +146,15 @@
                             </span>
                         </MudTd>
                         <MudTd DataLabel="Last updated" Class="et-td-updated">
-                            <span class="et-updated-date">@context.UpdatedAt.ToKolkataTime().ToString("dd MMM yyyy")</span>
-                            <span class="et-updated-time">@context.UpdatedAt.ToKolkataTime().ToString("HH:mm")</span>
+                            @if (context.UpdatedAt is DateTime updatedAt)
+                            {
+                                <span class="et-updated-date">@updatedAt.ToKolkataTime().ToString("dd MMM yyyy")</span>
+                                <span class="et-updated-time">@updatedAt.ToKolkataTime().ToString("HH:mm")</span>
+                            }
+                            else
+                            {
+                                <span class="et-updated-date">Not updated</span>
+                            }
                         </MudTd>
                         <MudTd DataLabel="Actions" Class="et-td-actions">
                             <div class="et-action-group">
@@ -1032,7 +1039,7 @@
         public string Description { get; set; } = string.Empty;
         public string Subject { get; set; } = string.Empty;
         public bool IsActive { get; set; }
-        public DateTime UpdatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
     }
 
     private sealed class CreateEmailTemplateRequest
