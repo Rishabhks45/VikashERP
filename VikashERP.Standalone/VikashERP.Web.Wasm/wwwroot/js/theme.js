@@ -2,7 +2,6 @@ window.vikashTheme = {
     apply(enabled) {
         const root = document.documentElement;
         root.classList.toggle("dark", enabled);
-        root.classList.toggle("mud-theme-dark", enabled);
     }
 };
 

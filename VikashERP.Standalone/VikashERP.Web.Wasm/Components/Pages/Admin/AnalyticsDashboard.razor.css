@@ -545,12 +545,11 @@
 .flex-column-layout {
     display: flex;
     flex-direction: column;
-    height: 100%;
 }
 
 .cashflow-kpis {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 10px;
 }
@@ -577,10 +576,7 @@
     font-family: monospace;
 }
 
-.bar-chart-container {
-    height: 140px;
-    flex: 1;
-}
+
 
 /* FOURTH ROW: AGING & GROWTH METRICS */
 .aging-growth-row {
@@ -711,12 +707,20 @@
     .chart-panel { padding: 10px; }
 }
 
-/* Keep the cash-flow chart near its summary rather than stretching it to table height. */
-.analytics-page-container .bar-chart-container {
-    flex: none;
-    height: clamp(136px, 14vw, 188px);
-    margin-top: 10px;
-}
+/* Cash flow fits its own content rather than stretching to the adjacent tables. */
+.cashflow-panel { align-self: start; }
+.cashflow-panel .panel-header { gap: 8px; flex-wrap: wrap; }
+.cashflow-panel .cashflow-kpis { margin-bottom: 0; }
+.cashflow-panel .kpi-mini { min-width: 0; padding: 7px 4px; }
+.cashflow-panel .kpi-mini .val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cashflow-panel .bar-chart-container { margin-top: 12px; min-width: 0; }
+.cashflow-panel .bar-chart-container svg { display: block; width: 100%; height: auto; }
+.cashflow-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; color: var(--text-muted); font-size: .68rem; }
+.cashflow-legend span { display: inline-flex; gap: 5px; align-items: center; white-space: nowrap; }
+.cashflow-key { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+.cashflow-key-in { background: #10b981; }
+.cashflow-key-out { background: #ef4444; }
+.cashflow-key-net { background: var(--dashboard-copper); }
 @media (prefers-reduced-motion: reduce) {
     .analytics-page-container { transition: none; }
 }

@@ -1,7 +1,6 @@
 @page "/"
 @page "/analytics"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = WebRoles.Management)]
-@using MudBlazor
 
 <PageTitle>Analytics &amp; Insights - The Iron Ledger</PageTitle>
 
@@ -28,25 +27,25 @@
         <div class="header-right">
             <!-- Date Range Selector -->
             <div class="date-selector">
-                <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Size="Size.Small" Class="mr-2 text-slate-500" />
+                <AppIcon Name="calendar" Size="16" Class="mr-2 text-slate-500" />
                 <span class="date-text">16 Jun 2026 - 16 Jun 2026</span>
                 <span class="divider"></span>
                 <span class="compare-text text-slate-500">Compare: Previous Period</span>
-                <MudIcon Icon="@Icons.Material.Filled.ArrowDropDown" Size="Size.Small" Class="ml-2 text-slate-500" />
+                <AppIcon Name="chevron" Size="16" Class="ml-2 text-slate-500" />
             </div>
 
             <!-- Filters Button -->
             <button class="btn-filters">
-                <MudIcon Icon="@Icons.Material.Filled.FilterAlt" Size="Size.Small" Class="mr-1" />
+                <AppIcon Name="filter" Size="16" Class="mr-1" />
                 Filters
             </button>
 
             <!-- Quick Export and Action Icons -->
             <button class="action-icon-btn">
-                <MudIcon Icon="@Icons.Material.Filled.Download" Size="Size.Small" />
+                <AppIcon Name="download" Size="16" />
             </button>
             <button class="action-icon-btn">
-                <MudIcon Icon="@Icons.Material.Filled.MoreHoriz" Size="Size.Small" />
+                <AppIcon Name="more" Size="16" />
             </button>
 
         </div>
@@ -59,7 +58,7 @@
             <div class="kpi-card-header">
                 <span class="kpi-title">Total Sales</span>
                 <div class="kpi-icon-wrap kpi-blue">
-                    <MudIcon Icon="@Icons.Material.Filled.AttachMoney" Size="Size.Small" />
+                    <AppIcon Name="rupee" Size="16" />
                 </div>
             </div>
             <div class="kpi-card-body">
@@ -83,7 +82,7 @@
             <div class="kpi-card-header">
                 <span class="kpi-title">Total Purchases</span>
                 <div class="kpi-icon-wrap kpi-blue">
-                    <MudIcon Icon="@Icons.Material.Filled.ShoppingCart" Size="Size.Small" />
+                    <AppIcon Name="cart" Size="16" />
                 </div>
             </div>
             <div class="kpi-card-body">
@@ -107,7 +106,7 @@
             <div class="kpi-card-header">
                 <span class="kpi-title">Gross Profit</span>
                 <div class="kpi-icon-wrap kpi-green">
-                    <MudIcon Icon="@Icons.Material.Filled.TrendingUp" Size="Size.Small" />
+                    <AppIcon Name="trend-up" Size="16" />
                 </div>
             </div>
             <div class="kpi-card-body">
@@ -131,7 +130,7 @@
             <div class="kpi-card-header">
                 <span class="kpi-title">Expenses</span>
                 <div class="kpi-icon-wrap kpi-orange">
-                    <MudIcon Icon="@Icons.Material.Filled.Payments" Size="Size.Small" />
+                    <AppIcon Name="wallet" Size="16" />
                 </div>
             </div>
             <div class="kpi-card-body">
@@ -155,7 +154,7 @@
             <div class="kpi-card-header">
                 <span class="kpi-title">Net Profit</span>
                 <div class="kpi-icon-wrap kpi-green">
-                    <MudIcon Icon="@Icons.Material.Filled.BarChart" Size="Size.Small" />
+                    <AppIcon Name="chart" Size="16" />
                 </div>
             </div>
             <div class="kpi-card-body">
@@ -179,7 +178,7 @@
             <div class="kpi-card-header">
                 <span class="kpi-title">Outstanding (Due)</span>
                 <div class="kpi-icon-wrap kpi-red">
-                    <MudIcon Icon="@Icons.Material.Filled.Warning" Size="Size.Small" />
+                    <AppIcon Name="warning" Size="16" />
                 </div>
             </div>
             <div class="kpi-card-body">
@@ -213,7 +212,7 @@
                         selectOptions1.Add(AppSelectOption.From("monthly", "Monthly"));
                     }
                     <AppSelect class="panel-select" @bind-Value="_chartPeriod1" aria-label="Revenue period" Options="@selectOptions1" />
-                    <MudIcon Icon="@Icons.Material.Filled.ArrowDropDown" Class="select-arrow" Size="Size.Small" />
+                    <AppIcon Name="chevron" Class="select-arrow" Size="16" />
                 </div>
             </div>
             <div class="panel-body">
@@ -444,7 +443,7 @@
         <div class="chart-panel list-table-panel">
             <div class="panel-header">
                 <span class="panel-title">Low Stock Alert (Top 10)</span>
-                <button class="view-all-btn">View All</button>
+                <a class="view-all-btn" href="/godown-dashboard">Open godown</a>
             </div>
             <div class="panel-body">
                 <table class="dashboard-table">
@@ -476,7 +475,7 @@
         </div>
 
         <!-- Cash Flow Overview -->
-        <div class="chart-panel list-table-panel">
+        <div class="chart-panel cashflow-panel">
             <div class="panel-header">
                 <span class="panel-title">Cash Flow Overview</span>
                 <div class="select-wrap">
@@ -485,8 +484,7 @@
                         selectOptions2.Add(AppSelectOption.From("monthly", "Monthly"));
                         selectOptions2.Add(AppSelectOption.From("weekly", "Weekly"));
                     }
-                    <AppSelect class="panel-select" @bind-Value="_chartPeriod2" aria-label="Inventory chart period" Options="@selectOptions2" />
-                    <MudIcon Icon="@Icons.Material.Filled.ArrowDropDown" Class="select-arrow" Size="Size.Small" />
+                    <AppSelect class="panel-select" @bind-Value="_chartPeriod2" aria-label="Cash flow chart period" Options="@selectOptions2" />
                 </div>
             </div>
             <div class="panel-body flex-column-layout">
@@ -507,31 +505,24 @@
                 </div>
 
                 <!-- Grouped Bar Chart SVG -->
-                <div class="bar-chart-container mt-4">
-                    <svg viewBox="0 0 320 120" width="100%" height="100%">
+                <div class="bar-chart-container">
+                    <div class="cashflow-legend" aria-hidden="true">
+                        <span><i class="cashflow-key cashflow-key-in"></i>Cash In</span>
+                        <span><i class="cashflow-key cashflow-key-out"></i>Cash Out</span>
+                        <span><i class="cashflow-key cashflow-key-net"></i>Net Cash Flow</span>
+                    </div>
+                    <svg viewBox="0 0 256 126" role="img" aria-label="Cash in, cash out and net cash flow from January to June">
                         <!-- Y Grid helpers -->
-                        <line x1="25" y1="20" x2="300" y2="20" class="chart-grid-line" />
-                        <line x1="25" y1="50" x2="300" y2="50" class="chart-grid-line" />
-                        <line x1="25" y1="80" x2="300" y2="80" class="chart-grid-line" />
-                        <line x1="25" y1="110" x2="300" y2="110" class="chart-axis-line" />
+                        <line x1="25" y1="20" x2="250" y2="20" class="chart-grid-line" />
+                        <line x1="25" y1="50" x2="250" y2="50" class="chart-grid-line" />
+                        <line x1="25" y1="80" x2="250" y2="80" class="chart-grid-line" />
+                        <line x1="25" y1="110" x2="250" y2="110" class="chart-axis-line" />
 
                         <!-- Grid labels -->
-                        <text x="20" y="23" fill="#94a3b8" font-size="6" text-anchor="end">3L</text>
-                        <text x="20" y="53" fill="#94a3b8" font-size="6" text-anchor="end">2L</text>
-                        <text x="20" y="83" fill="#94a3b8" font-size="6" text-anchor="end">1L</text>
-                        <text x="20" y="113" fill="#94a3b8" font-size="6" text-anchor="end">0</text>
-
-                        <!-- Legends -->
-                        <g transform="translate(60, 2)" font-size="5" fill="#cbd5e1">
-                            <circle cx="0" cy="3" r="2" fill="#10b981" />
-                            <text x="5" y="5">Cash In</text>
-
-                            <circle cx="45" cy="3" r="2" fill="#ef4444" />
-                            <text x="50" y="5">Cash Out</text>
-
-                            <circle cx="90" cy="3" r="2" fill="#3b82f6" />
-                            <text x="95" y="5">Net Cash Flow</text>
-                        </g>
+                        <text x="20" y="23" fill="#94a3b8" font-size="7" text-anchor="end">3L</text>
+                        <text x="20" y="53" fill="#94a3b8" font-size="7" text-anchor="end">2L</text>
+                        <text x="20" y="83" fill="#94a3b8" font-size="7" text-anchor="end">1L</text>
+                        <text x="20" y="113" fill="#94a3b8" font-size="7" text-anchor="end">0</text>
 
                         <!-- Bars Group (Jan - Jun) -->
                         <!-- Jan: In (10b981), Out (ef4444), Net (3b82f6) -->
@@ -541,37 +532,37 @@
                             <rect x="0" y="50" width="3" height="60" fill="#10b981" rx="1" />
                             <rect x="4" y="65" width="3" height="45" fill="#ef4444" rx="1" />
                             <rect x="8" y="95" width="3" height="15" fill="#3b82f6" rx="1" />
-                            <text x="5" y="118" fill="#94a3b8" font-size="6" text-anchor="middle">Jan</text>
+                            <text x="5" y="118" fill="#94a3b8" font-size="7" text-anchor="middle">Jan</text>
 
                             <!-- FEB -->
                             <rect x="40" y="40" width="3" height="70" fill="#10b981" rx="1" />
                             <rect x="44" y="60" width="3" height="50" fill="#ef4444" rx="1" />
                             <rect x="48" y="90" width="3" height="20" fill="#3b82f6" rx="1" />
-                            <text x="45" y="118" fill="#94a3b8" font-size="6" text-anchor="middle">Feb</text>
+                            <text x="45" y="118" fill="#94a3b8" font-size="7" text-anchor="middle">Feb</text>
 
                             <!-- MAR -->
                             <rect x="80" y="30" width="3" height="80" fill="#10b981" rx="1" />
                             <rect x="84" y="55" width="3" height="55" fill="#ef4444" rx="1" />
                             <rect x="88" y="85" width="3" height="25" fill="#3b82f6" rx="1" />
-                            <text x="85" y="118" fill="#94a3b8" font-size="6" text-anchor="middle">Mar</text>
+                            <text x="85" y="118" fill="#94a3b8" font-size="7" text-anchor="middle">Mar</text>
 
                             <!-- APR -->
                             <rect x="120" y="45" width="3" height="65" fill="#10b981" rx="1" />
                             <rect x="124" y="60" width="3" height="50" fill="#ef4444" rx="1" />
                             <rect x="128" y="95" width="3" height="15" fill="#3b82f6" rx="1" />
-                            <text x="125" y="118" fill="#94a3b8" font-size="6" text-anchor="middle">Apr</text>
+                            <text x="125" y="118" fill="#94a3b8" font-size="7" text-anchor="middle">Apr</text>
 
                             <!-- MAY -->
                             <rect x="160" y="35" width="3" height="75" fill="#10b981" rx="1" />
                             <rect x="164" y="50" width="3" height="60" fill="#ef4444" rx="1" />
                             <rect x="168" y="90" width="3" height="20" fill="#3b82f6" rx="1" />
-                            <text x="165" y="118" fill="#94a3b8" font-size="6" text-anchor="middle">May</text>
+                            <text x="165" y="118" fill="#94a3b8" font-size="7" text-anchor="middle">May</text>
 
                             <!-- JUN -->
                             <rect x="200" y="25" width="3" height="85" fill="#10b981" rx="1" />
                             <rect x="204" y="45" width="3" height="65" fill="#ef4444" rx="1" />
                             <rect x="208" y="80" width="3" height="30" fill="#3b82f6" rx="1" />
-                            <text x="205" y="118" fill="#94a3b8" font-size="6" text-anchor="middle">Jun</text>
+                            <text x="205" y="118" fill="#94a3b8" font-size="7" text-anchor="middle">Jun</text>
                         </g>
                     </svg>
                 </div>

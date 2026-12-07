@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   Daily Revenue — Custom compact styling mapped for MudBlazor elements
+   Daily Revenue — Compact ledger styling
    Route: /audit
    Design matches V3 layout
    ═══════════════════════════════════════════════════════════════════ */
@@ -68,7 +68,7 @@
 
     background-color: var(--drv3-page-bg);
     color: var(--drv3-text);
-    min-height: calc(100vh - var(--mud-appbar-height, 48px));
+    min-height: calc(100vh - 60px);
     padding: 14px 18px 28px;
     font-family: 'Inter', 'Roboto', sans-serif;
 }
@@ -185,73 +185,42 @@
     width: 132px;
 }
 
-.drv3-search ::deep .mud-input-root,
-.drv3-date-wrap ::deep .mud-input-root,
-.drv3-date ::deep .mud-input-root,
 .drv3-export-btn {
     margin: 0 !important;
     width: 100%;
 }
 
-.drv3-search ::deep .mud-input-control,
-.drv3-date-wrap ::deep .mud-input-control,
-.drv3-date ::deep .mud-input-control {
-    margin-top: 0 !important;
-}
 
-.drv3-search ::deep .mud-input-outlined,
-.drv3-date-wrap ::deep .mud-input-outlined,
-.drv3-date ::deep .mud-input-outlined {
-    background-color: var(--drv3-input-bg) !important;
-    border-radius: 6px !important;
-}
 
-.drv3-search ::deep .mud-input-outlined-border,
-.drv3-date-wrap ::deep .mud-input-outlined-border,
-.drv3-date ::deep .mud-input-outlined-border {
-    border-color: var(--drv3-input-border) !important;
-    border-radius: 6px !important;
-}
 
-.drv3-search ::deep .mud-input-outlined .mud-input-slot,
-.drv3-date-wrap ::deep .mud-input-outlined .mud-input-slot,
-.drv3-date ::deep .mud-input-outlined .mud-input-slot {
-    min-height: 32px !important;
-    padding: 5px 8px !important;
-}
 
-.drv3-search ::deep .mud-input-slot,
-.drv3-search ::deep input,
-.drv3-date-wrap ::deep .mud-input-slot,
-.drv3-date-wrap ::deep input,
-.drv3-date ::deep .mud-input-slot,
-.drv3-date ::deep input {
+
+
+
+
+.drv3-search input,
+.drv3-date-wrap input,
+.drv3-date input {
     color: var(--drv3-input-text) !important;
     font-size: 0.78rem !important;
     line-height: 1.2 !important;
 }
 
-.drv3-date ::deep input {
+.drv3-date input {
     min-width: 0 !important;
     width: 100% !important;
 }
 
-.drv3-search ::deep input::placeholder {
+.drv3-search input::placeholder {
     font-size: 0.78rem !important;
     opacity: 0.75;
 }
 
-.drv3-search ::deep .mud-input-adornment-end,
-.drv3-date-wrap ::deep .mud-input-adornment-end,
-.drv3-date ::deep .mud-input-adornment-end {
-    width: auto !important;
-    margin-inline-start: 0 !important;
-    padding-inline-end: 6px !important;
-}
 
-.drv3-search ::deep .mud-icon-root,
-.drv3-date-wrap ::deep .mud-icon-root,
-.drv3-date ::deep .mud-icon-root {
+
+.drv3-search svg,
+.drv3-date-wrap svg,
+.drv3-date svg {
     color: var(--drv3-text-muted) !important;
     font-size: 1.05rem !important;
 }
@@ -261,31 +230,11 @@
     width: auto !important;
 }
 
-.drv3-export-btn ::deep .mud-button-root {
-    border-radius: 6px !important;
-    font-weight: 600 !important;
-    text-transform: none !important;
-    letter-spacing: 0 !important;
-    padding: 0 11px !important;
-    background: #2563eb !important;
-    box-shadow: none !important;
-    font-size: 0.78rem !important;
-    white-space: nowrap !important;
-    height: 32px !important;
-    min-height: 32px !important;
-    line-height: 1 !important;
-}
 
-.drv3-export-btn ::deep .mud-button-start-icon,
-.drv3-export-btn ::deep .mud-button-end-icon {
-    margin: 0 !important;
-    font-size: 1rem !important;
-}
 
-.drv3-export-btn ::deep .mud-button-label {
-    margin: 0 4px !important;
-    font-size: 0.78rem !important;
-}
+
+
+
 
 /* ─── Loader ─── */
 .drv3-loader {
@@ -355,9 +304,9 @@
 .drv3-badge-quick      { background: #7c3aed; }
 .drv3-badge-efficiency { background: #059669; }
 
-.drv3-kpi-badge ::deep .mud-icon-root,
+.drv3-kpi-badge svg,
 .drv3-kpi-icon { color: #ffffff !important; font-size: 21px !important; }
-.drv3-badge-billing ::deep .mud-icon-root,
+.drv3-badge-billing svg,
 .drv3-badge-billing .drv3-kpi-icon { color: #bfdbfe !important; }
 
 .drv3-kpi-info {
@@ -431,22 +380,22 @@
 }
 
 /* ═══════════════════════════════════ TABLES ═══ */
-.drv3-mud-table {
+.drv3-ledger-table {
     background: transparent !important;
 }
 
-.drv3-mud-table ::deep .mud-table-container {
+.drv3-ledger-table {
     background: transparent !important;
 }
 
-.drv3-mud-table ::deep .mud-table-root {
+.drv3-ledger-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.84rem;
     color: var(--drv3-table-text);
 }
 
-.drv3-mud-table ::deep .mud-table-head .mud-table-cell {
+.drv3-ledger-table thead th {
     padding: 10px 14px;
     font-size: 0.74rem;
     font-weight: 600;
@@ -457,12 +406,12 @@
     white-space: nowrap;
 }
 
-.drv3-mud-table ::deep .mud-table-body .mud-table-row {
+.drv3-ledger-table tbody tr {
     background-color: var(--drv3-surface) !important;
     transition: background 0.15s ease;
 }
 
-.drv3-mud-table ::deep .mud-table-body .mud-table-cell {
+.drv3-ledger-table tbody td {
     padding: 10px 14px;
     border-bottom: 1px solid var(--drv3-row-border) !important;
     vertical-align: middle;
@@ -470,17 +419,17 @@
     background-color: var(--drv3-surface) !important;
 }
 
-.drv3-mud-table ::deep .mud-table-body .mud-table-row:hover td,
-.drv3-mud-table ::deep .mud-table-body .mud-table-row:hover .mud-table-cell {
+.drv3-ledger-table tbody tr:hover td,
+.drv3-ledger-table tbody tr:hover td {
     background-color: var(--drv3-row-hover) !important;
 }
 
-.drv3-mud-table ::deep .mud-table-body .mud-table-row:last-child .mud-table-cell {
+.drv3-ledger-table tbody tr:last-child td {
     border-bottom: none !important;
 }
 
-.drv3-mud-table ::deep .mud-table-foot td,
-.drv3-mud-table ::deep .mud-table-foot .mud-table-cell,
+.drv3-ledger-table tfoot td,
+.drv3-ledger-table tfoot td,
 .drv3-totals-row td {
     padding: 10px 14px !important;
     font-weight: 700 !important;
@@ -492,7 +441,7 @@
     font-family: 'Consolas', 'Roboto Mono', monospace;
 }
 
-.drv3-mud-table ::deep .drv3-grand-total-label {
+.drv3-ledger-table .drv3-grand-total-label {
     font-family: 'Inter', sans-serif !important;
     color: var(--drv3-totals-label) !important;
     font-size: 0.78rem !important;
@@ -501,13 +450,13 @@
     white-space: nowrap;
 }
 
-.drv3-mud-table ::deep .drv3-grand-total-cell {
+.drv3-ledger-table .drv3-grand-total-cell {
     background-color: var(--drv3-totals-bg) !important;
     border-top: 1px solid var(--drv3-border) !important;
 }
 
-.drv3-mud-table ::deep .mud-table-foot td:first-child,
-.drv3-mud-table ::deep .mud-table-foot .mud-table-cell:first-child,
+.drv3-ledger-table tfoot td:first-child,
+.drv3-ledger-table tfoot td:first-child,
 .drv3-totals-row td:first-child {
     font-family: 'Inter', sans-serif !important;
     color: var(--drv3-totals-label) !important;
@@ -518,7 +467,7 @@
 
 
 /* Style MudTable Sort Labels */
-.drv3-mud-table ::deep .mud-table-sort-label {
+.drv3-ledger-table .drv3-sort {
     color: inherit !important;
     font-weight: 600 !important;
     font-size: 0.74rem !important;
@@ -526,28 +475,28 @@
     letter-spacing: 0 !important;
 }
 
-.drv3-mud-table ::deep .mud-table-sort-label-icon {
+.drv3-ledger-table .drv3-sort-indicator {
     font-size: 14px !important;
     color: var(--drv3-text-muted) !important;
     opacity: 0.8;
 }
 
-.drv3-mud-table ::deep .mud-table-sort-label.mud-table-sort-label-active {
+.drv3-ledger-table .drv3-sort:focus-visible {
     color: var(--drv3-sort-active) !important;
 }
 
-.drv3-mud-table ::deep .mud-table-sort-label.mud-table-sort-label-active .mud-table-sort-label-icon {
+.drv3-ledger-table .drv3-sort:focus-visible .drv3-sort-indicator {
     color: var(--drv3-sort-active) !important;
     opacity: 1;
 }
 
 /* Align sorting label content where necessary */
-.ta-c ::deep .mud-table-sort-label {
+.ta-c .drv3-sort {
     justify-content: center !important;
     width: 100% !important;
 }
 
-.ta-r ::deep .mud-table-sort-label {
+.ta-r .drv3-sort {
     justify-content: flex-end !important;
     width: 100% !important;
 }
@@ -627,7 +576,7 @@
     color: var(--drv3-btn-view-color);
 }
 
-.drv3-btn ::deep .mud-icon-root { font-size: 17px !important; }
+.drv3-btn svg { font-size: 17px !important; }
 .drv3-btn:hover {
     background: var(--drv3-btn-view-hover-bg);
     border-color: var(--drv3-btn-view-border);
@@ -986,17 +935,9 @@
 .drv3-pay-row span:last-child { color: var(--drv3-overlay-body); font-weight: 600; font-family: monospace; }
 .drv3-pay-due span:last-child { color: var(--drv3-due) !important; }
 
-.cash-field ::deep .mud-input-slot {
-    color: var(--drv3-cash) !important;
-    font-weight: 800;
-    font-family: monospace;
-}
 
-.bank-field ::deep .mud-input-slot {
-    color: var(--drv3-bank) !important;
-    font-weight: 800;
-    font-family: monospace;
-}
+
+
 
 /* ═══════════════════════════════════ RESPONSIVE ═══ */
 @media (max-width: 1280px) {

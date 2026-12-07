@@ -23,7 +23,7 @@
 .sn-title {
     font-size: 2rem;
     font-weight: 900;
-    color: var(--mud-palette-text-primary);
+    color: var(--erp-ink);
     margin: 0;
     line-height: 1.15;
     letter-spacing: -.01em;
@@ -31,7 +31,7 @@
 
 .sn-sub {
     font-size: .78rem;
-    color: var(--mud-palette-text-secondary);
+    color: var(--erp-muted);
     margin: 3px 0 0;
 }
 
@@ -81,8 +81,8 @@
 
 /* ── Card ─────────────────────────────────────── */
 .sn-card {
-    background: var(--mud-palette-surface);
-    border: 1px solid var(--mud-palette-lines-default);
+    background: var(--erp-surface);
+    border: 1px solid var(--erp-line);
     border-radius: 14px;
     padding: 1.25rem 1.4rem;
     margin-bottom: 1.1rem;
@@ -94,7 +94,7 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: .12em;
-    color: var(--mud-palette-text-secondary);
+    color: var(--erp-muted);
     margin-bottom: .9rem;
 }
 
@@ -103,8 +103,8 @@
     display: flex;
     align-items: center;
     gap: .6rem;
-    background: var(--mud-palette-background-grey);
-    border: 1px solid var(--mud-palette-lines-default);
+    background: var(--erp-canvas);
+    border: 1px solid var(--erp-line);
     border-radius: 8px;
     padding: .55rem .85rem;
 }
@@ -116,7 +116,7 @@
 
 .sn-entity-meta {
     font-size: .74rem;
-    color: var(--mud-palette-text-secondary);
+    color: var(--erp-muted);
     margin-top: 1px;
 }
 
@@ -134,15 +134,15 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: .07em;
-    color: var(--mud-palette-text-secondary);
+    color: var(--erp-muted);
     padding-bottom: .5rem;
-    border-bottom: 1px solid var(--mud-palette-lines-default);
+    border-bottom: 1px solid var(--erp-line);
     margin-bottom: .35rem;
 }
 
 .sn-ledger-row {
     padding: .35rem 0;
-    border-bottom: 1px dashed var(--mud-palette-lines-default);
+    border-bottom: 1px dashed var(--erp-line);
 }
 
     .sn-ledger-row:last-of-type {
@@ -157,7 +157,7 @@
 /* Dash placeholder */
 .sn-dash {
     text-align: center;
-    color: var(--mud-palette-text-secondary);
+    color: var(--erp-muted);
     font-size: .85rem;
     font-weight: 700;
     opacity: .5;
@@ -173,19 +173,19 @@
     .sn-total-cell > span {
         font-weight: 700;
         font-size: .85rem;
-        color: var(--mud-palette-text-primary);
+        color: var(--erp-ink);
         flex-shrink: 0;
     }
 
 /* ── Insert Line Button ───────────────────────── */
 .sn-insert-btn {
-    border: 1px dashed var(--mud-palette-primary) !important;
+    border: 1px dashed var(--erp-primary) !important;
     border-radius: 8px !important;
     font-weight: 700 !important;
     font-size: .82rem !important;
     letter-spacing: .04em;
     height: 38px;
-    color: var(--mud-palette-primary) !important;
+    color: var(--erp-primary) !important;
     transition: background .2s;
 }
 
@@ -234,7 +234,7 @@
 
 /* ── Pending Drafts ───────────────────────────── */
 .sn-drafts-card {
-    background: var(--mud-palette-background-grey) !important;
+    background: var(--erp-canvas) !important;
 }
 
 .sn-drafts-title {
@@ -245,7 +245,7 @@
 
 .sn-drafts-sub {
     font-size: .75rem;
-    color: var(--mud-palette-text-secondary);
+    color: var(--erp-muted);
     margin-top: 2px;
 }
 
@@ -262,9 +262,9 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: .07em;
-    color: var(--mud-palette-text-secondary);
+    color: var(--erp-muted);
     padding-bottom: .5rem;
-    border-bottom: 1px dashed var(--mud-palette-lines-default);
+    border-bottom: 1px dashed var(--erp-line);
     margin-bottom: .4rem;
 }
 
@@ -272,7 +272,7 @@
     padding: .55rem 0;
     font-size: .84rem;
     font-weight: 600;
-    border-bottom: 1px solid var(--mud-palette-lines-default);
+    border-bottom: 1px solid var(--erp-line);
 }
 
     .sn-drafts-row:last-child {
@@ -280,13 +280,13 @@
     }
 
 .sn-draft-id {
-    color: var(--mud-palette-primary);
+    color: var(--erp-primary);
 }
 
 .sn-drafts-empty {
     text-align: center;
     padding: 2.5rem 0;
-    color: var(--mud-palette-text-secondary);
+    color: var(--erp-muted);
 }
 
 /* ── Audit Summary ────────────────────────────── */
@@ -314,13 +314,13 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: .1em;
-    color: var(--mud-palette-text-secondary);
+    color: var(--erp-muted);
 }
 
 .sn-final-amt {
     font-size: 1.75rem;
     font-weight: 900;
-    color: var(--mud-palette-primary);
+    color: var(--erp-primary);
     line-height: 1.1;
     margin-top: 2px;
 }
@@ -330,11 +330,11 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border: 1px solid var(--mud-palette-lines-default);
+    border: 1px solid var(--erp-line);
     border-radius: 10px;
     padding: .65rem .9rem;
     margin-bottom: .55rem;
-    background: var(--mud-palette-background);
+    background: var(--erp-canvas);
 }
 
 .sn-coll-icon {
@@ -363,32 +363,19 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: .06em;
-    color: var(--mud-palette-text-secondary);
+    color: var(--erp-muted);
 }
 
-/* Flat invisible numeric field */
-.sn-coll-input ::deep .mud-input-root {
-    padding: 0 !important;
-}
 
-.sn-coll-input ::deep .mud-input {
-    font-weight: 700;
-    font-size: .88rem;
-    background: transparent !important;
-    padding: 0 !important;
-    height: auto !important;
-    min-height: auto !important;
-}
 
-    .sn-coll-input ::deep .mud-input::before,
-    .sn-coll-input ::deep .mud-input::after {
-        border: none !important;
-    }
+
+
+
 
 .sn-coll-amount {
     font-size: .95rem;
     font-weight: 800;
-    color: var(--mud-palette-text-primary);
+    color: var(--erp-ink);
     white-space: nowrap;
 }
 
@@ -409,8 +396,8 @@
 .sn-upi-box {
     text-align: center;
     padding: .9rem .75rem;
-    background: var(--mud-palette-background-grey);
-    border: 1px dashed var(--mud-palette-lines-default);
+    background: var(--erp-canvas);
+    border: 1px dashed var(--erp-line);
     border-radius: 10px;
     margin-top: .75rem;
 }
@@ -420,7 +407,7 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: .1em;
-    color: var(--mud-palette-primary);
+    color: var(--erp-primary);
     margin-bottom: .55rem;
 }
 
@@ -435,7 +422,7 @@
 .sn-upi-id {
     font-weight: 700;
     font-size: .82rem;
-    color: var(--mud-palette-text-primary);
+    color: var(--erp-ink);
     margin-top: .45rem;
 }
 
@@ -456,9 +443,9 @@
     align-items: center;
     margin-top: 1.5rem;
     padding: .75rem 0;
-    border-top: 1px solid var(--mud-palette-lines-default);
+    border-top: 1px solid var(--erp-line);
     font-size: .75rem;
-    color: var(--mud-palette-text-secondary);
+    color: var(--erp-muted);
     font-weight: 500;
 }
 

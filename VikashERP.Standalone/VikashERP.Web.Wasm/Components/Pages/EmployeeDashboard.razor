@@ -4,219 +4,128 @@
 @using System.Security.Claims
 @using VikashERP.Web.Wasm.Models
 @inject INotificationService Snackbar
-@inject IDialogService DialogService
 
 <PageTitle>Employee Dashboard - The Iron Ledger</PageTitle>
 
-<MudStack Class="dashboard-page" Spacing="3">
-    <MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Class="dashboard-header">
-        <MudStack Spacing="0">
-            <div class="dashboard-eyebrow">Staff Portal</div>
-            <MudText Typo="Typo.h5" HtmlTag="h1">My Dashboard</MudText>
-            <MudText Typo="Typo.body2" Class="dashboard-subtitle">
-                Daily shift view for attendance, assigned work, pending approvals, and personal payroll updates.
-            </MudText>
-        </MudStack>
+<div class="grid gap-4 text-ink">
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+        <div><p class="text-xs font-semibold uppercase tracking-wide text-muted">Staff Portal</p>
+             <h1 class="text-xl font-bold">My Dashboard</h1>
+             <p class="mt-1 text-sm text-muted">Daily shift view for attendance, assigned work and requests.</p></div>
+        <div class="flex gap-2">
+            <AppButton Secondary OnClick="OpenLeaveDialog"><AppIcon Name="calendar" /> Apply Leave</AppButton>
+            <AppButton OnClick="ToggleCheckIn"><AppIcon Name="check-circle" /> @(_checkedIn ? "Check Out" : "Check In")</AppButton>
+        </div>
+    </header>
+    <p class="rounded-md border border-line bg-surface px-3 py-2 text-sm text-muted">Preview only: attendance, assignments and leave changes are not saved.</p>
 
-        <MudStack Row="true" AlignItems="AlignItems.Center" Class="dashboard-header-actions">
-            <MudButton Variant="Variant.Outlined" 
-                       StartIcon="@Icons.Material.Filled.EventAvailable" 
-                       Class="dashboard-action-secondary"
-                       OnClick="OpenLeaveDialog">
-                Apply Leave
-            </MudButton>
-            <MudButton Variant="Variant.Filled" 
-                       StartIcon="@(_checkedIn ? Icons.Material.Filled.Logout : Icons.Material.Filled.Fingerprint)" 
-                       Class="@(_checkedIn ? "dashboard-action-secondary" : "dashboard-action-primary")"
-                       Style="@(_checkedIn ? "background-color: var(--mud-palette-error) !important; color: white !important; border-radius: 8px !important;" : "")"
-                       OnClick="ToggleCheckIn">
-                @(_checkedIn ? "Check Out" : "Check In")
-            </MudButton>
-        </MudStack>
-    </MudStack>
-
-    <MudGrid Spacing="2" Class="dashboard-kpis">
+    <section class="grid grid-cols-2 gap-2.5 lg:grid-cols-4" aria-label="Staff summary">
         @foreach (var metric in _metrics)
         {
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi" Style="transition: transform 0.2s ease, box-shadow 0.2s ease; cursor: default;">
-                    <MudPaper Elevation="0" Class="@($"dashboard-kpi-icon {metric.IconClass}")">
-                        <MudIcon Icon="@metric.Icon" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">@metric.Label</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong">@metric.Value</MudText>
-                        <MudText Typo="Typo.caption" Class="@metric.TrendClass">@metric.Trend</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
+            <div class="flex gap-3 rounded-lg border border-line bg-surface p-3">
+                <AppIcon Name="@metric.Icon" />
+                <div><p class="text-xs text-muted">@metric.Label</p><strong>@metric.Value</strong><p class="text-xs text-muted">@metric.Trend</p></div>
+            </div>
         }
-    </MudGrid>
+    </section>
 
-    <MudGrid Spacing="2" Class="dashboard-grid">
-        <!-- Weekly Work Progress Chart -->
-        <MudItem xs="12" lg="8">
-            <MudPaper Elevation="0" Class="dashboard-panel dashboard-panel-wide">
-                <MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Class="dashboard-panel-header">
-                    <MudStack Spacing="0">
-                        <MudText Typo="Typo.h6" HtmlTag="h2">Weekly Work Progress</MudText>
-                        <MudText Typo="Typo.caption">Assigned tasks completed against planned workload</MudText>
-                    </MudStack>
-                    <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Outlined">Current week</MudChip>
-                </MudStack>
-
-                <MudStack Row="true" Class="revenue-bars" Style="min-height: 220px; align-items: flex-end;">
-                    @foreach (var item in _workProgress)
-                    {
-                        <MudStack AlignItems="AlignItems.Center" Justify="Justify.FlexEnd" Spacing="1" Class="revenue-day">
-                            <div class="revenue-track">
-                                <div class="revenue-bar sales" style="height:@($"{item.Planned}%")" title="Planned: @item.Planned%"></div>
-                                <div class="revenue-bar collected" style="height:@($"{item.Completed}%")" title="Completed: @item.Completed%"></div>
-                            </div>
-                            <MudText Typo="Typo.caption">@item.Day</MudText>
-                        </MudStack>
-                    }
-                </MudStack>
-
-                <MudStack Row="true" AlignItems="AlignItems.Center" Class="dashboard-legend" Style="margin-top: 16px;">
-                    <MudText Typo="Typo.caption"><i class="legend-dot sales"></i>Planned</MudText>
-                    <MudText Typo="Typo.caption"><i class="legend-dot collected"></i>Completed</MudText>
-                </MudStack>
-            </MudPaper>
-        </MudItem>
-
-        <!-- Today's Assignments -->
-        <MudItem xs="12" lg="4">
-            <MudPaper Elevation="0" Class="dashboard-panel" Style="display: flex; flex-direction: column; height: 100%;">
-                <MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Class="dashboard-panel-header" Style="margin-bottom: 12px;">
-                    <MudStack Spacing="0">
-                        <MudText Typo="Typo.h6" HtmlTag="h2">Today&apos;s Assignments</MudText>
-                        <MudText Typo="Typo.caption">Work queued for your shift</MudText>
-                    </MudStack>
-                    <MudIcon Icon="@Icons.Material.Filled.AssignmentTurnedIn" Class="dashboard-panel-icon" />
-                </MudStack>
-
-                <MudStack Spacing="2" Class="dispatch-list" Style="flex: 1; max-height: 340px; overflow-y: auto;">
-                    @foreach (var assignment in _assignments)
-                    {
-                        <MudPaper Elevation="0" Class="dispatch-item" Style="display: flex; align-items: center; justify-content: space-between; padding: 12px; border: 1px solid var(--mud-palette-divider); border-radius: 8px;">
-                            <MudStack Spacing="0" Style="flex: 1; min-width: 0;">
-                                <MudText Typo="Typo.subtitle2" Style="@(assignment.Status == "Completed" ? "text-decoration: line-through; color: var(--mud-palette-text-disabled);" : "font-weight: 600;")">
-                                    @assignment.Title
-                                </MudText>
-                                <MudText Typo="Typo.caption" Style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                    @assignment.Detail
-                                </MudText>
-                            </MudStack>
-                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Style="flex-shrink: 0;">
-                                <MudChip T="string" Size="Size.Small" Class="@assignment.StatusClass">@assignment.Status</MudChip>
-                                @if (assignment.Status != "Completed")
-                                {
-                                    <MudIconButton Icon="@Icons.Material.Filled.CheckCircleOutline" 
-                                                   Color="Color.Success" 
-                                                   Size="Size.Small" 
-                                                   OnClick="() => CompleteAssignment(assignment.Title)" 
-                                                   Title="Mark Completed" />
-                                }
-                            </MudStack>
-                        </MudPaper>
-                    }
-                </MudStack>
-            </MudPaper>
-        </MudItem>
-
-        <!-- Shift Timeline -->
-        <MudItem xs="12" lg="4">
-            <MudPaper Elevation="0" Class="dashboard-panel">
-                <MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Class="dashboard-panel-header">
-                    <MudStack Spacing="0">
-                        <MudText Typo="Typo.h6" HtmlTag="h2">Shift Timeline</MudText>
-                        <MudText Typo="Typo.caption">Attendance and break progress</MudText>
-                    </MudStack>
-                    <MudIcon Icon="@Icons.Material.Filled.Schedule" Class="dashboard-panel-icon warning" />
-                </MudStack>
-
-                <MudStack Spacing="0" Class="stock-list">
-                    @foreach (var shift in _shiftTimeline)
-                    {
-                        <div class="stock-row">
-                            <MudStack Spacing="0">
-                                <MudText Typo="Typo.subtitle2">@shift.Label</MudText>
-                                <MudText Typo="Typo.caption">@shift.Time</MudText>
-                            </MudStack>
-                            <MudProgressLinear Value="@shift.Progress"
-                                               Rounded="true"
-                                               Size="Size.Small"
-                                               Class="stock-progress"
-                                               Color="@(shift.Status == "Done" ? Color.Success : shift.Status == "Active" ? Color.Info : Color.Default)" />
-                            <MudText Typo="Typo.caption" Class="stock-count">@shift.Status</MudText>
+    <div class="grid min-w-0 gap-3 lg:grid-cols-3">
+        <section class="min-w-0 rounded-lg border border-line bg-surface p-4 lg:col-span-2">
+            <h2 class="font-semibold">Weekly Work Progress</h2>
+            <p class="mb-3 text-xs text-muted">Completed against planned workload</p>
+            <div class="grid grid-cols-7 gap-1" aria-label="Weekly work progress">
+                @foreach (var item in _workProgress)
+                {
+                    <div class="grid justify-items-center gap-2 text-xs text-muted" title="@($"{item.Day}: {item.Completed}% completed, {item.Planned}% planned")">
+                        <div class="flex h-32 items-end gap-1" aria-hidden="true">
+                            <span class="w-2.5 rounded-t bg-slate-300 sm:w-4" style="height:@($"{item.Planned}%")"></span>
+                            <span class="w-2.5 rounded-t bg-emerald-600 sm:w-4" style="height:@($"{item.Completed}%")"></span>
                         </div>
-                    }
-                </MudStack>
-            </MudPaper>
-        </MudItem>
+                        <span>@item.Day<span class="sr-only">: @item.Completed% completed, @item.Planned% planned</span></span>
+                    </div>
+                }
+            </div>
+            <div class="mt-3 flex gap-4 text-xs text-muted">
+                <span><i class="mr-1 inline-block size-2 rounded-full bg-slate-300"></i>Planned</span>
+                <span><i class="mr-1 inline-block size-2 rounded-full bg-emerald-600"></i>Completed</span>
+            </div>
+        </section>
+        <section class="rounded-lg border border-line bg-surface p-4">
+            <h2 class="mb-3 font-semibold">Today’s Assignments</h2>
+            <div class="grid gap-2">
+                @foreach (var assignment in _assignments)
+                {
+                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line p-2">
+                        <div class="min-w-0"><strong class="text-sm">@assignment.Title</strong><p class="text-xs text-muted">@assignment.Detail</p></div>
+                        <div class="flex items-center gap-2">
+                            <span class="@StatusClass(assignment.StatusClass)">@assignment.Status</span>
+                            @if (assignment.Status != "Completed")
+                            {
+                                <AppButton Secondary aria-label="@($"Mark {assignment.Title} completed")" OnClick="() => CompleteAssignment(assignment.Title)"><AppIcon Name="check-circle" /></AppButton>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
 
-        <!-- My Requests Table -->
-        <MudItem xs="12" lg="8">
-            <MudPaper Elevation="0" Class="dashboard-panel dashboard-panel-wide">
-                <MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Class="dashboard-panel-header">
-                    <MudStack Spacing="0">
-                        <MudText Typo="Typo.h6" HtmlTag="h2">My Requests</MudText>
-                        <MudText Typo="Typo.caption">Recent leave, salary, and HR updates</MudText>
-                    </MudStack>
-                    <MudButton Variant="Variant.Text" EndIcon="@Icons.Material.Filled.ArrowForward" Size="Size.Small">View all</MudButton>
-                </MudStack>
+        <section class="rounded-lg border border-line bg-surface p-4">
+            <h2 class="mb-3 font-semibold">Shift Timeline</h2>
+            @foreach (var shift in _shiftTimeline)
+            {
+                <div class="grid gap-1 border-b border-line py-2 last:border-0">
+                    <div class="flex justify-between gap-2 text-sm"><strong>@shift.Label</strong><span>@shift.Status</span></div>
+                    <progress class="h-2 w-full accent-primary" value="@shift.Progress" max="100" aria-label="@shift.Label"></progress>
+                    <p class="text-xs text-muted">@shift.Time</p>
+                </div>
+            }
+        </section>
+        <section class="min-w-0 lg:col-span-2">
+            <h2 class="mb-2 font-semibold">My Requests</h2>
+            <AppTable TItem="RequestItem" Label="My Requests" Items="@_requests" Columns="@RequestColumns" />
+        </section>
+    </div>
+</div>
 
-                <MudTable Items="@_requests" Dense="true" Hover="true" Elevation="0" Class="invoice-table" Breakpoint="Breakpoint.Sm" Style="border: 1px solid var(--mud-palette-divider); border-radius: 8px;">
-                    <HeaderContent>
-                        <MudTh>Request Description</MudTh>
-                        <MudTh>Category</MudTh>
-                        <MudTh>Date</MudTh>
-                        <MudTh>Status</MudTh>
-                    </HeaderContent>
-                    <RowTemplate Context="request">
-                        <MudTd DataLabel="Request">@request.Title</MudTd>
-                        <MudTd DataLabel="Category">@request.Category</MudTd>
-                        <MudTd DataLabel="Date">
-                            <MudText Typo="Typo.body2" Class="invoice-amount">@request.Date</MudText>
-                        </MudTd>
-                        <MudTd DataLabel="Status">
-                            <MudChip T="string" Size="Size.Small" Class="@request.StatusClass">@request.Status</MudChip>
-                        </MudTd>
-                    </RowTemplate>
-                </MudTable>
-            </MudPaper>
-        </MudItem>
-    </MudGrid>
-</MudStack>
+<AppModal Open="@_leaveDialogOpen" Title="Apply for Leave" OnClose="CloseLeaveDialog">
+    <div class="grid gap-3">
+        <div class="grid gap-1 text-sm font-medium"><label for="employee-leave-type">Leave Type</label>
+            <AppSelect TValue="string" id="employee-leave-type" class="w-full" @bind-Value="_leaveType" Options="@LeaveOptions" />
+        </div>
+        <AppDatePicker @bind-Value="_leaveStartDate" Label="Start Date" />
+        <AppDatePicker @bind-Value="_leaveEndDate" Label="End Date" />
+        <label class="grid gap-1 text-sm font-medium">Reason for Leave
+            <textarea class="w-full rounded-md border border-line bg-surface p-2 text-sm" rows="3" @bind="_leaveReason" placeholder="Please describe the reason..."></textarea>
+        </label>
+        <div class="flex justify-end gap-2">
+            <AppButton Secondary OnClick="CloseLeaveDialog">Cancel</AppButton>
+            <AppButton OnClick="SubmitLeaveRequest">Submit Request</AppButton>
+        </div>
+    </div>
+</AppModal>
 
-<!-- Inline Dialog for Leave Request -->
-<MudDialog @bind-Visible="_leaveDialogOpen" Options="_dialogOptions">
-    <TitleContent>
-        <MudText Typo="Typo.h6">
-            <MudIcon Icon="@Icons.Material.Filled.EventAvailable" Class="mr-3" Color="Color.Primary" /> Apply for Leave
-        </MudText>
-    </TitleContent>
-    <DialogContent>
-        <MudStack Spacing="3" Class="pt-2">
-            <MudSelect T="string" Label="Leave Type" @bind-Value="_leaveType" Variant="Variant.Outlined" Dense="true" Margin="Margin.Dense">
-                <MudSelectItem Value="@("Casual Leave")" />
-                <MudSelectItem Value="@("Sick Leave")" />
-                <MudSelectItem Value="@("Earned Leave")" />
-                <MudSelectItem Value="@("Maternity/Paternity Leave")" />
-            </MudSelect>
-            <AppDatePicker @bind-Value="_leaveStartDate" Label="Start Date" />
-            <AppDatePicker @bind-Value="_leaveEndDate" Label="End Date" />
-            <MudTextField T="string" Label="Reason for Leave" @bind-Value="_leaveReason" Variant="Variant.Outlined" Lines="3" Placeholder="Please describe the reason..." Margin="Margin.Dense" />
-        </MudStack>
-    </DialogContent>
-    <DialogActions>
-        <MudButton Variant="Variant.Text" Color="Color.Secondary" OnClick="CloseLeaveDialog">Cancel</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" Style="border-radius: 6px;" OnClick="SubmitLeaveRequest">Submit Request</MudButton>
-    </DialogActions>
-</MudDialog>
 
 @code {
+    private static readonly AppSelectOption[] LeaveOptions = new[] { "Casual Leave", "Sick Leave", "Earned Leave", "Maternity/Paternity Leave" }
+        .Select(x => AppSelectOption.From(x, x)).ToArray();
+
+    private static readonly AppTableColumn<RequestItem>[] RequestColumns =
+    [
+        new("Request Description", x => x.Title, x => x.Title),
+        new("Category", x => x.Category, x => x.Category),
+        new("Date", x => x.Date, x => x.Date),
+        new("Status", x => x.Status, x => x.Status, ValueClass: x => StatusClass(x.StatusClass))
+    ];
+
+    private static string StatusClass(string status) => status switch
+    {
+        "chip-success" => "rounded bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-900",
+        "chip-warning" => "rounded bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-900",
+        "chip-danger" => "rounded bg-rose-100 px-2 py-1 text-xs font-semibold text-rose-900",
+        _ => "rounded bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-900"
+    };
+
+
     private bool _checkedIn = true;
     private bool _leaveDialogOpen;
     private string _leaveType = "Casual Leave";
@@ -224,20 +133,13 @@
     private DateTime? _leaveEndDate = DateTime.Today.AddDays(1);
     private string _leaveReason = "";
 
-    private readonly DialogOptions _dialogOptions = new() 
-    { 
-        CloseButton = true, 
-        MaxWidth = MaxWidth.Small, 
-        FullWidth = true,
-        BackdropClick = false
-    };
 
     private List<Metric> _metrics = new()
     {
-        new("Attendance", "Present", "Checked in at 09:12 AM", Icons.Material.Filled.FactCheck, "accent-green", "trend-up"),
-        new("Shift Time", "8h 30m", "General shift: 9:00 AM - 6:00 PM", Icons.Material.Filled.Schedule, "accent-blue", "trend-neutral"),
-        new("Open Tasks", "4", "1 high priority today", Icons.Material.Filled.TaskAlt, "accent-amber", "trend-alert"),
-        new("Leave Balance", "12 Days", "1 request pending approval", Icons.Material.Filled.EventAvailable, "accent-red", "trend-down")
+        new("Attendance", "Present", "Checked in at 09:12 AM", "check-circle", "accent-green", "trend-up"),
+        new("Shift Time", "8h 30m", "General shift: 9:00 AM - 6:00 PM", "calendar", "accent-blue", "trend-neutral"),
+        new("Open Tasks", "4", "1 high priority today", "check-circle", "accent-amber", "trend-alert"),
+        new("Leave Balance", "12 Days", "1 request pending approval", "calendar", "accent-red", "trend-down")
     };
 
     private List<WorkProgressPoint> _workProgress = new()
@@ -286,8 +188,8 @@
         if (_checkedIn)
         {
             _checkedIn = false;
-            _metrics[0] = new Metric("Attendance", "Checked Out", $"Checked out at {DateTime.Now.ToString("hh:mm tt")}", Icons.Material.Filled.FactCheck, "accent-red", "trend-down");
-            _metrics[1] = new Metric("Shift Time", "8h 30m", "Shift completed for today", Icons.Material.Filled.Schedule, "accent-grey", "trend-neutral");
+            _metrics[0] = new Metric("Attendance", "Checked Out", $"Checked out at {DateTime.Now.ToString("hh:mm tt")}", "check-circle", "accent-red", "trend-down");
+            _metrics[1] = new Metric("Shift Time", "8h 30m", "Shift completed for today", "calendar", "accent-grey", "trend-neutral");
 
             // Update shift timeline check out
             var idx = _shiftTimeline.FindIndex(x => x.Label == "Check-out");
@@ -301,8 +203,8 @@
         else
         {
             _checkedIn = true;
-            _metrics[0] = new Metric("Attendance", "Present", $"Checked in at {DateTime.Now.ToString("hh:mm tt")}", Icons.Material.Filled.FactCheck, "accent-green", "trend-up");
-            _metrics[1] = new Metric("Shift Time", "8h 30m", "Active shift", Icons.Material.Filled.Schedule, "accent-blue", "trend-neutral");
+            _metrics[0] = new Metric("Attendance", "Present", $"Checked in at {DateTime.Now.ToString("hh:mm tt")}", "check-circle", "accent-green", "trend-up");
+            _metrics[1] = new Metric("Shift Time", "8h 30m", "Active shift", "calendar", "accent-blue", "trend-neutral");
 
             // Update shift timeline check in
             var idx = _shiftTimeline.FindIndex(x => x.Label == "Check-in");
@@ -360,7 +262,7 @@
         _requests.Insert(0, new RequestItem(_leaveReason, _leaveType, _leaveStartDate.Value.ToString("dd MMM yyyy"), "Pending", "chip-warning"));
 
         // Update Leave balance status trend
-        _metrics[3] = new Metric("Leave Balance", "12 Days", "New leave request submitted", Icons.Material.Filled.EventAvailable, "accent-red", "trend-down");
+        _metrics[3] = new Metric("Leave Balance", "12 Days", "New leave request submitted", "calendar", "accent-red", "trend-down");
 
         _leaveDialogOpen = false;
         Snackbar.Success("Leave request submitted successfully.");
@@ -398,7 +300,7 @@
             "Open Tasks", 
             openCount.ToString(), 
             openCount > 0 ? $"{priorityCount} priority tasks pending" : "All tasks completed!", 
-            Icons.Material.Filled.TaskAlt, 
+            "check-circle",
             openCount > 0 ? "accent-amber" : "accent-green", 
             openCount > 0 ? "trend-alert" : "trend-up"
         );

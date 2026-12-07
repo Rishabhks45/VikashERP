@@ -56,7 +56,7 @@
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 16px;
-    box-shadow: var(--mud-elevation-1);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
 }
 
 /* KPI Cards Layout */
@@ -94,9 +94,6 @@
     color: #ffffff;
 }
 
-.dashboard-kpi-icon .mud-icon-root {
-    font-size: 24px;
-}
 
 /* Accents */
 .accent-blue {

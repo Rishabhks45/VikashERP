@@ -19,18 +19,18 @@
     <div class="profile-container">
         <header class="profile-header">
             <div>
-                <span style="text-transform: uppercase; letter-spacing: 0.1em; font-size: 10px; font-weight: 700; color: var(--mud-palette-primary); margin-bottom: 4px; display: block;">Account Center</span>
-                <h1 style="font-size: 24px; font-weight: 800; letter-spacing: -0.05em; font-family: var(--mud-typography-h1-font-family); margin: 0;">My Profile</h1>
-                <span style="font-size: 12px; color: var(--mud-palette-text-secondary); margin-top: 4px; display: block;">Manage your personal information and account settings</span>
+                <span style="text-transform: uppercase; letter-spacing: 0.1em; font-size: 10px; font-weight: 700; color: var(--erp-primary); margin-bottom: 4px; display: block;">Account Center</span>
+                <h1 style="font-size: 24px; font-weight: 800; letter-spacing: -0.05em; font-family: inherit; margin: 0;">My Profile</h1>
+                <span style="font-size: 12px; color: var(--erp-muted); margin-top: 4px; display: block;">Manage your personal information and account settings</span>
             </div>
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveProfile" StartIcon="@Icons.Material.Filled.Edit" Style="border-radius: 8px; font-weight: 800; text-transform: none; padding: 8px 18px; font-size: 0.85rem;">
+            <AppButton OnClick="SaveProfile">
                 Update Profile
-            </MudButton>
+            </AppButton>
         </header>
 
-        <MudGrid Spacing="4">
+        <div class="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <!-- Sidebar: Identity Card & Privileges -->
-            <MudItem xs="12" md="4">
+            <div>
                 <div class="profile-card pa-5 identity-card">
                     <div class="avatar-container" @onclick="ViewProfileImage">
                         @if (!string.IsNullOrEmpty(_profilePictureUrl))
@@ -42,30 +42,30 @@
                             <div class="avatar-initials-el">@GetInitials()</div>
                         }
                         <div class="avatar-online-indicator"></div>
-                        
+
                         <!-- Overlay camera button to upload -->
                         <div class="avatar-edit-overlay" @onclick:stopPropagation="true">
                             <InputFile id="avatar-file-input" OnChange="HandleFileSelected" accept="image/*" style="display:none;" />
                             <label for="avatar-file-input" class="avatar-edit-label">
-                                <MudIcon Icon="@Icons.Material.Filled.PhotoCamera" Size="Size.Small" />
+                                <AppIcon Name="image" />
                             </label>
                         </div>
                     </div>
 
                     @if (!string.IsNullOrEmpty(_profilePictureUrl))
                     {
-                        <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="ClearProfilePicture" Style="font-size: 0.75rem; text-transform: none; margin-top: 4px;">
+                        <AppButton OnClick="ClearProfilePicture" Secondary>
                             Remove Photo
-                        </MudButton>
+                        </AppButton>
                     }
 
-                    <MudText Typo="Typo.h5" Style="font-family: var(--mud-typography-h1-font-family); font-weight: 800; margin-top: 16px;">@_userName</MudText>
+                    <h2 class=" mt-4 text-xl font-bold">@_userName</h2>
                     <span class="role-badge mt-2">@_userRole</span>
-                    
+
                     <div class="details-list">
                         <div class="detail-row">
                             <div class="detail-icon-backdrop">
-                                <MudIcon Icon="@Icons.Material.Filled.Email" />
+                                <AppIcon Name="mail" />
                             </div>
                             <div class="detail-info">
                                 <span class="detail-label">Personal Email</span>
@@ -74,7 +74,7 @@
                         </div>
                         <div class="detail-row">
                             <div class="detail-icon-backdrop">
-                                <MudIcon Icon="@Icons.Material.Filled.Phone" />
+                                <AppIcon Name="info" />
                             </div>
                             <div class="detail-info">
                                 <span class="detail-label">Direct Line</span>
@@ -83,7 +83,7 @@
                         </div>
                         <div class="detail-row">
                             <div class="detail-icon-backdrop">
-                                <MudIcon Icon="@Icons.Material.Filled.LocationOn" />
+                                <AppIcon Name="info" />
                             </div>
                             <div class="detail-info">
                                 <span class="detail-label">Location</span>
@@ -93,13 +93,7 @@
                     </div>
 
                     <div class="logout-btn-container">
-                        <MudButton Variant="Variant.Outlined" 
-                                   Class="terminate-btn"
-                                   FullWidth="true" 
-                                   Href="/account/logout"
-                                   StartIcon="@Icons.Material.Filled.Logout">
-                            Terminate Session (Logout)
-                        </MudButton>
+                        <a class="terminate-btn flex w-full justify-center rounded-md border border-line px-3 py-2 text-sm" href="/account/logout">Sign Out</a>
                     </div>
                 </div>
 
@@ -108,170 +102,175 @@
                     <span class="privileges-title">Role Privileges</span>
                     <div class="privileges-list">
                         <div class="privilege-item">
-                            <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Class="privilege-icon" />
-                            <span class="privilege-text">@(char.ToUpper(_userRole[0]) + _userRole.Substring(1)) Authority</span>
+                            <AppIcon Name="check-circle" Class="privilege-icon" />
+                            <span class="privilege-text">@(string.IsNullOrWhiteSpace(_userRole) ? "Account" : char.ToUpper(_userRole[0]) + _userRole.Substring(1)) Authority</span>
                         </div>
                         <div class="privilege-item">
-                            <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Class="privilege-icon" />
+                            <AppIcon Name="check-circle" Class="privilege-icon" />
                             <span class="privilege-text">System Access</span>
                         </div>
                         @if (_userRole.Contains("Admin", StringComparison.OrdinalIgnoreCase))
                         {
                             <div class="privilege-item">
-                                <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Class="privilege-icon" />
+                                <AppIcon Name="check-circle" Class="privilege-icon" />
                                 <span class="privilege-text">Global Management</span>
                             </div>
                         }
                     </div>
                 </div>
-            </MudItem>
+            </div>
 
             <!-- Main Body: Tabs Layout -->
-            <MudItem xs="12" md="8">
-                <MudTabs Elevation="0" Rounded="true" ApplyEffectsToContainer="true" Color="Color.Primary" ActiveTabClass="font-weight-bold" Class="profile-tabs-card">
+            <div>
+                <section class="rounded-lg border border-line bg-surface">
+    <nav class="flex flex-wrap gap-2 border-b border-line p-3" aria-label="Profile sections">
+        @foreach (var tab in ProfileTabs)
+        {
+            <button type="button" aria-pressed="@(_profileTab == tab ? "true" : "false")" @onclick="() => _profileTab = tab"
+                    class="rounded-md border px-3 py-2 text-sm @(_profileTab == tab ? "border-primary font-semibold" : "border-transparent text-muted")">@tab</button>
+        }
+    </nav>
                     <!-- Personal Account Info Tab -->
-                    <MudTabPanel Text="General Info" Icon="@Icons.Material.Filled.Person">
-                        <MudGrid Spacing="3">
-                            <MudItem xs="12" sm="6">
-                                <MudTextField @bind-Value="_profileModel.FirstName" Label="First Name" Variant="Variant.Outlined" Margin="Margin.Dense" Class="custom-input" ShrinkLabel="true" />
-                            </MudItem>
-                            <MudItem xs="12" sm="6">
-                                <MudTextField @bind-Value="_profileModel.LastName" Label="Last Name" Variant="Variant.Outlined" Margin="Margin.Dense" Class="custom-input" ShrinkLabel="true" />
-                            </MudItem>
-                            <MudItem xs="12" sm="6">
-                                <MudTextField @bind-Value="_profileModel.Email" Label="Personal Email" Variant="Variant.Outlined" Margin="Margin.Dense" Class="custom-input" ShrinkLabel="true" ReadOnly="true" />
-                            </MudItem>
-                            <MudItem xs="12" sm="6">
-                                <MudTextField @bind-Value="_profileModel.PhoneNumber" Label="Direct Contact (Phone)" Variant="Variant.Outlined" Margin="Margin.Dense" Class="custom-input" ShrinkLabel="true" />
-                            </MudItem>
-                            <MudItem xs="12" sm="6">
-                                <MudSelect T="string" @bind-Value="_profileModel.Location" Label="Operating Region (Location)" Variant="Variant.Outlined" Margin="Margin.Dense" Class="custom-input" ShrinkLabel="true">
-                                    <MudSelectItem Value='@("India")'>India</MudSelectItem>
-                                    <MudSelectItem Value='@("USA")'>USA</MudSelectItem>
-                                    <MudSelectItem Value='@("Europe")'>Europe</MudSelectItem>
-                                    <MudSelectItem Value='@("Middle East")'>Middle East</MudSelectItem>
-                                    <MudSelectItem Value='@("Not Set")'>Not Set</MudSelectItem>
-                                </MudSelect>
-                            </MudItem>
-                            <MudItem xs="12">
-                                <MudTextField @bind-Value="_profileModel.Bio" Label="Executive Bio" Lines="3" Variant="Variant.Outlined" Margin="Margin.Dense" Class="custom-input" ShrinkLabel="true" placeholder="Write something about your role and responsibilities..." />
-                            </MudItem>
-                        </MudGrid>
-                    </MudTabPanel>
+                    @if (_profileTab == "General Info")
+                    {
+                    <div class="p-4">
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <div>
+                                <label class="grid gap-1 text-sm">First Name<InputText class="@ProfileField" @bind-Value="_profileModel.FirstName" /></label>
+                            </div>
+                            <div>
+                                <label class="grid gap-1 text-sm">Last Name<InputText class="@ProfileField" @bind-Value="_profileModel.LastName" /></label>
+                            </div>
+                            <div>
+                                <label class="grid gap-1 text-sm">Personal Email<InputText class="@ProfileField" @bind-Value="_profileModel.Email" readonly /></label>
+                            </div>
+                            <div>
+                                <label class="grid gap-1 text-sm">Direct Contact (Phone)<InputText class="@ProfileField" @bind-Value="_profileModel.PhoneNumber" /></label>
+                            </div>
+                            <div>
+                                <div class="grid gap-1 text-sm"><label for="profile-region">Operating Region (Location)</label><AppSelect TValue="string" id="profile-region" class="w-full" @bind-Value="_profileModel.Location" Options="@RegionOptions" /></div>
+                            </div>
+                            <div>
+                                <label class="grid gap-1 text-sm">Executive Bio<InputTextArea class="@ProfileField" @bind-Value="_profileModel.Bio" rows="3" /></label>
+                            </div>
+                        </div>
+                    </div>
+                    }
 
                     <!-- Security Tab -->
-                    <MudTabPanel Text="Security" Icon="@Icons.Material.Filled.Security">
-                        <MudText Typo="Typo.h6" Style="font-family: var(--mud-typography-h6-font-family); font-weight: 700;" Class="mb-4">Change Security Protocol (Password)</MudText>
-                        <MudGrid Spacing="3">
-                            <MudItem xs="12">
-                                <MudTextField T="string" @bind-Value="_newPass" Label="New Access Credential" InputType="@_newPassType" Adornment="Adornment.End" AdornmentIcon="@_newPassIcon" OnAdornmentClick="@(() => _newPassShow = !_newPassShow)" Variant="Variant.Outlined" Margin="Margin.Dense" Class="custom-input" />
-                            </MudItem>
-                            <MudItem xs="12">
-                                <MudTextField T="string" @bind-Value="_confirmPass" Label="Confirm Credential" InputType="@_confirmPassType" Adornment="Adornment.End" AdornmentIcon="@_confirmPassIcon" OnAdornmentClick="@(() => _confirmPassShow = !_confirmPassShow)" Variant="Variant.Outlined" Margin="Margin.Dense" Class="custom-input" />
-                            </MudItem>
-                        </MudGrid>
+                    @if (_profileTab == "Security")
+                    {
+                    <div class="p-4">
+                        <h3 class="mb-4 font-semibold">Change Security Protocol (Password)</h3>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <div>
+                                <label class="grid gap-1 text-sm">New Access Credential<input class="@ProfileField" autocomplete="new-password" type="@(_newPassShow ? "text" : "password")" @bind="_newPass" /></label><label class="mt-1 flex items-center gap-2 text-xs"><input type="checkbox" @bind="_newPassShow" /> Show password</label>
+                            </div>
+                            <div>
+                                <label class="grid gap-1 text-sm">Confirm Credential<input class="@ProfileField" autocomplete="new-password" type="@(_confirmPassShow ? "text" : "password")" @bind="_confirmPass" /></label><label class="mt-1 flex items-center gap-2 text-xs"><input type="checkbox" @bind="_confirmPassShow" /> Show confirmation</label>
+                            </div>
+                        </div>
                         <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
-                            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ChangePassword" Style="border-radius: 8px; font-weight: 800; text-transform: none;">Commit New Password</MudButton>
+                            <AppButton OnClick="ChangePassword">Commit New Password</AppButton>
                         </div>
 
-                        <div style="margin-top: 32px; border-top: 1px solid var(--mud-palette-divider); padding-top: 24px;">
-                            <MudText Typo="Typo.h6" Style="font-family: var(--mud-typography-h6-font-family); font-weight: 700;" Class="mb-2">Multi-Factor Gateway</MudText>
-                            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">Add an extra layer of structural security to your administrator account.</MudText>
-                            <MudSwitch T="bool" Color="Color.Primary" Value="false" Label="Two-Factor Initialization" Disabled="true" />
-                            <MudText Typo="Typo.caption" Color="Color.Info" Style="font-style: italic;">Note: 2FA protocol coming in next system update.</MudText>
+                        <div style="margin-top: 32px; border-top: 1px solid var(--erp-line); padding-top: 24px;">
+                            <h3 class="mb-2 font-semibold">Multi-Factor Gateway</h3>
+                            <p class="mb-4 text-sm">Add an extra layer of structural security to your administrator account.</p>
+                            <label class="flex items-center gap-2 text-sm"><input type="checkbox" disabled /> Two-factor authentication</label>
+                            <p class=" text-xs text-muted">Note: 2FA protocol coming in next system update.</p>
                         </div>
-                    </MudTabPanel>
+                    </div>
+                    }
 
                     <!-- Activity Tab -->
-                    <MudTabPanel Text="Activity" Icon="@Icons.Material.Filled.History">
-                        <MudText Typo="Typo.h6" Style="font-family: var(--mud-typography-h6-font-family); font-weight: 700;" Class="mb-4">Ledger Activity Audit</MudText>
-                        
+                    @if (_profileTab == "Activity")
+                    {
+                    <div class="p-4">
+                        <h3 class="mb-4 font-semibold">Ledger Activity Audit</h3>
+
                         <div style="display: flex; flex-direction: column; gap: 16px;">
                             <div style="display: flex; gap: 16px; align-items: flex-start;">
-                                <div style="background: rgba(var(--mud-palette-success-rgb), 0.1); color: var(--mud-palette-success); padding: 8px; border-radius: 8px;">
-                                    <MudIcon Icon="@Icons.Material.Filled.Receipt" Size="Size.Small" />
+                                <div style="background: rgba(22, 163, 74, 0.1); color: #15803d; padding: 8px; border-radius: 8px;">
+                                    <AppIcon Name="invoice" />
                                 </div>
                                 <div style="flex-grow: 1;">
                                     <div style="display: flex; justify-content: space-between;">
-                                        <MudText Typo="Typo.body2" Style="font-weight: 700;">Profile Pulse Registered</MudText>
-                                        <MudText Typo="Typo.caption" Color="Color.Secondary">Just now</MudText>
+                                        <p class=" text-sm">Profile Pulse Registered</p>
+                                        <p class=" text-xs text-muted">Just now</p>
                                     </div>
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary">System successfully loaded executive informatics for session ID: @(string.IsNullOrEmpty(_userEmail) ? "anonymous" : _userEmail.Substring(0, Math.Min(_userEmail.Length, 8)))</MudText>
+                                    <p class=" text-xs text-muted">System successfully loaded executive informatics for session ID: @(string.IsNullOrEmpty(_userEmail) ? "anonymous" : _userEmail.Substring(0, Math.Min(_userEmail.Length, 8)))</p>
                                 </div>
                             </div>
                         </div>
-                    </MudTabPanel>
+                    </div>
+                    }
 
                     <!-- Conditional Customer Shop Management Tab -->
                     @if (_isCustomer)
                     {
-                        <MudTabPanel Text="My Shop" Icon="@Icons.Material.Filled.Storefront">
+                        if (_profileTab == "My Shop")
+                    {
+                    <div class="p-4">
                             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px;">
                                 <div>
-                                    <MudText Typo="Typo.h6" Style="font-family: var(--mud-typography-h6-font-family); font-weight: 700;">Shop Configuration</MudText>
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary">Configure business details, billing terms, and shipping addresses.</MudText>
+                                    <h3 class=" font-semibold">Shop Configuration</h3>
+                                    <p class=" text-xs text-muted">Configure business details, billing terms, and shipping addresses.</p>
                                 </div>
-                                <MudButton Variant="Variant.Filled" 
-                                           Color="Color.Primary" 
-                                           StartIcon="@Icons.Material.Filled.Save" 
-                                           OnClick="SaveShopDataAsync" 
-                                           Disabled="_savingShop"
-                                           Style="border-radius: 8px; font-weight: 800; text-transform: none; padding: 8px 18px; font-size: 0.85rem;">
+                                <AppButton OnClick="SaveShopDataAsync" Disabled="@_savingShop">
                                     @if (_savingShop)
                                     {
-                                        <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                                        <span role="status" aria-label="Working" class="inline-block size-5 animate-spin rounded-full border-2 border-line border-t-primary"></span>
                                         <span>Saving...</span>
                                     }
                                     else
                                     {
                                         <span>Save Shop Profile</span>
                                     }
-                                </MudButton>
+                                </AppButton>
                             </div>
 
                             @if (!string.IsNullOrWhiteSpace(_shopLoadError))
                             {
-                                <MudAlert Severity="Severity.Warning" Class="mb-4">@_shopLoadError</MudAlert>
+                                <p role="alert" class="mb-4 rounded border border-amber-500 p-2 text-sm">@_shopLoadError</p>
                             }
 
-                            <MudGrid Spacing="3">
-                                <MudItem xs="12" md="6">
-                                    <MudTextField @bind-Value="_shopModel.CompanyName" Label="Company/Shop Name" Variant="Variant.Outlined" Margin="Margin.Dense" Class="custom-input" />
-                                </MudItem>
-                                <MudItem xs="12" md="6">
-                                    <MudTextField @bind-Value="_shopModel.Gstin" Label="GSTIN" Variant="Variant.Outlined" Margin="Margin.Dense" Class="custom-input" />
-                                </MudItem>
-                                <MudItem xs="12" md="6">
-                                    <MudTextField @bind-Value="_shopModel.Phone" Label="Contact Phone" Variant="Variant.Outlined" Margin="Margin.Dense" Class="custom-input" />
-                                </MudItem>
-                                <MudItem xs="12" md="6">
-                                    <MudTextField @bind-Value="_shopModel.Email" Label="Shop Email" Variant="Variant.Outlined" Margin="Margin.Dense" Class="custom-input" />
-                                </MudItem>
-                                <MudItem xs="12">
-                                    <MudTextField @bind-Value="_shopModel.Address" Label="Shop Address" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="3" Class="custom-input" />
-                                </MudItem>
-                                <MudItem xs="12" md="4">
-                                    <MudSelect T="string" @bind-Value="_shopModel.DefaultPaymentMode" Label="Payment Term Defaults" Variant="Variant.Outlined" Margin="Margin.Dense" Class="custom-input">
-                                        <MudSelectItem Value='@("Cash")'>Cash Outright</MudSelectItem>
-                                        <MudSelectItem Value='@("A/C")'>A/C (Credit Account)</MudSelectItem>
-                                    </MudSelect>
-                                </MudItem>
-                                <MudItem xs="12" md="4">
-                                    <MudTextField Label="Credit Limit" Value="@($"₹{_shopModel.CreditLimit:N2}")" ReadOnly="true" Variant="Variant.Outlined" Margin="Margin.Dense" HelperText="Authorized Credit Boundary" Class="custom-input" />
-                                </MudItem>
-                                <MudItem xs="12" md="4">
-                                    <MudTextField Label="Current Balance" Value="@($"₹{Math.Abs(_shopModel.CurrentBalance):N2} {(_shopModel.CurrentBalance < 0 ? "Dues" : "Advance")}")" ReadOnly="true" Variant="Variant.Outlined" Margin="Margin.Dense" HelperText="Outstanding Ledger Status" Class="custom-input" />
-                                </MudItem>
-                            </MudGrid>
-                        </MudTabPanel>
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label class="grid gap-1 text-sm">Company/Shop Name<InputText class="@ProfileField" @bind-Value="_shopModel.CompanyName" /></label>
+                                </div>
+                                <div>
+                                    <label class="grid gap-1 text-sm">GSTIN<InputText class="@ProfileField" @bind-Value="_shopModel.Gstin" /></label>
+                                </div>
+                                <div>
+                                    <label class="grid gap-1 text-sm">Contact Phone<InputText class="@ProfileField" @bind-Value="_shopModel.Phone" /></label>
+                                </div>
+                                <div>
+                                    <label class="grid gap-1 text-sm">Shop Email<InputText class="@ProfileField" @bind-Value="_shopModel.Email" /></label>
+                                </div>
+                                <div>
+                                    <label class="grid gap-1 text-sm">Shop Address<InputTextArea class="@ProfileField" @bind-Value="_shopModel.Address" rows="3" /></label>
+                                </div>
+                                <div>
+                                    <div class="grid gap-1 text-sm"><label for="profile-payment">Payment Term Defaults</label><AppSelect TValue="string" id="profile-payment" class="w-full" @bind-Value="_shopModel.DefaultPaymentMode" Options="@ShopPaymentOptions" /></div>
+                                </div>
+                                <div>
+                                    <p class="text-sm">Credit Limit<br /><strong>&#8377;@_shopModel.CreditLimit.ToString("N2")</strong></p>
+                                </div>
+                                <div>
+                                    <p class="text-sm">Current Balance<br /><strong>&#8377;@Math.Abs(_shopModel.CurrentBalance).ToString("N2") @(_shopModel.CurrentBalance < 0 ? "Dues" : "Advance")</strong></p>
+                                </div>
+                            </div>
+                        </div>
                     }
-                </MudTabs>
+                    }
+                </section>
 
                 <!-- Tip Card -->
                 <div class="tip-card">
                     <div class="tip-content">
                         <div class="tip-icon-wrapper">
-                            <MudIcon Icon="@Icons.Material.Filled.Info" Size="Size.Medium" />
+                            <AppIcon Name="info" />
                         </div>
                         <div class="tip-text-container">
                             <span class="tip-title">Tip</span>
@@ -311,8 +310,8 @@
                         </svg>
                     </div>
                 </div>
-            </MudItem>
-        </MudGrid>
+            </div>
+        </div>
     </div>
 
     <!-- Image Cropper Overlay (Cropper.Blazor - same as mobile) -->
@@ -322,31 +321,31 @@
             <div class="crop-modal-content">
                 <div class="crop-modal-header">
                     <span class="crop-modal-title">
-                        <MudIcon Icon="@Icons.Material.Filled.Crop" Class="mr-2" Color="Color.Primary" />
+                        <AppIcon Name="cut" Class="mr-2" />
                         Crop Profile Picture
                     </span>
-                    <MudIconButton Icon="@Icons.Material.Filled.Close" OnClick="CancelCropper" />
+                    <AppButton Secondary OnClick="CancelCropper" aria-label="Close"><AppIcon Name="close" /></AppButton>
                 </div>
-                
+
                 <div class="crop-modal-body">
                     @if (_isCropping)
                     {
                         <div class="crop-loading-container">
-                            <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
-                            <span class="mt-3" style="color: var(--mud-palette-text-secondary); font-size: 0.85rem;">Processing image...</span>
+                            <span role="status" aria-label="Working" class="inline-block size-5 animate-spin rounded-full border-2 border-line border-t-primary"></span>
+                            <span class="mt-3" style="color: var(--erp-muted); font-size: 0.85rem;">Processing image...</span>
                         </div>
                     }
-                    
+
                     <div class="cropper-wrapper @(_isCropping ? "hidden" : "")">
                         <div style="width: 100%; height: 400px; background: #000; position: relative; border-radius: 8px; overflow: hidden;">
                             <CropperComponent @ref="_cropperComponent" Src="@_tempImageUrl" Options="_cropperOptions" />
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="crop-modal-footer">
-                    <MudButton Variant="Variant.Outlined" OnClick="CancelCropper" Style="border-radius: 8px; text-transform: none;">Cancel</MudButton>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CropAndSaveAsync" Disabled="_isCropping" Style="border-radius: 8px; text-transform: none; font-weight: 800;">
+                    <AppButton OnClick="CancelCropper" Secondary>Cancel</AppButton>
+                    <AppButton OnClick="CropAndSaveAsync" Disabled="@_isCropping">
                         @if (_isCropping)
                         {
                             <span>Cropping...</span>
@@ -355,7 +354,7 @@
                         {
                             <span>Crop & Apply</span>
                         }
-                    </MudButton>
+                    </AppButton>
                 </div>
             </div>
         </div>
@@ -366,7 +365,7 @@
     {
         <div class="view-image-overlay" @onclick="() => showViewImageModal = false">
             <div class="view-image-content" @onclick:stopPropagation="true">
-                <MudIconButton Icon="@Icons.Material.Filled.Close" OnClick="() => showViewImageModal = false" Class="view-close-btn" />
+                <AppButton Secondary OnClick="() => showViewImageModal = false" aria-label="Close" class="view-close-btn"><AppIcon Name="close" /></AppButton>
                 <img src="@GetImageUrl(_profilePictureUrl)" class="view-full-image" alt="Profile Picture" />
             </div>
         </div>
@@ -374,6 +373,15 @@
 }
 
 @code {
+    private string _profileTab = "General Info";
+    private const string ProfileField = "min-h-9 w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-ink";
+    private string[] ProfileTabs => _isCustomer ? ["General Info", "Security", "Activity", "My Shop"] : ["General Info", "Security", "Activity"];
+    private static readonly AppSelectOption[] RegionOptions = new[] { "India", "USA", "Europe", "Middle East", "Not Set" }
+        .Select(x => AppSelectOption.From(x, x)).ToArray();
+    private static readonly AppSelectOption[] ShopPaymentOptions =
+        [AppSelectOption.From("Cash", "Cash Outright"), AppSelectOption.From("A/C", "A/C (Credit Account)")];
+
+
     private bool _loading = true;
     private string _userName = string.Empty;
     private string _userEmail = string.Empty;
@@ -412,12 +420,8 @@
     private string _confirmPass = "";
     
     private bool _newPassShow = false;
-    private InputType _newPassType => _newPassShow ? InputType.Text : InputType.Password;
-    private string _newPassIcon => _newPassShow ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff;
 
     private bool _confirmPassShow = false;
-    private InputType _confirmPassType => _confirmPassShow ? InputType.Text : InputType.Password;
-    private string _confirmPassIcon => _confirmPassShow ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff;
 
     // Shop management
     private bool _savingShop = false;

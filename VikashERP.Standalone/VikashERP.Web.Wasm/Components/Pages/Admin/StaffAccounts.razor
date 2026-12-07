@@ -31,10 +31,10 @@
             }
         </div>
     }
-    else if (_loadFailed)
+    else if (_loadError is not null)
     {
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface p-3">
-            <p role="alert" class="text-sm text-muted">The staff directory could not be loaded.</p>
+            <p role="alert" class="text-sm text-muted">@_loadError</p>
             <AppButton Secondary OnClick="LoadUsersAsync">Try again</AppButton>
         </div>
     }
@@ -171,7 +171,7 @@
                 <div class="et-drawer-header">
                     <div class="et-drawer-header-main">
                         <div class="et-drawer-header-icon">
-                            <MudIcon Icon="@(_isNewUser ? Icons.Material.Filled.PersonAdd : Icons.Material.Filled.ManageAccounts)" />
+                            <AppIcon Name="people" Size="20" />
                         </div>
                         <div class="et-drawer-header-copy">
                             <h2 class="et-drawer-header-title">@(_isNewUser ? "New Staff Account" : "Modify User Profile")</h2>
@@ -181,7 +181,7 @@
                         </div>
                     </div>
                     <button type="button" class="et-drawer-close" aria-label="Close panel" @onclick="CloseDrawer">
-                        <MudIcon Icon="@Icons.Material.Filled.Close" />
+                        <AppIcon Name="close" />
                     </button>
                 </div>
 
@@ -189,29 +189,41 @@
                     <EditForm Model="@_editModel" OnValidSubmit="SaveUserAsync" Class="email-slide-panel-form" novalidate>
                         <FluentValidationValidator />
                         <div class="email-slide-panel-body" tabindex="-1">
-                            <MudStack Spacing="2">
-                                <MudTextField @bind-Value="_editModel.FirstName" Label="First Name *" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _editModel.FirstName)" />
-                                
-                                <MudTextField @bind-Value="_editModel.LastName" Label="Last Name *" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _editModel.LastName)" />
-                                
-                                <MudTextField @bind-Value="_editModel.Email" Label="Email Address *" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _editModel.Email)" InputType="InputType.Email" Disabled="@(!_isNewUser)" />
-
-                                <div class="grid gap-1"><label for="staff-edit-role" class="text-sm font-medium">System Role *</label>
+                            <div class="grid gap-3">
+                                <div class="grid gap-1">
+                                    <label for="staff-first-name" class="text-sm font-medium">First Name *</label>
+                                    <InputText id="staff-first-name" class="@StaffFieldClass" @bind-Value="_editModel.FirstName" autocomplete="given-name" />
+                                    <ValidationMessage For="@(() => _editModel.FirstName)" />
+                                </div>
+                                <div class="grid gap-1">
+                                    <label for="staff-last-name" class="text-sm font-medium">Last Name *</label>
+                                    <InputText id="staff-last-name" class="@StaffFieldClass" @bind-Value="_editModel.LastName" autocomplete="family-name" />
+                                    <ValidationMessage For="@(() => _editModel.LastName)" />
+                                </div>
+                                <div class="grid gap-1">
+                                    <label for="staff-email" class="text-sm font-medium">Email Address *</label>
+                                    <InputText id="staff-email" type="email" class="@StaffFieldClass" @bind-Value="_editModel.Email" disabled="@(!_isNewUser)" autocomplete="off" />
+                                    <ValidationMessage For="@(() => _editModel.Email)" />
+                                </div>
+                                <div class="grid gap-1">
+                                    <label for="staff-edit-role" class="text-sm font-medium">System Role *</label>
                                     <AppSelect id="staff-edit-role" class="w-full" @bind-Value="_editModel.Role" Options="@FormRoleOptions" />
                                     <ValidationMessage For="@(() => _editModel.Role)" />
                                 </div>
-
-                                <MudSwitch T="bool" @bind-Value="_editModel.IsActive" Label="Is Active Account" Color="Color.Success" />
-
-                                <MudTextField @bind-Value="_editModel.Password" 
-                                               Label="@GetPasswordFieldLabel()" 
-                                               Variant="Variant.Outlined" 
-                                               Margin="Margin.Dense" 
-                                               For="@(() => _editModel.Password)" 
-                                               InputType="InputType.Password" 
-                                               Placeholder="@GetPasswordFieldPlaceholder()"
-                                               HelperText="@GetPasswordFieldHelperText()" />
-                            </MudStack>
+                                <label class="inline-flex w-fit cursor-pointer items-center gap-2 text-sm font-medium">
+                                    <InputCheckbox class="peer sr-only" role="switch" @bind-Value="_editModel.IsActive" />
+                                    <span aria-hidden="true" class="relative h-5 w-9 rounded-full bg-muted after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-4 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary"></span>
+                                    Is Active Account
+                                </label>
+                                <div class="grid gap-1">
+                                    <label for="staff-password" class="text-sm font-medium">@GetPasswordFieldLabel()</label>
+                                    <InputText id="staff-password" type="password" class="@StaffFieldClass" @bind-Value="_editModel.Password"
+                                               placeholder="@GetPasswordFieldPlaceholder()" autocomplete="new-password"
+                                               aria-describedby="staff-password-help" />
+                                    <p id="staff-password-help" class="text-xs text-muted">@GetPasswordFieldHelperText()</p>
+                                    <ValidationMessage For="@(() => _editModel.Password)" />
+                                </div>
+                            </div>
                         </div>
 
                         <div class="email-slide-panel-footer">
@@ -256,6 +268,7 @@
     private UserAccountDto? _userToDelete = null;
 
     private const int PageSize = 10;
+    private const string StaffFieldClass = "min-h-9 w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60";
     private const string StaffActionClass = "block w-full rounded px-2 py-1.5 text-left text-sm hover:bg-canvas focus-visible:outline-2 focus-visible:outline-primary";
     private const string PagerClass = "min-h-8 rounded-md border border-line px-2 font-medium text-ink hover:bg-canvas focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40";
     private static readonly (string Key, string Label)[] SortColumns =
@@ -270,7 +283,8 @@
     private string _statusFilter = "";
     private string _sortColumn = "name";
     private bool _sortDescending;
-    private bool _loadFailed;
+    private string? _loadError;
+    private bool _loadingRequest;
     private int _staffPage;
 
     private (string Label, int Count)[] StaffStats =>
@@ -324,24 +338,47 @@
 
     private async Task LoadUsersAsync()
     {
+        if (_loadingRequest) return;
+        _loadingRequest = true;
         _loading = true;
-        _loadFailed = false;
+        _loadError = null;
         StateHasChanged();
+
         try
         {
             var client = HttpClientFactory.CreateClient("VikashERP.Api");
-            var result = await client.GetFromJsonAsync<List<UserAccountDto>>("api/users?includeCustomers=false");
+            using var response = await client.GetAsync("api/users?includeCustomers=false");
+            if (!response.IsSuccessStatusCode)
+            {
+                _loadError = (int)response.StatusCode switch
+                {
+                    401 => "Your session has expired. Sign in again to view staff accounts.",
+                    403 => "You do not have access to the staff directory.",
+                    var code => $"The staff directory could not be loaded (HTTP {code})."
+                };
+                return;
+            }
+
+            var result = await response.Content.ReadFromJsonAsync<List<UserAccountDto>>();
             StaffList = (result ?? [])
                 .Where(u => !string.Equals(u.Role, "Customer", StringComparison.OrdinalIgnoreCase))
                 .ToList();
         }
-        catch (Exception)
+        catch (HttpRequestException)
         {
-            _loadFailed = true;
-            NotificationService.Error("Failed to sync the staff directory.");
+            _loadError = "The staff directory could not reach the API. Check the connection and try again.";
+        }
+        catch (OperationCanceledException)
+        {
+            _loadError = "The staff directory request was interrupted. Try again.";
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            _loadError = "The staff directory received an invalid response from the API.";
         }
         finally
         {
+            _loadingRequest = false;
             _loading = false;
             StateHasChanged();
         }

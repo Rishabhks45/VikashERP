@@ -100,7 +100,7 @@
     color: #ffffff;
 }
 
-.dashboard-kpi-icon .mud-icon-root {
+.dashboard-kpi-icon svg {
     font-size: 24px;
 }
 
@@ -173,10 +173,7 @@
     max-width: 480px;
 }
 
-.search-bar-full ::deep .mud-input {
-    border-radius: 10px !important;
-    background-color: #f8fafc;
-}
+
 
 /* Data Table Styling */
 .supplier-table {
@@ -237,9 +234,7 @@
     border-color: #334155;
 }
 
-.app-dark-mode .search-bar-full ::deep .mud-input {
-    background-color: #0f172a;
-}
+
 
 .app-dark-mode .supplier-table ::deep th {
     background-color: #0f172a !important;

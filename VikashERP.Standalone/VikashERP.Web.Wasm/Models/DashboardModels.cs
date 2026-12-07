@@ -1,5 +1,4 @@
 using System;
-using MudBlazor;
 
 namespace VikashERP.Web.Wasm.Models;
 
@@ -18,4 +17,4 @@ public record ShiftItem(string Label, string Time, int Progress, string Status);
 public record RequestItem(string Title, string Category, string Date, string Status, string StatusClass);
 
 // Customer Dashboard
-public record OrderRecord(string OrderNo, DateTime Date, string Material, decimal Amount, string Status, Color StatusColor);
+public record OrderRecord(string OrderNo, DateTime Date, string Material, decimal Amount, string Status);

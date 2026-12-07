@@ -10,7 +10,7 @@ else
         </Authorized>
         <NotAuthorized>
             <button type="button" class="drv3-btn drv3-btn-lock" title="Locked" disabled>
-                <MudIcon Icon="@Icons.Material.Filled.Lock" Size="Size.Small" />
+                <AppIcon Name="lock" Size="16" />
             </button>
         </NotAuthorized>
     </AuthorizeView>
@@ -25,6 +25,6 @@ else
 
     private RenderFragment AdjustButton => @<button type="button" class="drv3-btn drv3-btn-edit"
                                                         title="Adjust Payment" @onclick="OnAdjust">
-        <MudIcon Icon="@Icons.Material.Filled.Edit" Size="Size.Small" />
+        <AppIcon Name="edit" Size="16" />
     </button>;
 }

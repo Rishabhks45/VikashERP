@@ -1,7 +1,6 @@
 @page "/quick-payments"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @implements IAsyncDisposable
-@using System.Net.Http.Json
 @using VikashERP.Web.Wasm.Services
 @using VikashERP.Web.Wasm.Services.Interfaces
 @using VikashERP.Web.Wasm.Models
@@ -14,173 +13,98 @@
 
 <PageLoader IsVisible="@_loading" Text="Loading payments ledger..." />
 
-<div class="qp-page">
-    <header class="qp-header">
+<div class="mb-8 grid min-w-0 gap-4 text-ink">
+    <header class="flex flex-col items-start justify-between gap-3 border-b border-line pb-3 sm:flex-row sm:items-center">
         <div>
-            <h1>Customer Quick Payments</h1>
-            <p>Record customer dues payments and review collection history.</p>
+            <h1 class="text-xl font-bold">Customer Quick Payments</h1>
+            <p class="mt-1 text-sm text-muted">Record customer dues payments and review collection history.</p>
         </div>
-        <MudButton Variant="Variant.Filled"
-                   Class="qp-primary"
-                   StartIcon="@Icons.Material.Filled.AddCard"
-                   OnClick="OpenAddDrawer"
-                   Disabled="@_loading">
-            Record Payment
-        </MudButton>
+        <AppButton OnClick="OpenAddDrawer" Disabled="@_loading"><AppIcon Name="wallet" /> Record Payment</AppButton>
     </header>
 
     @if (!_loading)
     {
-        <section class="qp-metrics" aria-label="Payment summary">
-            <div class="qp-metric">
-                <span>Total Payments (Today)</span>
-                <strong>&#8377;@TodayPayments.ToString("N0")</strong>
-            </div>
-            <div class="qp-metric">
-                <span>Total Payments (Monthly)</span>
-                <strong>&#8377;@MonthlyPayments.ToString("N0")</strong>
-            </div>
-            <div class="qp-metric">
-                <span>Top Payer (This Month)</span>
-                <strong>@TopPayer</strong>
-            </div>
-            <div class="qp-metric">
-                <span>Cash vs Digital Split</span>
-                <strong>@PaymentSplit</strong>
-            </div>
+        <section class="grid grid-cols-2 gap-2.5 lg:grid-cols-4" aria-label="Payment summary">
+            <div class="@Metric"><span class="text-xs text-muted">Total Payments (Today)</span><strong class="@MetricValue">&#8377;@TodayPayments.ToString("N0")</strong></div>
+            <div class="@Metric"><span class="text-xs text-muted">Total Payments (Monthly)</span><strong class="@MetricValue">&#8377;@MonthlyPayments.ToString("N0")</strong></div>
+            <div class="@Metric"><span class="text-xs text-muted">Top Payer (This Month)</span><strong class="@MetricValue">@TopPayer</strong></div>
+            <div class="@Metric"><span class="text-xs text-muted">Cash vs Digital Split</span><strong class="@MetricValue">@PaymentSplit</strong></div>
         </section>
 
-        <!-- Main Datagrid Panel -->
-        <section class="qp-history" aria-labelledby="qp-history-title">
-            <div class="qp-history-toolbar">
-                <h2 id="qp-history-title">Payment History</h2>
-            <MudGrid Spacing="2" Class="d-flex align-center">
-                <MudItem xs="12" md="6">
-                    <MudTextField @bind-Value="_searchQuery"
-                                   Placeholder="Search by customer name or remarks..."
-                                   Adornment="Adornment.Start"
-                                   AdornmentIcon="@Icons.Material.Filled.Search"
-                                   Variant="Variant.Outlined"
-                                   Margin="Margin.Dense"
-                                   aria-label="Search by customer name or remarks"
-                                   Immediate="true" />
-                </MudItem>
-                <MudItem xs="6" md="3">
-                    <MudSelect T="string" @bind-Value="_paymentModeFilter" Label="Payment Mode" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true">
-                        <MudSelectItem Value="@("")">All Modes</MudSelectItem>
-                        @foreach (var mode in _paymentModes)
-                        {
-                            <MudSelectItem Value="@mode">@mode</MudSelectItem>
-                        }
-                    </MudSelect>
-                </MudItem>
-                <MudItem xs="6" md="3">
+        <section class="min-w-0" aria-labelledby="payment-history-title">
+            <h2 id="payment-history-title" class="mb-2 text-base font-semibold">Payment History</h2>
+            <AppTable TItem="RecentCustomerPaymentDto" Label="Payment History" Items="@FilteredPayments.ToArray()"
+                      Columns="@PaymentColumns" ResetPageKey="@((_paymentModeFilter, _dateRange))"
+                      SearchPlaceholder="Search payments..." EmptyMessage="No payments match these filters.">
+                <Filters>
+                    <div class="grid gap-1 text-sm font-medium">
+                        <label for="qp-mode-filter">Payment Mode</label>
+                        <AppSelect TValue="string" id="qp-mode-filter" @bind-Value="_paymentModeFilter" Options="@ModeFilterOptions" />
+                    </div>
                     <AppDateRangePicker Label="Date Range" @bind-Value="_dateRange" />
-                </MudItem>
-            </MudGrid>
-            </div>
-            <div class="qp-table">
-
-            <MudDataGrid Items="@FilteredPayments" Hover="true" Elevation="0" Style="background: transparent;" Dense="true" Filterable="true" Loading="@_loading">
-                <Columns>
-                    <PropertyColumn Property="x => x.TransactionDate" Title="Date" Format="dd/MM/yyyy">
-                        <CellTemplate>
-                            <div style="font-weight: 500;">@context.Item.TransactionDate.ToKolkataTime().ToString("dd MMM yyyy")</div>
-                        </CellTemplate>
-                    </PropertyColumn>
-                    <PropertyColumn Property="x => x.CustomerName" Title="Customer Name">
-                        <CellTemplate>
-                            <span style="font-weight: 700; color: var(--mud-palette-text-primary);">@context.Item.CustomerName</span>
-                        </CellTemplate>
-                    </PropertyColumn>
-                    <PropertyColumn Property="x => x.Amount" Title="Amount Paid">
-                        <CellTemplate>
-                            <span class="qp-amount">&#8377;@context.Item.Amount.ToString("N2")</span>
-                        </CellTemplate>
-                    </PropertyColumn>
-                    <PropertyColumn Property="x => x.PaymentMode" Title="Payment Mode">
-                        <CellTemplate>
-                            <span class="payment-mode-chip @GetPaymentModeClass(context.Item.PaymentMode)">@context.Item.PaymentMode</span>
-                        </CellTemplate>
-                    </PropertyColumn>
-                    <PropertyColumn Property="x => x.Remarks" Title="Remarks" />
-                </Columns>
-            </MudDataGrid>
-            </div>
+                </Filters>
+            </AppTable>
         </section>
     }
 </div>
 
-<!-- Slide-out Record Payment Drawer -->
 @if (_drawerOpen)
 {
-    <div class="email-slide-overlay @(_drawerClosing ? "fade-out" : "fade-in")" @onclick="CloseDrawer">
-        <div class="email-slide-panel @(_drawerClosing ? "slide-out-right" : "slide-in-right")" role="dialog" aria-modal="true" aria-labelledby="qp-drawer-title" @onclick:stopPropagation="true">
-            <div class="email-slide-panel-inner">
-                <div class="et-drawer-header">
-                    <div class="et-drawer-header-main">
-                        <div class="et-drawer-header-icon">
-                            <MudIcon Icon="@Icons.Material.Filled.Payments" />
-                        </div>
-                        <div class="et-drawer-header-copy">
-                            <h2 id="qp-drawer-title" class="et-drawer-header-title">Record Dues Payment</h2>
-                            <p class="et-drawer-header-sub">
-                                Record a cash or digital deposit to clear the outstanding balance of a customer.
-                            </p>
-                        </div>
+    <div class="qp-overlay fixed inset-0 z-[1300] overflow-hidden bg-black/50 @(_drawerClosing ? "qp-fade-out" : "qp-fade-in")" @onclick="CloseDrawer">
+        <div class="qp-panel fixed inset-y-0 right-0 flex h-dvh w-full max-w-[32.5rem] flex-col overflow-hidden border-l border-line bg-surface text-ink shadow-xl @(_drawerClosing ? "qp-slide-out" : "qp-slide-in")"
+             role="dialog" aria-modal="true" aria-labelledby="qp-drawer-title" @onclick:stopPropagation="true">
+            <header class="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 py-4">
+                <div class="flex items-start gap-3">
+                    <span class="grid size-9 shrink-0 place-items-center rounded-md border border-line bg-canvas"><AppIcon Name="wallet" /></span>
+                    <div>
+                        <h2 id="qp-drawer-title" class="text-lg font-bold">Record Dues Payment</h2>
+                        <p class="mt-1 text-sm text-muted">Record a cash or digital payment against customer dues.</p>
                     </div>
-                    <button type="button" class="et-drawer-close" aria-label="Close panel" @onclick="CloseDrawer">
-                        <MudIcon Icon="@Icons.Material.Filled.Close" />
-                    </button>
                 </div>
+                <button type="button" class="grid size-9 shrink-0 place-items-center rounded-md border border-line hover:bg-canvas" aria-label="Close panel" disabled="@_saving" @onclick="CloseDrawer"><AppIcon Name="close" /></button>
+            </header>
 
-                <div class="email-slide-panel-main">
-                    <EditForm Model="@_editModel" OnValidSubmit="SavePaymentAsync" Class="email-slide-panel-form" novalidate>
-                        <FluentValidationValidator />
-                        <div class="email-slide-panel-body" tabindex="-1">
-                            <MudStack Spacing="3">
-                                <AppDatePicker @bind-Value="_editModel.PaymentDate" Label="Payment Date *" MaxDate="@DateTime.Today" Required="true" />
+            <EditForm Model="@_editModel" OnValidSubmit="SavePaymentAsync" class="flex min-h-0 flex-1 flex-col" novalidate>
+                <FluentValidationValidator />
+                <div class="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto overscroll-contain p-5">
+                    <AppDatePicker @bind-Value="_editModel.PaymentDate" Label="Payment Date *" MaxDate="@DateTime.Today" Required="true" />
 
-                                <MudAutocomplete T="CustomerListDto" @bind-Value="_editModel.SelectedCustomer" Label="Customer *"
-                                                 SearchFunc="SearchCustomers" ToStringFunc="@CustomerToString" CoerceText="true" CoerceValue="true" ResetValueOnEmptyText="true"
-                                                 Variant="Variant.Outlined" Margin="Margin.Dense" PopoverFixed="true" Required="true"
-                                                 For="@(() => _editModel.SelectedCustomer)" />
-                                
-                                @if (_editModel.SelectedCustomer != null)
-                                {
-                                    <div class="qp-current-dues">
-                                        Current Dues: <strong>&#8377;@_editModel.SelectedCustomer.CurrentBalance.ToString("N2")</strong>
-                                    </div>
-                                }
+                    <div class="grid gap-1 text-sm">
+                        <label class="font-medium" for="qp-customer-search">Customer *</label>
+                        <input id="qp-customer-search" type="search" class="@Field" @bind="_customerQuery" @bind:event="oninput" placeholder="Search name, company or account" />
+                        <AppSelect TValue="string" id="qp-customer" aria-label="Select customer" class="w-full"
+                                   @bind-Value="SelectedCustomerValue" Options="@CustomerOptions" />
+                        <ValidationMessage For="@(() => _editModel.SelectedCustomer)" />
+                    </div>
 
-                                <MudNumericField @bind-Value="_editModel.Amount" Label="Amount Received (₹) *" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _editModel.Amount)" HideSpinButtons="true" />
-
-                                <MudSelect T="string" @bind-Value="_editModel.PaymentMode" Label="Payment Mode *" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _editModel.PaymentMode)" PopoverFixed="true">
-                                    @foreach (var mode in _paymentModes)
-                                    {
-                                        <MudSelectItem Value="@mode">@mode</MudSelectItem>
-                                    }
-                                </MudSelect>
-
-                                <MudTextField @bind-Value="_editModel.Remarks" Label="Remarks / Descriptions" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="3" For="@(() => _editModel.Remarks)" />
-                            </MudStack>
+                    @if (_editModel.SelectedCustomer is { } customer)
+                    {
+                        <div class="rounded-md border border-line bg-canvas px-3 py-2 text-sm">
+                            Current Dues: <strong>&#8377;@customer.CurrentBalance.ToString("N2")</strong>
                         </div>
+                    }
 
-                        <div class="email-slide-panel-footer">
-                            <MudStack Row="true" Spacing="2">
-                                <MudButton Variant="Variant.Text" Disabled="_saving" OnClick="CloseDrawer">Cancel</MudButton>
-                                <MudSpacer />
-                                <MudButton Variant="Variant.Filled"
-                                           Class="qp-primary"
-                                           ButtonType="ButtonType.Submit"
-                                           Disabled="_saving">
-                                    @(_saving ? "Recording..." : "Record Payment")
-                                </MudButton>
-                            </MudStack>
-                        </div>
-                    </EditForm>
+                    <div class="grid gap-1 text-sm">
+                        <label class="font-medium" for="qp-amount">Amount Received (&#8377;) *</label>
+                        <InputNumber id="qp-amount" class="@Field" @bind-Value="_editModel.Amount" step="any" />
+                        <ValidationMessage For="@(() => _editModel.Amount)" />
+                    </div>
+                    <div class="grid gap-1 text-sm">
+                        <label class="font-medium" for="qp-mode">Payment Mode *</label>
+                        <AppSelect TValue="string" id="qp-mode" class="w-full" @bind-Value="_editModel.PaymentMode" Options="@ModeOptions" />
+                        <ValidationMessage For="@(() => _editModel.PaymentMode)" />
+                    </div>
+                    <div class="grid gap-1 text-sm">
+                        <label class="font-medium" for="qp-remarks">Remarks / Description</label>
+                        <InputTextArea id="qp-remarks" class="@Field" rows="3" @bind-Value="_editModel.Remarks" />
+                        <ValidationMessage For="@(() => _editModel.Remarks)" />
+                    </div>
                 </div>
-            </div>
+                <footer class="flex shrink-0 justify-between gap-2 border-t border-line px-5 py-3">
+                    <AppButton Secondary Disabled="@_saving" OnClick="CloseDrawer">Cancel</AppButton>
+                    <AppButton Type="submit" Loading="@_saving">@(_saving ? "Recording..." : "Record Payment")</AppButton>
+                </footer>
+            </EditForm>
         </div>
     </div>
 }
@@ -188,7 +112,6 @@
 @code {
     private List<RecentCustomerPaymentDto> _payments = [];
     private List<CustomerListDto> _customers = [];
-    private string _searchQuery = string.Empty;
     private string _paymentModeFilter = string.Empty;
     private AppDateRange _dateRange = new(DateTime.Today.AddDays(-30), DateTime.Today);
     private bool _loading = true;
@@ -200,20 +123,51 @@
     private QuickPaymentFormModel _editModel = new();
 
 
-    private string[] _paymentModes = new[] { "Cash", "UPI", "NetBanking" };
+    private const string Metric = "min-w-0 rounded-lg border border-line bg-surface px-3 py-2.5";
+    private const string MetricValue = "mt-1 block break-words text-base font-bold tabular-nums";
+    private const string Field = "min-h-9 w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary";
+    private string _customerQuery = "";
+
+    private static readonly AppTableColumn<RecentCustomerPaymentDto>[] PaymentColumns =
+    [
+        new("Date", row => row.TransactionDate.ToKolkataTime().ToString("dd MMM yyyy"), row => row.TransactionDate),
+        new("Customer Name", row => row.CustomerName, row => row.CustomerName),
+        new("Amount Paid", row => $"\u20B9{row.Amount:N2}", row => row.Amount, RightAligned: true),
+        new("Payment Mode", row => row.PaymentMode ?? "", row => row.PaymentMode),
+        new("Remarks", row => row.Remarks ?? "", row => row.Remarks)
+    ];
+
+    private static readonly AppSelectOption[] ModeOptions =
+        new[] { "Cash", "UPI", "NetBanking" }.Select(mode => AppSelectOption.From(mode, mode)).ToArray();
+    private static readonly AppSelectOption[] ModeFilterOptions =
+        [AppSelectOption.From("", "All Modes"), .. ModeOptions];
+
+    private string SelectedCustomerValue
+    {
+        get => _editModel.SelectedCustomer?.Id.ToString() ?? "";
+        set => _editModel.SelectedCustomer = Guid.TryParse(value, out var id)
+            ? _customers.FirstOrDefault(customer => customer.Id == id)
+            : null;
+    }
+
+    private IReadOnlyList<AppSelectOption> CustomerOptions
+    {
+        get
+        {
+            var matching = FilterCustomers(_customerQuery.Trim()).ToList();
+            if (_editModel.SelectedCustomer is { } selected && !matching.Any(customer => customer.Id == selected.Id))
+                matching.Insert(0, selected);
+            return [AppSelectOption.From("", "Select customer"), .. matching.Select(customer => AppSelectOption.From(customer.Id, CustomerToString(customer)))];
+        }
+    }
+
+
 
     private IEnumerable<RecentCustomerPaymentDto> FilteredPayments
     {
         get
         {
             var query = _payments.AsEnumerable();
-
-            if (!string.IsNullOrWhiteSpace(_searchQuery))
-            {
-                query = query.Where(p => 
-                    p.CustomerName.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) || 
-                    (p.Remarks != null && p.Remarks.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase)));
-            }
 
             if (!string.IsNullOrWhiteSpace(_paymentModeFilter))
             {
@@ -274,7 +228,7 @@
         ? "" 
         : $"{(c.CompanyName != null ? c.CompanyName + " - " : "")}{c.FirstName} {c.LastName} ({c.AccountNumber})";
 
-    private async Task<IEnumerable<CustomerListDto>> SearchCustomers(string value, CancellationToken token)
+    private IEnumerable<CustomerListDto> FilterCustomers(string value)
     {
         if (string.IsNullOrEmpty(value))
             return _customers;
@@ -293,6 +247,7 @@
             PaymentMode = "Cash"
         };
 
+        _customerQuery = "";
         _drawerOpen = true;
     }
 
@@ -381,13 +336,6 @@
 
         return $"Cash: {cashPct:0}% | UPI: {upiPct:0}% | Net: {netPct:0}%";
     }
-
-    private string GetPaymentModeClass(string mode) => mode switch
-    {
-        "Cash" => "mode-cash",
-        "UPI" => "mode-upi",
-        _ => "mode-netbanking"
-    };
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

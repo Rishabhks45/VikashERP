@@ -13,22 +13,18 @@
 
 <PageLoader IsVisible="@(_loading || _saving || _deleting)" Text="@GetLoaderText()" />
 
-<MudStack Class="email-templates-page" Spacing="3">
+<div class="email-templates-page grid gap-2">
     <div class="et-hero">
         <div class="et-hero-copy">
-            <MudText Typo="Typo.h5" HtmlTag="h1" Class="et-title">Email / SMS Templates</MudText>
-            <MudText Typo="Typo.body2" Class="dashboard-subtitle et-subtitle">
+            <h1 class="et-title">Email / SMS Templates</h1>
+            <p class="dashboard-subtitle et-subtitle">
                 Manage email templates for password reset, welcome messages, and other notifications.
-            </MudText>
+            </p>
         </div>
 
-        <MudButton Variant="Variant.Filled"
-                   Class="dashboard-action-primary et-add-btn"
-                   StartIcon="@Icons.Material.Filled.Add"
-                   Disabled="@(_loading || _saving || _deleting)"
-                   OnClick="ShowCreatePanel">
+        <AppButton OnClick="ShowCreatePanel" Disabled="@(_loading || _saving || _deleting)" class="et-add-btn">
             Add Template
-        </MudButton>
+        </AppButton>
     </div>
 
     @if (!_loading && _loadError is null)
@@ -36,7 +32,7 @@
         <div class="et-stats">
             <div class="et-stat-card">
                 <div class="et-stat-icon et-stat-icon-total">
-                    <MudIcon Icon="@Icons.Material.Filled.DashboardCustomize" />
+                    <AppIcon Name="layers" />
                 </div>
                 <div class="et-stat-body">
                     <span class="et-stat-label">Total templates</span>
@@ -45,7 +41,7 @@
             </div>
             <div class="et-stat-card">
                 <div class="et-stat-icon et-stat-icon-active">
-                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" />
+                    <AppIcon Name="check-circle" />
                 </div>
                 <div class="et-stat-body">
                     <span class="et-stat-label">Active</span>
@@ -54,7 +50,7 @@
             </div>
             <div class="et-stat-card">
                 <div class="et-stat-icon et-stat-icon-email">
-                    <MudIcon Icon="@Icons.Material.Filled.Sms" />
+                    <AppIcon Name="mail" />
                 </div>
                 <div class="et-stat-body">
                     <span class="et-stat-label">SMS channel</span>
@@ -64,16 +60,16 @@
         </div>
     }
 
-    <MudPaper Elevation="0" Class="et-panel">
+    <div class="et-panel">
         @if (_loadError is not null)
         {
-            <MudAlert Severity="Severity.Error" Class="et-alert">@_loadError</MudAlert>
+            <p role="alert" class="et-alert rounded-md border border-rose-500 p-3">@_loadError</p>
         }
         else if (!_loading)
         {
             <div class="et-toolbar">
                 <div class="et-toolbar-search">
-                    <MudIcon Icon="@Icons.Material.Filled.Search" Class="et-toolbar-search-icon" />
+                    <AppIcon Name="search" Class="et-toolbar-search-icon" />
                     <input type="text"
                            class="et-toolbar-search-input"
                            placeholder="Search by name, subject, or key..."
@@ -81,21 +77,7 @@
                            @bind:event="oninput" />
                 </div>
 
-                <MudSelect T="string?"
-                           @bind-Value="_filterTemplateKey"
-                           Label="Template key"
-                           Variant="Variant.Outlined"
-                           Margin="Margin.Dense"
-                           Dense="true"
-                           Clearable="true"
-                           Placeholder="All templates"
-                           PopoverFixed="true"
-                           Class="et-key-filter">
-                    @foreach (var templateType in Enum.GetValues<EmailTemplateType>())
-                    {
-                        <MudSelectItem T="string?" Value="@templateType.ToString()">@templateType.ToDisplayName()</MudSelectItem>
-                    }
-                </MudSelect>
+                <div class="grid gap-1 text-sm"><label for="email-filter">Template key</label><AppSelect TValue="string" id="email-filter" @bind-Value="_filterTemplateKey" Options="@FilterOptions" /></div>
 
                 <div class="et-toolbar-meta">
                     <span class="et-result-count">@FilteredTemplateCount shown</span>
@@ -103,116 +85,116 @@
             </div>
 
             <div class="et-table-wrap">
-                <MudTable Items="@FilteredTemplates"
-                          Hover="true"
-                          Dense="true"
-                          Breakpoint="Breakpoint.Sm"
-                          Elevation="0"
-                          Class="et-table">
-                    <HeaderContent>
-                        <MudTh Class="et-th">Template</MudTh>
-                        <MudTh Class="et-th"><MudTableSortLabel SortBy="new Func<EmailTemplateListItem, object>(x => x.Subject)">Subject</MudTableSortLabel></MudTh>
-                        <MudTh Class="et-th et-th-center"><MudTableSortLabel SortBy="new Func<EmailTemplateListItem, object>(x => x.NotificationType)">Channel</MudTableSortLabel></MudTh>
-                        <MudTh Class="et-th et-th-center"><MudTableSortLabel SortBy="new Func<EmailTemplateListItem, object>(x => x.IsActive)">Status</MudTableSortLabel></MudTh>
-                        <MudTh Class="et-th"><MudTableSortLabel SortBy="new Func<EmailTemplateListItem, object>(x => x.UpdatedAt ?? DateTime.MinValue)">Last updated</MudTableSortLabel></MudTh>
-                        <MudTh Class="et-th et-th-actions">Actions</MudTh>
-                    </HeaderContent>
+                <div class="overflow-x-auto"><table class="et-table w-full min-w-[43rem]">
+                    <thead><tr>
+                        <th scope="col" class="et-th">Template</th>
+                        <th scope="col" class="et-th"><button type="button" class="text-inherit hover:underline" @onclick="() => SortEmailTemplates(0)">Subject @TemplateSortMark(0)</button></th>
+                        <th scope="col" class="et-th et-th-center"><button type="button" class="text-inherit hover:underline" @onclick="() => SortEmailTemplates(1)">Channel @TemplateSortMark(1)</button></th>
+                        <th scope="col" class="et-th et-th-center"><button type="button" class="text-inherit hover:underline" @onclick="() => SortEmailTemplates(2)">Status @TemplateSortMark(2)</button></th>
+                        <th scope="col" class="et-th"><button type="button" class="text-inherit hover:underline" @onclick="() => SortEmailTemplates(3)">Last updated @TemplateSortMark(3)</button></th>
+                        <th scope="col" class="et-th et-th-actions">Actions</th>
+                    </tr></thead><tbody>
 
-                    <RowTemplate>
-                        <MudTd DataLabel="Template" Class="et-td-template">
+                    @foreach (var context in SortedTemplates)
+                    {
+                        <tr>
+                        <td class="et-td-template">
                             <div class="et-template-cell">
                                 <div class="et-template-icon @GetTemplateIconClass(context.TemplateKey)">
-                                    <MudIcon Icon="@GetTemplateIcon(context.TemplateKey)" />
+                                    <AppIcon Name="@GetTemplateIcon(context.TemplateKey)" />
                                 </div>
                                 <div class="et-template-copy">
                                     <div class="et-template-name">@GetKeyDisplayName(context.TemplateKey)</div>
                                     <div class="et-template-key">@context.TemplateKey</div>
                                 </div>
                             </div>
-                        </MudTd>
-                        <MudTd DataLabel="Subject" Class="et-td-subject">
+                        </td>
+                        <td class="et-td-subject">
                             <span class="et-subject-text" title="@context.Subject">@context.Subject</span>
-                        </MudTd>
-                        <MudTd DataLabel="Channel" Class="et-td-center">
+                        </td>
+                        <td class="et-td-center">
                             <span class="et-channel-badge @GetChannelBadgeClass(context.NotificationType)">
-                                <MudIcon Icon="@GetChannelIcon(context.NotificationType)" Class="et-channel-badge-icon" />
+                                <AppIcon Name="@GetChannelIcon(context.NotificationType)" Class="et-channel-badge-icon" />
                                 @GetChannelText(context.NotificationType)
                             </span>
-                        </MudTd>
-                        <MudTd DataLabel="Status" Class="et-td-center">
+                        </td>
+                        <td class="et-td-center">
                             <span class="et-status @((context.IsActive ? "et-status-active" : "et-status-inactive"))">
                                 <span class="et-status-dot"></span>
                                 @(context.IsActive ? "Active" : "Inactive")
                             </span>
-                        </MudTd>
-                        <MudTd DataLabel="Last updated" Class="et-td-updated">
-                            @if (context.UpdatedAt is DateTime updatedAt)
+                        </td>
+                        <td class="et-td-updated">
+                            @if (context.UpdatedAt is { } updatedAt)
                             {
-                                <span class="et-updated-date">@updatedAt.ToKolkataTime().ToString("dd MMM yyyy")</span>
-                                <span class="et-updated-time">@updatedAt.ToKolkataTime().ToString("HH:mm")</span>
+                                var localUpdatedAt = updatedAt.ToKolkataTime();
+                                <span class="et-updated-date">@localUpdatedAt.ToString("dd MMM yyyy")</span>
+                                <span class="et-updated-time">@localUpdatedAt.ToString("HH:mm")</span>
                             }
                             else
                             {
                                 <span class="et-updated-date">Not updated</span>
                             }
-                        </MudTd>
-                        <MudTd DataLabel="Actions" Class="et-td-actions">
+                        </td>
+                        <td class="et-td-actions">
                             <div class="et-action-group">
-                                <MudTooltip Text="Preview">
+
                                     <button type="button"
                                             class="et-action-btn et-action-preview"
                                             disabled="@(_previewLoading || _saving || _deleting)"
                                             @onclick="@(() => PreviewTemplateFromListAsync(context))">
-                                        <MudIcon Icon="@Icons.Material.Filled.Visibility" />
+                                        <AppIcon Name="search" />
                                     </button>
-                                </MudTooltip>
-                                <MudTooltip Text="Edit">
+
+
                                     <button type="button"
                                             class="et-action-btn et-action-edit"
                                             disabled="@(_saving || _deleting)"
                                             @onclick="@(() => EditTemplateAsync(context))">
-                                        <MudIcon Icon="@Icons.Material.Filled.Edit" />
+                                        <AppIcon Name="edit" />
                                     </button>
-                                </MudTooltip>
-                                <MudTooltip Text="Delete">
+
+
                                     <button type="button"
                                             class="et-action-btn et-action-delete"
                                             disabled="@(_saving || _deleting)"
                                             @onclick="@(() => DeleteTemplateAsync(context))">
-                                        <MudIcon Icon="@Icons.Material.Filled.DeleteOutline" />
+                                        <AppIcon Name="trash" />
                                     </button>
-                                </MudTooltip>
-                            </div>
-                        </MudTd>
-                    </RowTemplate>
 
-                    <NoRecordsContent>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+
+                    @if (FilteredTemplateCount == 0)
+                    {
+                        <tr><td colspan="6">
                         <div class="et-empty">
                             <div class="et-empty-icon">
-                                <MudIcon Icon="@Icons.Material.Filled.MarkEmailUnread" />
+                                <AppIcon Name="mail" />
                             </div>
-                            <MudText Typo="Typo.subtitle1" Class="et-empty-title">No templates found</MudText>
-                            <MudText Typo="Typo.body2" Class="et-empty-text">
+                            <p class="et-empty-title">No templates found</p>
+                            <p class="et-empty-text">
                                 @(string.IsNullOrWhiteSpace(_searchString) && string.IsNullOrWhiteSpace(_filterTemplateKey)
                                     ? "Get started by adding your first notification template."
                                     : "Try adjusting your search or filter.")
-                            </MudText>
+                            </p>
                             @if (string.IsNullOrWhiteSpace(_searchString) && string.IsNullOrWhiteSpace(_filterTemplateKey))
                             {
-                                <MudButton Variant="Variant.Filled"
-                                           Class="dashboard-action-primary et-empty-btn"
-                                           StartIcon="@Icons.Material.Filled.Add"
-                                           OnClick="ShowCreatePanel">
+                                <AppButton OnClick="ShowCreatePanel" class="et-empty-btn">
                                     Add Template
-                                </MudButton>
+                                </AppButton>
                             }
                         </div>
-                    </NoRecordsContent>
-                </MudTable>
+                    </td></tr>
+                    }
+                    </tbody>
+                </table></div>
             </div>
         }
-    </MudPaper>
-</MudStack>
+    </div>
+</div>
 
 @if (_panelVisible)
 {
@@ -222,7 +204,7 @@
                 <div class="et-drawer-header">
                     <div class="et-drawer-header-main">
                         <div class="et-drawer-header-icon">
-                            <MudIcon Icon="@(_isCreate ? Icons.Material.Filled.PostAdd : Icons.Material.Filled.EditNote)" />
+                            <AppIcon Name="@(_isCreate ? "plus" : "edit")" />
                         </div>
                         <div class="et-drawer-header-copy">
                             <h2 class="et-drawer-header-title">@(_isCreate ? "Add Template" : "Update Template")</h2>
@@ -232,7 +214,7 @@
                         </div>
                     </div>
                     <button type="button" class="et-drawer-close" aria-label="Close panel" @onclick="HidePanel">
-                        <MudIcon Icon="@Icons.Material.Filled.Close" />
+                        <AppIcon Name="close" />
                     </button>
                 </div>
 
@@ -240,158 +222,69 @@
                     <EditForm Model="_upsertModel" OnValidSubmit="SaveTemplateAsync" Class="email-slide-panel-form" novalidate>
                         <FluentValidationValidator />
                         <div class="email-slide-panel-body" tabindex="-1">
-                        <MudStack Spacing="2">
-                            <MudSelect T="NotificationType"
-                                       Value="_upsertModel.NotificationType"
-                                       ValueChanged="OnNotificationTypeChanged"
-                                       For="@(() => _upsertModel.NotificationType)"
-                                       Label="Notification type"
-                                       Variant="Variant.Outlined"
-                                       Margin="Margin.Dense"
-                                       PopoverFixed="true"
-                                       Disabled="@(!_isCreate)">
-                                @foreach (var channel in Enum.GetValues<NotificationType>().Where(x => x != NotificationType.None))
-                                {
-                                    <MudSelectItem T="NotificationType" Value="@channel">@channel</MudSelectItem>
-                                }
-                            </MudSelect>
+                        <div class=" grid gap-2">
+                            <div class="grid gap-1 text-sm"><label for="email-channel">Notification type</label><AppSelect TValue="NotificationType" id="email-channel" Value="@_upsertModel.NotificationType" ValueChanged="OnNotificationTypeChanged" ValueExpression="@(() => _upsertModel.NotificationType)" Options="@ChannelOptions" Disabled="@(!_isCreate)" /></div>
 
                             @if (_isCreate)
                             {
-                                <MudSelect T="string?"
-                                           Value="@GetSelectedTemplateKey()"
-                                           ValueChanged="OnTemplateKeySelected"
-                                           For="@(() => _upsertModel.TemplateKey)"
-                                           Label="Template key *"
-                                           Variant="Variant.Outlined"
-                                           Margin="Margin.Dense"
-                                           Placeholder="Select template key"
-                                           PopoverFixed="true"
-                                           HelperText="@GetTemplateKeyHelperText()">
-                                    @foreach (var templateType in AvailableTemplateTypesForCreate)
-                                    {
-                                        <MudSelectItem T="string?" Value="@templateType.ToString()">@templateType.ToDisplayName()</MudSelectItem>
-                                    }
-                                </MudSelect>
+                                <div class="grid gap-1 text-sm"><label for="email-key">Template key *</label><AppSelect TValue="string" id="email-key" Value="@GetSelectedTemplateKey()" ValueChanged="OnTemplateKeySelected" ValueExpression="@(() => _upsertModel.TemplateKey)" Options="@CreateOptions" /><span class="text-xs text-muted">@GetTemplateKeyHelperText()</span><ValidationMessage For="@(() => _upsertModel.TemplateKey)" /></div>
                             }
                             else
                             {
-                                <MudSelect T="string?"
-                                           Value="@_upsertModel.TemplateKey"
-                                           Label="Template key"
-                                           Variant="Variant.Outlined"
-                                           Margin="Margin.Dense"
-                                           Disabled="true"
-                                           PopoverFixed="true">
-                                    <MudSelectItem T="string?" Value="@_upsertModel.TemplateKey">@GetKeyDisplayName(_upsertModel.TemplateKey)</MudSelectItem>
-                                </MudSelect>
+                                <div class="grid gap-1 text-sm"><label for="email-key">Template key</label><span class="rounded-md border border-line px-3 py-2">@GetKeyDisplayName(_upsertModel.TemplateKey)</span></div>
                             }
 
-                            <MudTextField @bind-Value="_upsertModel.DisplayName"
-                                          For="@(() => _upsertModel.DisplayName)"
-                                          Label="Display name *"
-                                          Variant="Variant.Outlined"
-                                          Margin="Margin.Dense" />
+                            <div class="grid gap-1 text-sm"><label class="grid gap-1">Display name *<InputText class="@EmailField" @bind-Value="_upsertModel.DisplayName" /></label><ValidationMessage For="@(() => _upsertModel.DisplayName)" /></div>
 
-                            <MudTextField @bind-Value="_upsertModel.Description"
-                                          For="@(() => _upsertModel.Description)"
-                                          Label="Description *"
-                                          Variant="Variant.Outlined"
-                                          Margin="Margin.Dense"
-                                          Lines="2" />
+                            <div class="grid gap-1 text-sm"><label class="grid gap-1">Description *<InputTextArea class="@EmailField" rows="2" @bind-Value="_upsertModel.Description" /></label><ValidationMessage For="@(() => _upsertModel.Description)" /></div>
 
-                            <MudTextField @bind-Value="_upsertModel.Subject"
-                                          @bind-Value:after="ScheduleLivePreviewRefresh"
-                                          For="@(() => _upsertModel.Subject)"
-                                          Label="Subject *"
-                                          Variant="Variant.Outlined"
-                                          Margin="Margin.Dense"
-                                          Immediate="true" />
+                            <div class="grid gap-1 text-sm"><label class="grid gap-1">Subject *<input class="@EmailField" @bind="_upsertModel.Subject" @bind:event="oninput" @bind:after="ScheduleLivePreviewRefresh" /></label><ValidationMessage For="@(() => _upsertModel.Subject)" /></div>
 
-                            <MudTextField @bind-Value="_upsertModel.Headline"
-                                          @bind-Value:after="ScheduleLivePreviewRefresh"
-                                          For="@(() => _upsertModel.Headline)"
-                                          Label="Header headline *"
-                                          Variant="Variant.Outlined"
-                                          Margin="Margin.Dense"
-                                          Immediate="true" />
+                            <div class="grid gap-1 text-sm"><label class="grid gap-1">Header headline *<input class="@EmailField" @bind="_upsertModel.Headline" @bind:event="oninput" @bind:after="ScheduleLivePreviewRefresh" /></label><ValidationMessage For="@(() => _upsertModel.Headline)" /></div>
 
-                            <MudTextField @bind-Value="_upsertModel.Preheader"
-                                          @bind-Value:after="ScheduleLivePreviewRefresh"
-                                          Label="Preheader"
-                                          Variant="Variant.Outlined"
-                                          Margin="Margin.Dense"
-                                          Immediate="true" />
+                            <div class="grid gap-1 text-sm"><label class="grid gap-1">Preheader<input class="@EmailField" @bind="_upsertModel.Preheader" @bind:event="oninput" @bind:after="ScheduleLivePreviewRefresh" /></label><ValidationMessage For="@(() => _upsertModel.Preheader)" /></div>
 
-                            <MudTextField @bind-Value="_upsertModel.AvailableTokensText"
-                                          @bind-Value:after="ScheduleLivePreviewRefresh"
-                                          Label="Token"
-                                          Placeholder="{{UserName}}, {{LoginUrl}}"
-                                          Variant="Variant.Outlined"
-                                          Margin="Margin.Dense"
-                                          HelperText="Comma-separated placeholders used in this template" />
+                            <div class="grid gap-1 text-sm"><label class="grid gap-1">Token<InputText class="@EmailField" @bind-Value="_upsertModel.AvailableTokensText" @bind-Value:after="ScheduleLivePreviewRefresh" /></label><span class="text-xs text-muted">Comma-separated placeholders used in this template</span><ValidationMessage For="@(() => _upsertModel.AvailableTokensText)" /></div>
 
-                            <MudTextField @bind-Value="_upsertModel.BodyHtml"
-                                          @bind-Value:after="ScheduleLivePreviewRefresh"
-                                          For="@(() => _upsertModel.BodyHtml)"
-                                          Label="Body HTML *"
-                                          Variant="Variant.Outlined"
-                                          Margin="Margin.Dense"
-                                          Lines="10"
-                                          Immediate="true" />
+                            <div class="grid gap-1 text-sm"><label class="grid gap-1">Body HTML *<textarea class="@EmailField" rows="10" @bind="_upsertModel.BodyHtml" @bind:event="oninput" @bind:after="ScheduleLivePreviewRefresh"></textarea></label><ValidationMessage For="@(() => _upsertModel.BodyHtml)" /></div>
 
-                            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
-                                <MudText Typo="Typo.caption" Class="@BodyCharacterCountClass">@BodyPlainTextLength / 5000 characters</MudText>
-                            </MudStack>
+                            <div class=" flex flex-wrap items-center gap-2">
+                                <p class="@BodyCharacterCountClass">@BodyPlainTextLength / 5000 characters</p>
+                            </div>
 
-                            <MudGrid Spacing="2">
-                                <MudItem xs="12" sm="6">
-                                    <MudTextField @bind-Value="_upsertModel.ButtonLabel"
-                                                  @bind-Value:after="ScheduleLivePreviewRefresh"
-                                                  Label="Button label"
-                                                  Variant="Variant.Outlined"
-                                                  Margin="Margin.Dense"
-                                                  Immediate="true" />
-                                </MudItem>
-                                <MudItem xs="12" sm="6">
-                                    <MudTextField @bind-Value="_upsertModel.ButtonLinkToken"
-                                                  @bind-Value:after="ScheduleLivePreviewRefresh"
-                                                  Label="Button link token"
-                                                  Placeholder="{{LoginUrl}}"
-                                                  Variant="Variant.Outlined"
-                                                  Margin="Margin.Dense"
-                                                  Immediate="true" />
-                                </MudItem>
-                            </MudGrid>
+                            <div class="grid gap-2 sm:grid-cols-2">
+                                <div>
+                                    <div class="grid gap-1 text-sm"><label class="grid gap-1">Button label<input class="@EmailField" @bind="_upsertModel.ButtonLabel" @bind:event="oninput" @bind:after="ScheduleLivePreviewRefresh" /></label><ValidationMessage For="@(() => _upsertModel.ButtonLabel)" /></div>
+                                </div>
+                                <div>
+                                    <div class="grid gap-1 text-sm"><label class="grid gap-1">Button link token<input class="@EmailField" @bind="_upsertModel.ButtonLinkToken" @bind:event="oninput" @bind:after="ScheduleLivePreviewRefresh" /></label><ValidationMessage For="@(() => _upsertModel.ButtonLinkToken)" /></div>
+                                </div>
+                            </div>
 
-                            <MudSwitch @bind-Value="_upsertModel.IsActive" Color="Color.Primary" Label="Active" />
+                            <label class="flex items-center gap-2 text-sm"><InputCheckbox @bind-Value="_upsertModel.IsActive" class="size-4 accent-primary" /> Active</label>
 
                             @if (!_isCreate && _upsertModel.AvailableTokens.Count > 0)
                             {
-                                <MudText Typo="Typo.caption" Class="email-token-hint">Available tokens</MudText>
-                                <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="1">
+                                <p class="email-token-hint">Available tokens</p>
+                                <div class=" flex flex-wrap items-center gap-2">
                                     @foreach (var token in _upsertModel.AvailableTokens)
                                     {
-                                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@token</MudChip>
+                                        <span class="rounded-md border border-line bg-canvas px-2 py-1 text-xs">@token</span>
                                     }
-                                </MudStack>
+                                </div>
                             }
 
-                        </MudStack>
+                        </div>
                     </div>
 
                     <div class="email-slide-panel-footer">
-                        <MudStack Row="true" Spacing="2">
-                            <MudButton Variant="Variant.Text" Disabled="_saving" OnClick="HidePanel">Cancel</MudButton>
-                            <MudSpacer />
-                            <MudButton Variant="Variant.Filled"
-                                       Class="dashboard-action-primary"
-                                       ButtonType="ButtonType.Submit"
-                                       Disabled="_saving || BodyPlainTextLength > 5000"
-                                       StartIcon="@Icons.Material.Filled.Save">
+                        <div class=" flex flex-wrap items-center gap-2">
+                            <AppButton OnClick="HidePanel" Disabled="@_saving" Secondary>Cancel</AppButton>
+                            <span class="flex-1"></span>
+                            <AppButton Type="submit" Loading="@_saving" Disabled="@(BodyPlainTextLength > 5000)"><AppIcon Name="save" />
                                 @(_saving ? "Saving..." : (_isCreate ? "Save" : "Update"))
-                            </MudButton>
-                        </MudStack>
+                            </AppButton>
+                        </div>
                     </div>
                 </EditForm>
                 </div>
@@ -403,44 +296,42 @@
 @if (_previewVisible)
 {
     <div class="email-preview-overlay fade-in" @onclick="ClosePreview">
-        <MudPaper Class="email-preview-dialog" Elevation="12" @onclick:stopPropagation="true">
+        <div class="email-preview-dialog" @onclick:stopPropagation="true">
             <div class="email-preview-dialog-header">
-                <MudStack Spacing="0">
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
-                        <MudText Typo="Typo.h6" HtmlTag="h2">Email Preview</MudText>
+                <div class=" grid gap-2">
+                    <div class=" flex flex-wrap items-center gap-2">
+                        <h2 class="text-sm text-muted">Email Preview</h2>
                         @if (_previewLiveMode)
                         {
-                            <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Filled">Live</MudChip>
+                            <span class="rounded-md border border-line bg-canvas px-2 py-1 text-xs">Live</span>
                         }
-                    </MudStack>
-                    <MudText Typo="Typo.caption">@_previewSubject</MudText>
-                </MudStack>
-                <MudStack Row="true" Spacing="0" AlignItems="AlignItems.Center">
+                    </div>
+                    <p class="text-sm text-muted">@_previewSubject</p>
+                </div>
+                <div class=" flex flex-wrap items-center gap-2">
                     @if (_previewLiveMode)
                     {
-                        <MudTooltip Text="Refresh preview">
-                            <MudIconButton Icon="@Icons.Material.Filled.Refresh"
-                                           Disabled="_previewLoading"
-                                           OnClick="RefreshLivePreviewNowAsync" />
-                        </MudTooltip>
+
+                            <AppButton Secondary OnClick="RefreshLivePreviewNowAsync" aria-label="Refresh preview" Disabled="@_previewLoading"><AppIcon Name="exchange" /></AppButton>
+
                     }
-                    <MudIconButton Icon="@Icons.Material.Filled.Close" OnClick="ClosePreview" />
-                </MudStack>
+                    <AppButton Secondary OnClick="ClosePreview" aria-label="Close preview"><AppIcon Name="close" /></AppButton>
+                </div>
             </div>
             <div class="email-preview-dialog-body">
                 @if (_previewLoading && !_previewHasContent)
                 {
-                    <MudStack AlignItems="AlignItems.Center" Class="email-preview-loading" Spacing="2">
-                        <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Medium" />
-                        <MudText Typo="Typo.body2">Loading preview...</MudText>
-                    </MudStack>
+                    <div class="email-preview-loading grid gap-2">
+                        <span aria-hidden="true" class="inline-block size-5 animate-spin rounded-full border-2 border-line border-t-primary"></span>
+                        <p class="text-sm text-muted">Loading preview...</p>
+                    </div>
                 }
                 else
                 {
                     @if (_previewLoading)
                     {
                         <div class="email-preview-updating">
-                            <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Small" />
+                            <span aria-hidden="true" class="inline-block size-5 animate-spin rounded-full border-2 border-line border-t-primary"></span>
                             <span>Updating preview...</span>
                         </div>
                     }
@@ -451,7 +342,7 @@
                     </iframe>
                 }
             </div>
-        </MudPaper>
+        </div>
     </div>
 }
 
@@ -470,6 +361,39 @@
 </ConfirmationModal>
 
 @code {
+    private const string EmailField = "min-h-9 w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-ink";
+    private static readonly AppSelectOption[] FilterOptions =
+        [AppSelectOption.From("", "All templates"), .. Enum.GetValues<EmailTemplateType>().Select(x => AppSelectOption.From(x, x.ToDisplayName()))];
+    private static readonly AppSelectOption[] ChannelOptions = Enum.GetValues<NotificationType>()
+        .Where(x => x != NotificationType.None).Select(x => AppSelectOption.From(x, x.ToString())).ToArray();
+    private AppSelectOption[] CreateOptions =>
+        [AppSelectOption.From("", "Select template key"), .. AvailableTemplateTypesForCreate.Select(x => AppSelectOption.From(x, x.ToDisplayName()))];
+
+    private int _templateSort = -1;
+    private bool _descending;
+    private void SortEmailTemplates(int column)
+    {
+        _descending = _templateSort == column && !_descending;
+        _templateSort = column;
+    }
+    private string TemplateSortMark(int column) => _templateSort == column ? (_descending ? "\u2193" : "\u2191") : "";
+    private IEnumerable<EmailTemplateListItem> SortedTemplates
+    {
+        get
+        {
+            Func<EmailTemplateListItem, IComparable?>? key = _templateSort switch
+            {
+                0 => x => x.Subject,
+                1 => x => x.NotificationType,
+                2 => x => x.IsActive,
+                3 => x => x.UpdatedAt,
+                _ => null
+            };
+            return key is null ? FilteredTemplates : _descending ? FilteredTemplates.OrderByDescending(key) : FilteredTemplates.OrderBy(key);
+        }
+    }
+
+
     private readonly List<EmailTemplateListItem> _templates = [];
     private UpsertEmailTemplateFormModel _upsertModel = new();
     private string _searchString = string.Empty;
@@ -1008,18 +932,18 @@
 
     private static string GetChannelIcon(NotificationType notificationType) =>
         notificationType == NotificationType.Sms
-            ? Icons.Material.Filled.Sms
-            : Icons.Material.Filled.Email;
+            ? "mail"
+            : "mail";
 
     private static string GetChannelBadgeClass(NotificationType notificationType) =>
         notificationType == NotificationType.Sms ? "et-channel-badge-sms" : "et-channel-badge-email";
 
     private static string GetTemplateIcon(string templateKey) => templateKey switch
     {
-        "ForgotPassword" => Icons.Material.Filled.LockReset,
-        "Welcome" => Icons.Material.Filled.WavingHand,
-        "PasswordResetSuccess" => Icons.Material.Filled.VerifiedUser,
-        _ => Icons.Material.Filled.Email
+        "ForgotPassword" => "lock",
+        "Welcome" => "people",
+        "PasswordResetSuccess" => "shield",
+        _ => "mail"
     };
 
     private static string GetTemplateIconClass(string templateKey) => templateKey switch

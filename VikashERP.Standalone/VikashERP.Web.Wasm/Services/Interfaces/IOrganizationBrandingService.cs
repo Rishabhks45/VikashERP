@@ -1,4 +1,3 @@
-using MudBlazor;
 using VikashERP.Web.Wasm.Models;
 
 namespace VikashERP.Web.Wasm.Services.Interfaces;
@@ -13,7 +12,6 @@ public interface IOrganizationBrandingService
 
     Task RefreshAsync();
 
-    MudTheme GetTheme();
 
     string CssVariables { get; }
 

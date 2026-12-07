@@ -1,6 +1,5 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-using MudBlazor.Services;
 using VikashERP.Web.Wasm.Validation;
 using VikashERP.Web.Wasm.Api;
 using VikashERP.Web.Wasm.Auth;
@@ -19,8 +18,6 @@ internal static class DependencyInjection
         builder.Services.AddWebApi(apiUri);
         builder.Services.AddWebAuthentication();
 
-        // Transitional only: pages are migrated off MudBlazor individually to preserve behavior.
-        builder.Services.AddMudServices();
         builder.Services.AddCropper();
         builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<INotificationService, NotificationService>();

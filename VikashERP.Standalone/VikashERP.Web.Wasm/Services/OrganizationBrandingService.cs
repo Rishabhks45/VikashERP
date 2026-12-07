@@ -1,5 +1,4 @@
 using System.Net.Http.Json;
-using MudBlazor;
 using VikashERP.Web.Wasm.Models;
 using VikashERP.Web.Wasm.Services.Interfaces;
 
@@ -46,7 +45,6 @@ public class OrganizationBrandingService : IOrganizationBrandingService
         OnChange?.Invoke();
     }
 
-    public MudTheme GetTheme() => VikashTheme.DefaultTheme;
 
     public string CssVariables =>
         $"--org-primary: {VikashTheme.ShellPrimary}; " +

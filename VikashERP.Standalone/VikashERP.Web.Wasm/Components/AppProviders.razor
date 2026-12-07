@@ -15,11 +15,6 @@
 </HeadContent>
 
 <div class="@RootCssClass" style="@OrganizationBranding.CssVariables">
-    <MudThemeProvider Theme="@OrganizationBranding.GetTheme()"
-                      IsDarkMode="@DarkModeService.IsDarkMode"
-                      IsDarkModeChanged="OnDarkModeChanged" />
-    <MudPopoverProvider />
-    <MudDialogProvider />
     <ToastHost />
 
     @ChildContent
@@ -69,9 +64,6 @@
             catch { /* suppress render errors during branding change */ }
         });
     }
-
-    private Task OnDarkModeChanged(bool isDarkMode) =>
-        DarkModeService.SetDarkModeAsync(isDarkMode);
 
     public void Dispose()
     {

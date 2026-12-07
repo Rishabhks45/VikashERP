@@ -1,190 +1,192 @@
 @using VikashERP.Web.Wasm.Models
 @inject INotificationService Snackbar
 
-<MudStack Class="dashboard-page" Spacing="3">
-    <MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Class="dashboard-header">
-        <MudStack Spacing="0">
-            <MudText Typo="Typo.h5" HtmlTag="h1">Manager Dashboard</MudText>
-            <MudText Typo="Typo.body2" Class="dashboard-subtitle">
+<div class="dashboard-page flex flex-col gap-3">
+    <div class="dashboard-header flex flex-row flex-wrap gap-2 items-start justify-between">
+        <div class="flex flex-col gap-0">
+            <h1 class="text-xl font-bold">Manager Dashboard</h1>
+            <p class="dashboard-subtitle text-sm">
                 Operations monitoring, material dispatches, stock alerts, and team approvals.
-            </MudText>
-        </MudStack>
+            </p>
+        </div>
 
-        <MudStack Row="true" AlignItems="AlignItems.Center" Class="dashboard-header-actions">
-            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.LocalShipping" Class="dashboard-action-secondary">
+        <div class="dashboard-header-actions flex flex-row flex-wrap gap-2 items-center">
+            <AppButton Disabled="true" Secondary="true"><AppIcon Name="truck" Size="16" />
                 Dispatch Status
-            </MudButton>
-            <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.AddTask" Class="dashboard-action-primary">
+            </AppButton>
+            <AppButton Disabled="true"><AppIcon Name="plus" Size="16" />
                 Assign Task
-            </MudButton>
-        </MudStack>
-    </MudStack>
+            </AppButton>
+        </div>
+    </div>
 
-    <MudGrid Spacing="2" Class="dashboard-kpis">
+    <div class="dashboard-kpis grid grid-cols-12 gap-2">
         @foreach (var metric in Metrics)
         {
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="@($"dashboard-kpi-icon {metric.IconClass}")">
-                        <MudIcon Icon="@metric.Icon" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">@metric.Label</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong">@metric.Value</MudText>
-                        <MudText Typo="Typo.caption" Class="@metric.TrendClass">@metric.Trend</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
+            <div class="min-w-0 col-span-12 sm:col-span-6 lg:col-span-3">
+                <div class="dashboard-kpi">
+                    <div class="@($"dashboard-kpi-icon {metric.IconClass}")">
+                        <AppIcon Name="@metric.Icon" />
+                    </div>
+                    <div class="dashboard-kpi-body flex flex-col gap-0">
+                        <span class="text-xs">@metric.Label</span>
+                        <strong class="text-xl font-bold">@metric.Value</strong>
+                        <span class="@($"{metric.TrendClass} text-xs ")">@metric.Trend</span>
+                    </div>
+                </div>
+            </div>
         }
-    </MudGrid>
+    </div>
 
-    <MudGrid Spacing="2" Class="dashboard-grid">
+    <div class="dashboard-grid grid grid-cols-12 gap-2">
         <!-- Pending Approvals & Tasks (Interactive) -->
-        <MudItem xs="12" lg="8">
-            <MudPaper Elevation="0" Class="dashboard-panel dashboard-panel-wide">
-                <MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Class="dashboard-panel-header">
-                    <MudStack Spacing="0">
-                        <MudText Typo="Typo.h6" HtmlTag="h2">Pending Team Approvals</MudText>
-                        <MudText Typo="Typo.caption">Requests requiring your action</MudText>
-                    </MudStack>
-                    <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Filled">Action Required</MudChip>
-                </MudStack>
+        <div class="min-w-0 col-span-12 lg:col-span-8">
+            <div class="dashboard-panel dashboard-panel-wide">
+                <div class="dashboard-panel-header flex flex-row flex-wrap gap-2 items-start justify-between">
+                    <div class="flex flex-col gap-0">
+                        <h2 class="text-lg font-semibold">Pending Team Approvals</h2>
+                        <span class="text-xs">Requests requiring your action</span>
+                    </div>
+                    <span class="inline-flex w-fit items-center rounded-full border border-line px-2 py-0.5 text-xs font-semibold chip-warning">Action Required</span>
+                </div>
 
-                <MudStack Spacing="2" Class="mt-2" Style="max-height: 340px; overflow-y: auto;">
+                <div class="mt-2 flex flex-col gap-2" style="max-height: 340px; overflow-y: auto;">
                     @if (Approvals.Count == 0)
                     {
-                        <MudStack AlignItems="AlignItems.Center" Class="py-6">
-                            <MudIcon Icon="@Icons.Material.Filled.CheckCircleOutline" Color="Color.Success" Size="Size.Large" />
-                            <MudText Typo="Typo.body1" Class="mt-2">All caught up! No pending approvals.</MudText>
-                        </MudStack>
+                        <div class="py-6 flex flex-col gap-2 items-center">
+                            <AppIcon Name="check-circle" Size="28" />
+                            <p class="mt-2">All caught up! No pending approvals.</p>
+                        </div>
                     }
                     else
                     {
                         @foreach (var req in Approvals)
                         {
-                            <MudPaper Elevation="0" Outlined="true" Class="pa-3 mb-2" Style="border-radius: 8px; border: 1px solid var(--mud-palette-divider);">
-                                <MudGrid Spacing="1" AlignItems="AlignItems.Center">
-                                    <MudItem xs="12" sm="8">
-                                        <MudStack Spacing="0">
-                                            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
-                                                <MudText Typo="Typo.subtitle2" Color="Color.Primary">@req.Id</MudText>
-                                                <MudChip T="string" Size="Size.Small" Color="@req.CategoryColor" Variant="Variant.Text" Style="font-weight: 700;">@req.Category</MudChip>
-                                            </MudStack>
-                                            <MudText Typo="Typo.body2" Class="mt-1" Style="font-weight: 600;">@req.Title</MudText>
-                                            <MudText Typo="Typo.caption" Color="Color.Secondary">Requested by @req.RequestedBy on @req.Date.ToShortDateString()</MudText>
-                                        </MudStack>
-                                    </MudItem>
-                                    <MudItem xs="12" sm="4">
-                                        <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="2">
-                                            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error" OnClick="@(() => HandleApproval(req.Id, false))">Reject</MudButton>
-                                            <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Success" OnClick="@(() => HandleApproval(req.Id, true))">Approve</MudButton>
-                                        </MudStack>
-                                    </MudItem>
-                                </MudGrid>
-                            </MudPaper>
+                            <div class="pa-3 mb-2" style="border-radius: 8px; border: 1px solid var(--erp-line);">
+                                <div class="grid grid-cols-12 gap-2 items-center">
+                                    <div class="min-w-0 col-span-12 sm:col-span-8">
+                                        <div class="flex flex-col gap-0">
+                                            <div class="flex flex-row flex-wrap gap-2 items-center">
+                                                <p class="text-sm font-semibold text-primary">@req.Id</p>
+                                                <span class="@($"inline-flex w-fit items-center rounded-full border border-line px-2 py-0.5 text-xs font-semibold {req.CategoryClass}")" style="font-weight: 700;">@req.Category</span>
+                                            </div>
+                                            <p class="mt-1 text-sm" style="font-weight: 600;">@req.Title</p>
+                                            <span class="text-xs text-muted">Requested by @req.RequestedBy on @req.Date.ToShortDateString()</span>
+                                        </div>
+                                    </div>
+                                    <div class="min-w-0 col-span-12 sm:col-span-4">
+                                        <div class="flex flex-row flex-wrap gap-2 justify-end">
+                                            <AppButton OnClick="@(() => HandleApproval(req.Id, false))" Secondary="true">Reject</AppButton>
+                                            <AppButton OnClick="@(() => HandleApproval(req.Id, true))">Approve</AppButton>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         }
                     }
-                </MudStack>
-            </MudPaper>
-        </MudItem>
+                </div>
+            </div>
+        </div>
 
         <!-- Dispatch Queue -->
-        <MudItem xs="12" lg="4">
-            <MudPaper Elevation="0" Class="dashboard-panel">
-                <MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Class="dashboard-panel-header">
-                    <MudStack Spacing="0">
-                        <MudText Typo="Typo.h6" HtmlTag="h2">Dispatch Queue</MudText>
-                        <MudText Typo="Typo.caption">Loads waiting for movement</MudText>
-                    </MudStack>
-                    <MudIcon Icon="@Icons.Material.Filled.LocalShipping" Class="dashboard-panel-icon" />
-                </MudStack>
+        <div class="min-w-0 col-span-12 lg:col-span-4">
+            <div class="dashboard-panel">
+                <div class="dashboard-panel-header flex flex-row flex-wrap gap-2 items-start justify-between">
+                    <div class="flex flex-col gap-0">
+                        <h2 class="text-lg font-semibold">Dispatch Queue</h2>
+                        <span class="text-xs">Loads waiting for movement</span>
+                    </div>
+                    <AppIcon Name="truck" Class="dashboard-panel-icon" />
+                </div>
 
-                <MudStack Spacing="2" Class="dispatch-list">
+                <div class="dispatch-list flex flex-col gap-2">
                     @foreach (var dispatch in Dispatches)
                     {
-                        <MudPaper Elevation="0" Class="dispatch-item">
-                            <MudStack Spacing="0">
-                                <MudText Typo="Typo.subtitle2">@dispatch.Vehicle</MudText>
-                                <MudText Typo="Typo.caption">@dispatch.Customer</MudText>
-                            </MudStack>
-                            <MudChip T="string" Size="Size.Small" Class="@dispatch.StatusClass">@dispatch.Status</MudChip>
-                        </MudPaper>
+                        <div class="dispatch-item">
+                            <div class="flex flex-col gap-0">
+                                <p class="text-sm font-semibold">@dispatch.Vehicle</p>
+                                <span class="text-xs">@dispatch.Customer</span>
+                            </div>
+                            <span class="@($"inline-flex w-fit items-center rounded-full border border-line px-2 py-0.5 text-xs font-semibold {dispatch.StatusClass}")">@dispatch.Status</span>
+                        </div>
                     }
-                </MudStack>
-            </MudPaper>
-        </MudItem>
+                </div>
+            </div>
+        </div>
 
         <!-- Low Stock Alerts -->
-        <MudItem xs="12" lg="4">
-            <MudPaper Elevation="0" Class="dashboard-panel">
-                <MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Class="dashboard-panel-header">
-                    <MudStack Spacing="0">
-                        <MudText Typo="Typo.h6" HtmlTag="h2">Low Stock Alerts</MudText>
-                        <MudText Typo="Typo.caption">Materials below safe level</MudText>
-                    </MudStack>
-                    <MudIcon Icon="@Icons.Material.Filled.WarningAmber" Class="dashboard-panel-icon warning" />
-                </MudStack>
+        <div class="min-w-0 col-span-12 lg:col-span-4">
+            <div class="dashboard-panel">
+                <div class="dashboard-panel-header flex flex-row flex-wrap gap-2 items-start justify-between">
+                    <div class="flex flex-col gap-0">
+                        <h2 class="text-lg font-semibold">Low Stock Alerts</h2>
+                        <span class="text-xs">Materials below safe level</span>
+                    </div>
+                    <AppIcon Name="warning" Class="dashboard-panel-icon warning" />
+                </div>
 
-                <MudStack Spacing="0" Class="stock-list">
+                <div class="stock-list flex flex-col gap-0">
                     @foreach (var stock in LowStock)
                     {
                         <div class="stock-row">
-                            <MudStack Spacing="0">
-                                <MudText Typo="Typo.subtitle2">@stock.Material</MudText>
-                                <MudText Typo="Typo.caption">@stock.Location</MudText>
-                            </MudStack>
-                            <MudProgressLinear Value="@stock.Percent"
-                                               Rounded="true"
-                                               Size="Size.Small"
-                                               Class="stock-progress" />
-                            <MudText Typo="Typo.caption" Class="stock-count">@stock.Quantity</MudText>
+                            <div class="flex flex-col gap-0">
+                                <p class="text-sm font-semibold">@stock.Material</p>
+                                <span class="text-xs">@stock.Location</span>
+                            </div>
+                            <progress class="stock-progress h-1.5 w-full accent-primary" max="100" value="@stock.Percent" aria-label="@stock.Material"></progress>
+                            <span class="stock-count text-xs">@stock.Quantity</span>
                         </div>
                     }
-                </MudStack>
-            </MudPaper>
-        </MudItem>
+                </div>
+            </div>
+        </div>
 
         <!-- Recent Billing / Invoice overview -->
-        <MudItem xs="12" lg="8">
-            <MudPaper Elevation="0" Class="dashboard-panel dashboard-panel-wide">
-                <MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Class="dashboard-panel-header">
-                    <MudStack Spacing="0">
-                        <MudText Typo="Typo.h6" HtmlTag="h2">Recent Billing</MudText>
-                        <MudText Typo="Typo.caption">Latest invoices generated</MudText>
-                    </MudStack>
-                    <MudButton Variant="Variant.Text" EndIcon="@Icons.Material.Filled.ArrowForward" Size="Size.Small">View all</MudButton>
-                </MudStack>
+        <div class="min-w-0 col-span-12 lg:col-span-8">
+            <div class="dashboard-panel dashboard-panel-wide">
+                <div class="dashboard-panel-header flex flex-row flex-wrap gap-2 items-start justify-between">
+                    <div class="flex flex-col gap-0">
+                        <h2 class="text-lg font-semibold">Recent Billing</h2>
+                        <span class="text-xs">Latest invoices generated</span>
+                    </div>
+                    <AppButton Disabled="true" Secondary="true"><AppIcon Name="arrow-right" Size="16" />View all</AppButton>
+                </div>
 
-                <MudTable Items="@Invoices" Dense="true" Hover="true" Elevation="0" Class="invoice-table" Breakpoint="Breakpoint.Sm">
-                    <HeaderContent>
-                        <MudTh>Invoice</MudTh>
-                        <MudTh>Customer</MudTh>
-                        <MudTh>Amount</MudTh>
-                        <MudTh>Status</MudTh>
-                    </HeaderContent>
-                    <RowTemplate Context="invoice">
-                        <MudTd DataLabel="Invoice">@invoice.Number</MudTd>
-                        <MudTd DataLabel="Customer">@invoice.Customer</MudTd>
-                        <MudTd DataLabel="Amount">
-                            <MudText Typo="Typo.body2" Class="invoice-amount">@invoice.Amount</MudText>
-                        </MudTd>
-                        <MudTd DataLabel="Status">
-                            <MudChip T="string" Size="Size.Small" Class="@invoice.StatusClass">@invoice.Status</MudChip>
-                        </MudTd>
-                    </RowTemplate>
-                </MudTable>
-            </MudPaper>
-        </MudItem>
-    </MudGrid>
-</MudStack>
+                <div class="overflow-x-auto" role="region" aria-label="Recent invoices" tabindex="0"><table class="w-full min-w-[30rem] text-left text-sm">
+                    <thead class="bg-canvas text-muted"><tr>
+                        <th class="px-3 py-2 font-semibold" scope="col">Invoice</th>
+                        <th class="px-3 py-2 font-semibold" scope="col">Customer</th>
+                        <th class="px-3 py-2 font-semibold" scope="col">Amount</th>
+                        <th class="px-3 py-2 font-semibold" scope="col">Status</th>
+                    </tr></thead>
+                    <tbody class="divide-y divide-line">
+                        @foreach (var invoice in Invoices)
+                        {
+                            <tr class="hover:bg-canvas">
+                        <td class="px-3 py-2">@invoice.Number</td>
+                        <td class="px-3 py-2">@invoice.Customer</td>
+                        <td class="px-3 py-2">
+                            <p class="invoice-amount text-sm">@invoice.Amount</p>
+                        </td>
+                        <td class="px-3 py-2">
+                            <span class="@($"inline-flex w-fit items-center rounded-full border border-line px-2 py-0.5 text-xs font-semibold {invoice.StatusClass}")">@invoice.Status</span>
+                        </td>
+                    </tr>
+                        }
+                    </tbody>
+                </table></div>
+            </div>
+        </div>
+    </div>
+</div>
 
 @code {
     private static readonly Metric[] Metrics =
     [
-        new("Today's Sale", "Rs 3.12L", "+8.4% from yesterday", Icons.Material.Filled.Payments, "accent-green", "trend-up"),
-        new("Pending Loads", "9 Vehicles", "5 ready for dispatch", Icons.Material.Filled.LocalShipping, "accent-blue", "trend-neutral"),
-        new("Low Stock", "14 Items", "3 critical materials", Icons.Material.Filled.Inventory2, "accent-amber", "trend-alert"),
-        new("Pending Approvals", "4 Requests", "Requires your attention", Icons.Material.Filled.RateReview, "accent-red", "trend-down")
+        new("Today's Sale", "Rs 3.12L", "+8.4% from yesterday", "wallet", "accent-green", "trend-up"),
+        new("Pending Loads", "9 Vehicles", "5 ready for dispatch", "truck", "accent-blue", "trend-neutral"),
+        new("Low Stock", "14 Items", "3 critical materials", "box", "accent-amber", "trend-alert"),
+        new("Pending Approvals", "4 Requests", "Requires your attention", "invoice", "accent-red", "trend-down")
     ];
 
     private static readonly DispatchItem[] Dispatches =
@@ -213,10 +215,10 @@
 
     private List<ApprovalRequest> Approvals = new()
     {
-        new("REQ-8012", "Leave Request", "Rajesh Kumar (Employee) - Casual Leave for 2 Days (19-20 Jun)", "Rajesh Kumar", DateTime.Now, Color.Info),
-        new("REQ-8013", "Credit Limit", "Increase Credit Limit for Sinha Steel Works to ₹6,00,000", "Sinha Steel", DateTime.Now.AddDays(-1), Color.Warning),
-        new("REQ-8014", "Attendance Correction", "Amit Singh (Driver) - Overtime correction (4 Hours, 15 Jun)", "Amit Singh", DateTime.Now.AddDays(-1), Color.Default),
-        new("REQ-8015", "Expense Reimbursement", "Reimbursement request for Godown fuel: ₹3,200", "Godown Staff", DateTime.Now.AddDays(-2), Color.Success)
+        new("REQ-8012", "Leave Request", "Rajesh Kumar (Employee) - Casual Leave for 2 Days (19-20 Jun)", "Rajesh Kumar", DateTime.Now, "chip-info"),
+        new("REQ-8013", "Credit Limit", "Increase Credit Limit for Sinha Steel Works to ₹6,00,000", "Sinha Steel", DateTime.Now.AddDays(-1), "chip-warning"),
+        new("REQ-8014", "Attendance Correction", "Amit Singh (Driver) - Overtime correction (4 Hours, 15 Jun)", "Amit Singh", DateTime.Now.AddDays(-1), "chip-info"),
+        new("REQ-8015", "Expense Reimbursement", "Reimbursement request for Godown fuel: ₹3,200", "Godown Staff", DateTime.Now.AddDays(-2), "chip-success")
     };
 
     private void HandleApproval(string id, bool approved)
@@ -238,16 +240,16 @@
         public string Title { get; }
         public string RequestedBy { get; }
         public DateTime Date { get; }
-        public Color CategoryColor { get; }
+        public string CategoryClass { get; }
 
-        public ApprovalRequest(string id, string category, string title, string requestedBy, DateTime date, Color categoryColor)
+        public ApprovalRequest(string id, string category, string title, string requestedBy, DateTime date, string categoryClass)
         {
             Id = id;
             Category = category;
             Title = title;
             RequestedBy = requestedBy;
             Date = date;
-            CategoryColor = categoryColor;
+            CategoryClass = categoryClass;
         }
     }
 }

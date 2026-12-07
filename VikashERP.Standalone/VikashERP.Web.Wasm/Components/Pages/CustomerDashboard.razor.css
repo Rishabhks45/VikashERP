@@ -1349,12 +1349,6 @@
 }
 
 /* ── SPEC DRAWER OVERRIDES ──────────────────────── */
-.spec-detail-drawer {
-    background: var(--card-bg) !important;
-    border-left: var(--card-border) !important;
-    color: var(--text-main) !important;
-}
-
 .drawer-header {
     padding: 1.25rem;
     border-bottom: 1px solid var(--card-border);
@@ -1757,7 +1751,7 @@
     70% { transform: scale(1); }
 }
 
-.btn-wishlist.active .mud-icon-root {
+.btn-wishlist.active .wishlist-icon {
     animation: heartBeat 0.45s ease-in-out;
 }
 

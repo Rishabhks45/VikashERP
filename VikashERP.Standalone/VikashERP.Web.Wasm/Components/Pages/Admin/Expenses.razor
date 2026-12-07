@@ -1,229 +1,94 @@
 @page "/expenses"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
-@implements IAsyncDisposable
 @using System.Net.Http.Json
 @using VikashERP.Web.Wasm.Services.Interfaces
 @using VikashERP.Web.Wasm.Models
 @using VikashERP.Web.Wasm.Validation
 @inject IExpenseWebService ExpenseWebService
 @inject INotificationService NotificationService
-@inject IJSRuntime JSRuntime
 
 <PageTitle>Daily Expenses</PageTitle>
 
 <PageLoader IsVisible="@_loading" Text="Loading expenses ledger..." />
 
-<MudStack Class="expenses-page" Spacing="4">
-    <!-- Header Hero -->
-    <div class="org-hero">
-        <MudStack Spacing="0" Class="org-hero-copy">
-            <MudText Typo="Typo.h5" HtmlTag="h1">Daily Expenses</MudText>
-            <MudText Typo="Typo.body2" Class="dashboard-subtitle org-subtitle">
-                Record and track operational overheads such as tea, fuel, rent, utilities, and daily wages to evaluate business P&L.
-            </MudText>
-        </MudStack>
-        <MudButton Variant="Variant.Filled"
-                   Class="dashboard-action-primary org-save-btn"
-                   StartIcon="@Icons.Material.Filled.AddCard"
-                   OnClick="OpenAddDrawer"
-                   Disabled="@_loading">
-            Log Expense
-        </MudButton>
-    </div>
+<div class="mb-8 grid min-w-0 gap-4 text-ink">
+    <header class="flex flex-col items-start justify-between gap-3 border-b border-line pb-3 sm:flex-row sm:items-center">
+        <div><h1 class="text-xl font-bold">Daily Expenses</h1><p class="mt-1 text-sm text-muted">Record operating costs and review the expense ledger.</p></div>
+        <AppButton OnClick="OpenAddDrawer" Disabled="@_loading"><AppIcon Name="wallet" /> Log Expense</AppButton>
+    </header>
 
     @if (!_loading)
     {
-        <!-- KPI Cards -->
-        <MudGrid Spacing="2" Class="dashboard-kpis">
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-blue">
-                        <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Total Expenses (Monthly)</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong">₹@TotalMonthlyExpenses.ToString("N0")</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-neutral">Current month</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
-            
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-green">
-                        <MudIcon Icon="@Icons.Material.Filled.Today" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Today's Expenditure</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong">₹@TodayExpenses.ToString("N0")</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-up">Today's sum</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
+        <section class="grid grid-cols-2 gap-2.5 lg:grid-cols-4" aria-label="Summary">
+            <div class="@Metric"><span class="text-xs text-muted">Expenses This Month</span><strong class="@MetricValue">&#8377;@TotalMonthlyExpenses.ToString("N0")</strong></div>
+            <div class="@Metric"><span class="text-xs text-muted">Expenses Today</span><strong class="@MetricValue">&#8377;@TodayExpenses.ToString("N0")</strong></div>
+            <div class="@Metric"><span class="text-xs text-muted">Top Expense Category</span><strong class="@MetricValue">@TopCategory</strong></div>
+            <div class="@Metric"><span class="text-xs text-muted">Cash vs Digital</span><strong class="@MetricValue">@PaymentModeSplit</strong></div>
+        </section>
+        <AppTable TItem="ExpenseListDto" Label="Expense History" Items="@FilteredExpenses.ToArray()" Columns="@Columns"
+                  ResetPageKey="@((_categoryFilter, _paymentModeFilter, _dateRange))" SearchPlaceholder="Search expenses…" EmptyMessage="No records match these filters.">
+            <Filters>
+                <div class="grid gap-1 text-sm font-medium">
+    <label for="ex-cat-filter">Category</label>
+    <AppSelect TValue="string" id="ex-cat-filter" class="w-full" @bind-Value="_categoryFilter" Options="@CategoryFilterOptions" />
 
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-amber">
-                        <MudIcon Icon="@Icons.Material.Filled.TrendingUp" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Top Expense Category</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong" Style="font-size: 1.15rem; line-height: 1.5;">@TopCategory</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-neutral">Highest utility cost</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
+</div>
+<div class="grid gap-1 text-sm font-medium">
+    <label for="ex-mode-filter">Payment Mode</label>
+    <AppSelect TValue="string" id="ex-mode-filter" class="w-full" @bind-Value="_paymentModeFilter" Options="@ModeFilterOptions" />
 
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-purple">
-                        <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Payment Mode Split</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong" Style="font-size: 0.95rem; line-height: 1.8;">@PaymentModeSplit</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-neutral">Cash vs Digital</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
-        </MudGrid>
-
-        <!-- Main Datagrid Panel -->
-        <MudPaper Elevation="0" Class="org-tab-panel pa-6">
-            <MudGrid Class="mb-4 d-flex align-center">
-                <MudItem xs="12" md="4">
-                    <MudTextField @bind-Value="_searchQuery"
-                                   Placeholder="Search by remarks or category..."
-                                   Adornment="Adornment.Start"
-                                   AdornmentIcon="@Icons.Material.Filled.Search"
-                                   Variant="Variant.Outlined"
-                                   Margin="Margin.Dense"
-                                   Class="search-bar-full"
-                                   Immediate="true" />
-                </MudItem>
-                <MudItem xs="6" md="2">
-                    <MudSelect T="string" @bind-Value="_categoryFilter" Label="Category Filter" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true">
-                        <MudSelectItem Value="@("")">All Categories</MudSelectItem>
-                        @foreach (var cat in _categories)
-                        {
-                            <MudSelectItem Value="@cat">@cat</MudSelectItem>
-                        }
-                    </MudSelect>
-                </MudItem>
-                <MudItem xs="6" md="2">
-                    <MudSelect T="string" @bind-Value="_paymentModeFilter" Label="Payment Mode" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true">
-                        <MudSelectItem Value="@("")">All Modes</MudSelectItem>
-                        @foreach (var mode in _paymentModes)
-                        {
-                            <MudSelectItem Value="@mode">@mode</MudSelectItem>
-                        }
-                    </MudSelect>
-                </MudItem>
-                <MudItem xs="12" md="4">
-                    <AppDateRangePicker Label="Date Range Filter" @bind-Value="_dateRange" />
-                </MudItem>
-            </MudGrid>
-
-            <MudDataGrid Items="@FilteredExpenses" Hover="true" Elevation="0" Style="background: transparent;" Dense="true" Filterable="true" Loading="@_loading" Class="invoice-table">
-                <Columns>
-                    <PropertyColumn Property="x => x.ExpenseDate" Title="Date" Format="dd/MM/yyyy">
-                        <CellTemplate>
-                            <div style="font-weight: 500;">@context.Item.ExpenseDate.ToKolkataTime().ToString("dd MMM yyyy")</div>
-                        </CellTemplate>
-                    </PropertyColumn>
-                    <PropertyColumn Property="x => x.Category" Title="Category">
-                        <CellTemplate>
-                            <span class="category-chip @GetCategoryClass(context.Item.Category)">@context.Item.Category</span>
-                        </CellTemplate>
-                    </PropertyColumn>
-                    <PropertyColumn Property="x => x.Amount" Title="Amount">
-                        <CellTemplate>
-                            <span style="font-weight: 700; color: #ef4444;">₹@context.Item.Amount.ToString("N2")</span>
-                        </CellTemplate>
-                    </PropertyColumn>
-                    <PropertyColumn Property="x => x.PaymentMode" Title="Payment Mode">
-                        <CellTemplate>
-                            <span class="payment-mode-chip @GetPaymentModeClass(context.Item.PaymentMode)">@context.Item.PaymentMode</span>
-                        </CellTemplate>
-                    </PropertyColumn>
-                    <PropertyColumn Property="x => x.Remarks" Title="Remarks" />
-                    <TemplateColumn Title="Actions" HeaderStyle="text-align: right;" CellStyle="text-align: right;">
-                        <CellTemplate>
-                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Color="Color.Primary" OnClick="@(() => OpenEditDrawer(context.Item))" />
-                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="@(() => ConfirmDeleteAsync(context.Item))" />
-                        </CellTemplate>
-                    </TemplateColumn>
-                </Columns>
-            </MudDataGrid>
-        </MudPaper>
+</div>
+                <AppDateRangePicker Label="Date Range" @bind-Value="_dateRange" />
+            </Filters>
+            <Actions Context="expense">
+                <div class="flex justify-end gap-1.5">
+                    <AppButton Secondary aria-label="Edit expense" OnClick="() => OpenEditDrawer(expense)"><AppIcon Name="edit" /></AppButton>
+                    <AppButton Secondary aria-label="Delete expense" OnClick="() => ConfirmDeleteAsync(expense)"><AppIcon Name="trash" /></AppButton>
+                </div>
+            </Actions>
+        </AppTable>
     }
-</MudStack>
+</div>
 
-<!-- Slide-out Creation & Edit Drawer -->
-@if (_drawerOpen)
-{
-    <div class="email-slide-overlay @(_drawerClosing ? "fade-out" : "fade-in")" @onclick="CloseDrawer">
-        <div class="email-slide-panel @(_drawerClosing ? "slide-out-right" : "slide-in-right")" @onclick:stopPropagation="true">
-            <div class="email-slide-panel-inner">
-                <div class="et-drawer-header">
-                    <div class="et-drawer-header-main">
-                        <div class="et-drawer-header-icon">
-                            <MudIcon Icon="@(_isNewExpense ? Icons.Material.Filled.PostAdd : Icons.Material.Filled.Edit)" />
-                        </div>
-                        <div class="et-drawer-header-copy">
-                            <h2 class="et-drawer-header-title">@(_isNewExpense ? "Record Expense" : "Modify Expense Details")</h2>
-                            <p class="et-drawer-header-sub">
-                                @(_isNewExpense ? "Record operational expenses and update the trade ledger." : "Update details for the logged expense transaction.")
-                            </p>
-                        </div>
-                    </div>
-                    <button type="button" class="et-drawer-close" aria-label="Close panel" @onclick="CloseDrawer">
-                        <MudIcon Icon="@Icons.Material.Filled.Close" />
-                    </button>
-                </div>
-
-                <div class="email-slide-panel-main">
-                    <EditForm Model="@_editModel" OnValidSubmit="SaveExpenseAsync" Class="email-slide-panel-form" novalidate>
-                        <FluentValidationValidator />
-                        <div class="email-slide-panel-body" tabindex="-1">
-                            <MudStack Spacing="4">
-                                <AppDatePicker @bind-Value="_editModel.ExpenseDate" Label="Expense Date *" MaxDate="@DateTime.Today" Required="true" />
-
-                                <MudAutocomplete T="string" @bind-Value="_editModel.Category" Label="Category *"
-                                                 SearchFunc="SearchCategories" CoerceText="true" CoerceValue="true" ResetValueOnEmptyText="true"
-                                                 Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _editModel.Category)" PopoverFixed="true" />
-                                
-                                <MudNumericField @bind-Value="_editModel.Amount" Label="Amount (₹) *" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _editModel.Amount)" HideSpinButtons="true" />
-
-                                <MudSelect T="string" @bind-Value="_editModel.PaymentMode" Label="Payment Mode *" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _editModel.PaymentMode)" PopoverFixed="true">
-                                    @foreach (var mode in _paymentModes)
-                                    {
-                                        <MudSelectItem Value="@mode">@mode</MudSelectItem>
-                                    }
-                                </MudSelect>
-
-                                <MudTextField @bind-Value="_editModel.Remarks" Label="Remarks / Descriptions" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="3" For="@(() => _editModel.Remarks)" />
-                            </MudStack>
-                        </div>
-
-                        <div class="email-slide-panel-footer">
-                            <MudStack Row="true" Spacing="2">
-                                <MudButton Variant="Variant.Text" Disabled="_saving" OnClick="CloseDrawer">Cancel</MudButton>
-                                <MudSpacer />
-                                <MudButton Variant="Variant.Filled"
-                                           Class="dashboard-action-primary save-btn"
-                                           ButtonType="ButtonType.Submit"
-                                           Disabled="_saving">
-                                    @(_saving ? "Processing..." : (_isNewExpense ? "Record Expense" : "Update Expense"))
-                                </MudButton>
-                            </MudStack>
-                        </div>
-                    </EditForm>
-                </div>
+<AppDrawer Open="@_drawerOpen" Label="@(_isNewExpense ? "Record Expense" : "Modify Expense Details")" OnClose="CancelDrawer">
+    <EditForm Model="@_editModel" OnValidSubmit="SaveExpenseAsync" class="flex h-full min-h-0 flex-col" novalidate>
+        <FluentValidationValidator />
+        <header class="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-4">
+            <h2 class="text-lg font-bold">@(_isNewExpense ? "Record Expense" : "Modify Expense Details")</h2>
+            <AppButton Secondary aria-label="Close panel" Disabled="@_saving" OnClick="CancelDrawer"><AppIcon Name="close" /></AppButton>
+        </header>
+        <div class="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto overscroll-contain p-5">
+            <AppDatePicker @bind-Value="_editModel.ExpenseDate" Label="Expense Date *" MaxDate="@DateTime.Today" Required="true" />
+            <ValidationMessage For="@(() => _editModel.ExpenseDate)" />
+            <div class="grid gap-1 text-sm">
+                <label for="ex-category" class="font-medium">Category *</label>
+                <InputText id="ex-category" class="@Field" @bind-Value="_editModel.Category" placeholder="Enter a category or choose below" />
+                <AppSelect TValue="string" aria-label="Choose an existing category" class="w-full" @bind-Value="_editModel.Category" Options="@CategoryOptions" />
+                <ValidationMessage For="@(() => _editModel.Category)" />
+            </div>
+            <div class="grid gap-1 text-sm">
+                <label for="ex-amount" class="font-medium">Amount (&#8377;) *</label>
+                <InputNumber id="ex-amount" class="@Field" @bind-Value="_editModel.Amount" step="any" />
+                <ValidationMessage For="@(() => _editModel.Amount)" />
+            </div>
+            <div class="grid gap-1 text-sm font-medium">
+    <label for="ex-mode">Payment Mode *</label>
+    <AppSelect TValue="string" id="ex-mode" class="w-full" @bind-Value="_editModel.PaymentMode" Options="@ModeOptions" />
+    <ValidationMessage For="@(() => _editModel.PaymentMode)" />
+</div>
+            <div class="grid gap-1 text-sm">
+                <label for="ex-remarks" class="font-medium">Remarks / Description</label>
+                <InputTextArea id="ex-remarks" class="@Field" rows="3" @bind-Value="_editModel.Remarks" />
+                <ValidationMessage For="@(() => _editModel.Remarks)" />
             </div>
         </div>
-    </div>
-}
+        <footer class="flex shrink-0 justify-between gap-2 border-t border-line px-5 py-3">
+            <AppButton Secondary OnClick="CancelDrawer" Disabled="@_saving">Cancel</AppButton>
+            <AppButton Type="submit" Loading="@_saving">@(_isNewExpense ? "Record Expense" : "Update Expense")</AppButton>
+        </footer>
+    </EditForm>
+</AppDrawer>
+
 
 <ConfirmationModal IsVisible="@_showDeleteModal"
                    Title="Delete Expense Entry"
@@ -237,8 +102,29 @@
                    OnCancel="CancelDelete" />
 
 @code {
+
+    private const string Metric = "min-w-0 rounded-lg border border-line bg-surface px-3 py-2.5";
+    private const string MetricValue = "mt-1 block break-words text-base font-bold tabular-nums";
+    private const string Field = "min-h-9 w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary";
+
+    private static readonly AppTableColumn<ExpenseListDto>[] Columns =
+    [
+        new("Date", row => row.ExpenseDate.ToKolkataTime().ToString("dd MMM yyyy"), row => row.ExpenseDate),
+        new("Category", row => row.Category, row => row.Category),
+        new("Amount", row => $"\u20B9{row.Amount:N2}", row => row.Amount, RightAligned: true),
+        new("Payment Mode", row => row.PaymentMode ?? "", row => row.PaymentMode),
+        new("Remarks", row => row.Remarks ?? "", row => row.Remarks)
+    ];
+
+    private AppSelectOption[] ModeOptions => _paymentModes.Select(mode => AppSelectOption.From(mode, mode)).ToArray();
+    private Task CancelDrawer() => _saving ? Task.CompletedTask : CloseDrawer();
+
+    private AppSelectOption[] ModeFilterOptions => [AppSelectOption.From("", "All Modes"), .. ModeOptions];
+    private AppSelectOption[] CategoryOptions => _categories.Select(category => AppSelectOption.From(category, category)).ToArray();
+    private AppSelectOption[] CategoryFilterOptions => [AppSelectOption.From("", "All Categories"), .. CategoryOptions];
+
+
     private List<ExpenseListDto> _expenses = [];
-    private string _searchQuery = string.Empty;
     private string _categoryFilter = string.Empty;
     private string _paymentModeFilter = string.Empty;
     private AppDateRange _dateRange = new(DateTime.Today.AddDays(-30), DateTime.Today);
@@ -247,8 +133,6 @@
     private bool _saving = false;
 
     private bool _drawerOpen = false;
-    private bool _drawerClosing = false;
-    private bool _bodyScrollLocked = false;
     private bool _isNewExpense = true;
     private ExpenseFormModel _editModel = new();
     private Guid _editingExpenseId;
@@ -275,13 +159,6 @@
         get
         {
             var query = _expenses.AsEnumerable();
-
-            if (!string.IsNullOrWhiteSpace(_searchQuery))
-            {
-                query = query.Where(e => 
-                    e.Category.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase) || 
-                    (e.Remarks != null && e.Remarks.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase)));
-            }
 
             if (!string.IsNullOrWhiteSpace(_categoryFilter))
             {
@@ -342,13 +219,6 @@
         }
     }
 
-    private async Task<IEnumerable<string>> SearchCategories(string value, CancellationToken token)
-    {
-        if (string.IsNullOrEmpty(value))
-            return _categories;
-        return _categories.Where(x => x.Contains(value, StringComparison.OrdinalIgnoreCase));
-    }
-
     private void OpenAddDrawer()
     {
         _editModel = new ExpenseFormModel 
@@ -397,17 +267,12 @@
         }
     }
 
-    private async Task CloseDrawer()
+    private Task CloseDrawer()
     {
-        if (_drawerClosing)
-            return;
-
-        _drawerClosing = true;
-        StateHasChanged();
-        await Task.Delay(300);
         _drawerOpen = false;
-        _drawerClosing = false;
         _editModel = new ExpenseFormModel();
+
+        return Task.CompletedTask;
     }
 
     private async Task SaveExpenseAsync()
@@ -536,7 +401,7 @@
         var net = _expenses.Where(e => string.Equals(e.PaymentMode, "NetBanking", StringComparison.OrdinalIgnoreCase)).Sum(e => e.Amount);
         var total = cash + upi + net;
         if (total == 0) return "Cash: 0% | UPI: 0%";
-        
+
         var cashPct = (cash / total) * 100;
         var upiPct = (upi / total) * 100;
         var netPct = (net / total) * 100;
@@ -544,48 +409,4 @@
         return $"Cash: {cashPct:0}% | UPI: {upiPct:0}% | Net: {netPct:0}%";
     }
 
-    private string GetCategoryClass(string category) => category switch
-    {
-        "Tea & Snacks" => "cat-tea",
-        "Fuel / Transport" => "cat-fuel",
-        "Office Rent" => "cat-rent",
-        "Electricity / Utility" => "cat-utility",
-        "Daily Wages / Salary" => "cat-wages",
-        "Repairs & Maintenance" => "cat-repairs",
-        _ => "cat-other"
-    };
-
-    private string GetPaymentModeClass(string mode) => mode switch
-    {
-        "Cash" => "mode-cash",
-        "UPI" => "mode-upi",
-        _ => "mode-netbanking"
-    };
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        var shouldLock = _drawerOpen && !_drawerClosing;
-        if (shouldLock == _bodyScrollLocked)
-            return;
-
-        _bodyScrollLocked = shouldLock;
-        await JSRuntime.InvokeVoidAsync("eval", shouldLock
-            ? "document.documentElement.classList.add('email-panel-open');document.body.classList.add('email-panel-open')"
-            : "document.documentElement.classList.remove('email-panel-open');document.body.classList.remove('email-panel-open')");
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        if (!_bodyScrollLocked)
-            return;
-
-        try
-        {
-            await JSRuntime.InvokeVoidAsync("eval", "document.documentElement.classList.remove('email-panel-open');document.body.classList.remove('email-panel-open')");
-        }
-        catch
-        {
-            // Ignored if JS runtime is disconnected during disposal
-        }
-    }
 }

@@ -1,6 +1,5 @@
 @page "/ledger"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
-@using MudBlazor
 @using VikashERP.Web.Wasm.Models
 @using VikashERP.Web.Wasm.Services
 @using VikashERP.Web.Wasm.Utils
@@ -11,139 +10,50 @@
 
 <PageTitle>Customer Ledger Statement</PageTitle>
 
-<MudStack Class="ledger-page" Spacing="4">
-    <!-- Header Hero -->
-    <div class="org-hero">
-        <div class="org-hero-copy">
-            <h1>Customer Ledger</h1>
-            <p class="org-subtitle">Generate transaction statements, track outstanding balances, and export PDF statements.</p>
+<div class="ledger-page grid gap-4">
+    <header class="border-b border-line pb-3">
+        <h1 class="text-xl font-bold text-ink">Customer Ledger</h1>
+        <p class="mt-1 text-sm text-muted">Generate transaction statements, track outstanding balances, and export PDF statements.</p>
+    </header>
+
+    <div class="grid items-end gap-3 rounded-lg border border-line bg-surface p-4 md:grid-cols-[2fr_1fr_auto]">
+        <div class="grid gap-1 text-sm">
+            <label for="ledger-customer-search" class="font-medium">Customer</label>
+            <input id="ledger-customer-search" type="search" class="w-full rounded-md border border-line bg-surface px-2.5 py-1.5" @bind="_customerQuery" @bind:event="oninput" disabled="@_isLoadingData" placeholder="Search name, company or phone" />
+            <AppSelect TValue="string" aria-label="Select customer" class="w-full" @bind-Value="SelectedCustomerValue" Options="@CustomerOptions" Disabled="@_isLoadingData" />
+        </div>
+        <div class="grid gap-1 text-sm">
+            <label for="ledger-date-filter" class="font-medium">Date Range</label>
+            <AppSelect TValue="DateFilter" id="ledger-date-filter" class="w-full" Value="@_selectedFilter" ValueChanged="OnDateFilterChanged" ValueExpression="@(() => _selectedFilter)" Options="@DateOptions" Disabled="@_isLoadingData" />
+        </div>
+        <div class="flex gap-2">
+            <AppButton OnClick="FetchLedgerDataAsync" Loading="@_isLoadingData" Disabled="@(_selectedCustomer is null)"><AppIcon Name="search" /> Generate</AppButton>
+            @if (_hasGenerated && _ledgerEntries.Count > 0)
+            {
+                <AppButton Secondary OnClick="DownloadStatementPdf" Disabled="@_isLoadingData"><AppIcon Name="download" /> PDF</AppButton>
+            }
         </div>
     </div>
 
-    <!-- Filters & Actions Panel -->
-    <MudPaper Class="selector-panel pa-6" Elevation="0">
-        <MudGrid Spacing="3" Class="align-end">
-            <MudItem xs="12" md="5">
-                <MudAutocomplete T="CustomerListDto"
-                                 Label="Select Customer"
-                                 @bind-Value="_selectedCustomer"
-                                 SearchFunc="@SearchCustomersAsync"
-                                 ToStringFunc="@(c => c == null ? "" : (c.CompanyName != null ? $"{c.CompanyName} ({c.FirstName} {c.LastName})" : $"{c.FirstName} {c.LastName}"))"
-                                 ResetValueOnEmptyText="true"
-                                 CoerceText="true"
-                                 CoerceValue="true"
-                                 Variant="Variant.Outlined"
-                                 Margin="Margin.Dense"
-                                 AdornmentIcon="@Icons.Material.Filled.PersonSearch"
-                                 AdornmentColor="Color.Primary" />
-            </MudItem>
-            <MudItem xs="12" sm="8" md="4">
-                <MudSelect T="DateFilter" Value="@_selectedFilter" ValueChanged="OnDateFilterChanged" Label="Select Date Range" Variant="Variant.Outlined" Margin="Margin.Dense" Color="Color.Primary" AnchorOrigin="Origin.BottomCenter">
-                    <MudSelectItem Value="DateFilter.CurrentMonth">Current Month</MudSelectItem>
-                    <MudSelectItem Value="DateFilter.PastMonth">Past Month</MudSelectItem>
-                    <MudSelectItem Value="DateFilter.Last6Months">Last 6 Months</MudSelectItem>
-                    <MudSelectItem Value="DateFilter.FinancialYear">Financial Year</MudSelectItem>
-                    <MudSelectItem Value="DateFilter.PastYear">Past Year</MudSelectItem>
-                    <MudSelectItem Value="DateFilter.AllTime">All Time</MudSelectItem>
-                </MudSelect>
-            </MudItem>
-            <MudItem xs="12" sm="4" md="3" Class="d-flex gap-2">
-                <MudButton Variant="Variant.Filled"
-                           Color="Color.Primary"
-                           StartIcon="@Icons.Material.Filled.Search"
-                           OnClick="FetchLedgerDataAsync"
-                           FullWidth="true"
-                           Class="py-2"
-                           Disabled="@(_selectedCustomer == null || _isLoadingData)">
-                    Generate
-                </MudButton>
-                @if (_ledgerEntries.Count > 0)
-                {
-                    <MudButton Variant="Variant.Filled"
-                               Color="Color.Secondary"
-                               StartIcon="@Icons.Material.Filled.Download"
-                               OnClick="DownloadStatementPdf"
-                               FullWidth="true"
-                               Class="py-2"
-                               Disabled="@_isLoadingData">
-                        PDF
-                    </MudButton>
-                }
-            </MudItem>
-        </MudGrid>
-    </MudPaper>
-
     @if (_isLoadingData)
     {
-        <div class="d-flex justify-center my-8">
-            <MudProgressCircular Color="Color.Primary" Indeterminate="true" Size="Size.Large" />
-        </div>
+        <PageLoader IsVisible="true" Text="Loading ledger statement..." />
     }
-    else if (_selectedCustomer == null)
+    else if (!_hasGenerated)
     {
-        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="rounded-lg">
-            Please select a customer and click "Generate" to view the ledger statement.
-        </MudAlert>
+        <p class="rounded-lg border border-line bg-surface p-4 text-sm text-muted">Select a customer and click Generate to view the ledger statement.</p>
     }
-    else if (_hasGenerated)
+    else if (_selectedCustomer is not null)
     {
-        <!-- KPI Cards -->
-        <MudGrid Spacing="2" Class="dashboard-kpis">
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-blue">
-                        <MudIcon Icon="@Icons.Material.Filled.Input" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Opening Balance</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong">@FormatBalance(_openingBalance)</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-neutral">At start of period</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
+        <section class="grid grid-cols-2 gap-2.5 lg:grid-cols-4" aria-label="Ledger summary">
+            <div class="@Metric"><span class="text-xs text-muted">Opening Balance</span><strong class="@MetricValue">@FormatBalance(_openingBalance)</strong></div>
+            <div class="@Metric"><span class="text-xs text-muted">Total Debits (Sales)</span><strong class="@MetricValue">&#8377;@_totalPeriodDebit.ToString("N2")</strong></div>
+            <div class="@Metric"><span class="text-xs text-muted">Total Credits (Receipts)</span><strong class="@MetricValue">&#8377;@_totalPeriodCredit.ToString("N2")</strong></div>
+            <div class="@Metric"><span class="text-xs text-muted">Closing Balance</span><strong class="@MetricValue">@FormatBalance(_closingBalance)</strong></div>
+        </section>
 
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-red">
-                        <MudIcon Icon="@Icons.Material.Filled.ArrowUpward" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Total Debits (Sales)</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong">₹@_totalPeriodDebit.ToString("N2")</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-neutral">Invoice totals</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
+        <div class="statement-card overflow-x-auto">
 
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-green">
-                        <MudIcon Icon="@Icons.Material.Filled.ArrowDownward" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Total Credits (Receipts)</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong">₹@_totalPeriodCredit.ToString("N2")</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-neutral">Payments received</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
-
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-purple">
-                        <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Closing Balance</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong">@FormatBalance(_closingBalance)</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-neutral">Dues status</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
-        </MudGrid>
-
-        <!-- Printable Statement Card -->
-        <MudPaper Class="statement-card overflow-hidden" Elevation="0">
             <div class="printable-statement">
                 <!-- Statement Header -->
                 <div class="statement-header d-flex justify-between align-center">
@@ -258,11 +168,56 @@
                     </div>
                 </div>
             </div>
-        </MudPaper>
+        </div>
     }
-</MudStack>
+</div>
 
 @code {
+    private const string Metric = "min-w-0 rounded-lg border border-line bg-surface px-3 py-2.5";
+    private const string MetricValue = "mt-1 block break-words text-base font-bold tabular-nums";
+    private string _customerQuery = "";
+
+    private static readonly AppSelectOption[] DateOptions =
+    [
+        AppSelectOption.From(DateFilter.CurrentMonth, "Current Month"),
+        AppSelectOption.From(DateFilter.PastMonth, "Past Month"),
+        AppSelectOption.From(DateFilter.Last6Months, "Last 6 Months"),
+        AppSelectOption.From(DateFilter.FinancialYear, "Financial Year"),
+        AppSelectOption.From(DateFilter.PastYear, "Past Year"),
+        AppSelectOption.From(DateFilter.AllTime, "All Time")
+    ];
+
+    private AppSelectOption[] CustomerOptions =>
+    [
+        AppSelectOption.From("", "Select customer"),
+        .. _customers.Where(MatchesCustomer).Select(c => AppSelectOption.From(c.Id,
+            c.CompanyName is { Length: > 0 } ? $"{c.CompanyName} ({c.FirstName} {c.LastName})" : $"{c.FirstName} {c.LastName}"))
+    ];
+
+    private bool MatchesCustomer(CustomerListDto customer)
+    {
+        var value = _customerQuery.Trim();
+        return value.Length == 0 || customer.Id == _selectedCustomer?.Id ||
+            customer.FirstName.Contains(value, StringComparison.OrdinalIgnoreCase) ||
+            customer.LastName.Contains(value, StringComparison.OrdinalIgnoreCase) ||
+            (customer.CompanyName?.Contains(value, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            (customer.Phone?.Contains(value, StringComparison.OrdinalIgnoreCase) ?? false);
+    }
+
+    private string SelectedCustomerValue
+    {
+        get => _selectedCustomer?.Id.ToString() ?? "";
+        set
+        {
+            var customer = Guid.TryParse(value, out var id) ? _customers.FirstOrDefault(c => c.Id == id) : null;
+            if (customer?.Id == _selectedCustomer?.Id) return;
+            _selectedCustomer = customer;
+            _hasGenerated = false;
+            _ledgerEntries.Clear();
+        }
+    }
+
+
     public enum DateFilter
     {
         CurrentMonth,
@@ -277,7 +232,7 @@
     private CustomerListDto? _selectedCustomer;
     
     private DateFilter _selectedFilter = DateFilter.CurrentMonth;
-    private DateRange _dateRange = new DateRange();
+    private AppDateRange _dateRange = new(null, null);
 
     private List<CustomerLedgerEntryDto> _ledgerEntries = new();
     private bool _isLoadingData = false;
@@ -346,20 +301,7 @@
                 break;
         }
 
-        _dateRange = new DateRange(start, end);
-    }
-
-    private async Task<IEnumerable<CustomerListDto>> SearchCustomersAsync(string value, CancellationToken token)
-    {
-        if (string.IsNullOrEmpty(value))
-            return _customers;
-
-        return _customers.Where(c => 
-            c.FirstName.Contains(value, StringComparison.OrdinalIgnoreCase) ||
-            c.LastName.Contains(value, StringComparison.OrdinalIgnoreCase) ||
-            (c.CompanyName != null && c.CompanyName.Contains(value, StringComparison.OrdinalIgnoreCase)) ||
-            c.Phone.Contains(value, StringComparison.OrdinalIgnoreCase)
-        );
+        _dateRange = new AppDateRange(start, end);
     }
 
     private async Task FetchLedgerDataAsync()
@@ -375,7 +317,7 @@
             var start = _dateRange.Start ?? DateTime.Today.AddDays(-30);
             var end = _dateRange.End ?? DateTime.Today;
 
-            // In Blazor DateRange, start and end are nullable local times. We match their date parts in local time.
+            // Start and end are nullable local dates. We match their date parts in local time.
             var entriesBefore = allEntries
                 .Where(e => e.TransactionDate.ToKolkataTime().Date < start.Date)
                 .OrderBy(e => e.TransactionDate)

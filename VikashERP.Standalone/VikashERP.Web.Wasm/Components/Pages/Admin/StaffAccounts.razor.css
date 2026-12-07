@@ -80,10 +80,6 @@
     border: 1px solid var(--erp-line);
 }
 
-.et-drawer-header-icon .mud-icon-root {
-    font-size: 1.35rem !important;
-}
-
 .et-drawer-header-copy {
     min-width: 0;
 }
@@ -118,10 +114,6 @@
     flex-shrink: 0;
     padding: 0;
     transition: background-color 0.12s ease, border-color 0.12s ease;
-}
-
-.et-drawer-close .mud-icon-root {
-    font-size: 1.1rem !important;
 }
 
 .et-drawer-close:hover {
