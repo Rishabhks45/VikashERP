@@ -48,7 +48,7 @@
         else
         {
             <div class="overflow-x-auto">
-                <table aria-label="Products" aria-busy="@_isLoading.ToString().ToLowerInvariant()" class="min-w-full text-left text-sm">
+                <table aria-label="Products" aria-busy="@_isLoading.ToString().ToLowerInvariant()" class="erp-table min-w-full text-left text-sm">
                     <thead class="bg-canvas text-ink">
                         <tr>
                             <th scope="col" aria-sort="@SortState("name")" class="px-3"><button type="button" class="@SortButton" @onclick='() => SortBy("name")'>Product name @SortArrow("name")</button></th>

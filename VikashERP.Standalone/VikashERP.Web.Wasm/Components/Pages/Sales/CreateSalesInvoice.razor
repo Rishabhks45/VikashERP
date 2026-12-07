@@ -51,25 +51,16 @@
                         <div class="grid gap-3 sm:grid-cols-[2fr_1fr]">
                             <div class="grid min-w-0 gap-3">
                                 <div class="grid gap-1">
-                                    <label for="invoice-customer-search" class="text-sm font-medium">Find customer or shop</label>
-                                    <input id="invoice-customer-search" type="search" class="@InvoiceFieldClass"
-                                           @bind="_customerSearch" @bind:event="oninput" disabled="@_isSaving" />
-                                </div>
-                                <div class="grid gap-1">
                                     <label for="invoice-customer" class="text-sm font-medium">Customer / Shop <span aria-hidden="true">*</span></label>
                                     @{
                                         var selectOptions1 = new List<AppSelectOption>();
                                         selectOptions1.Add(AppSelectOption.From(Guid.Empty, "Select customer"));
-                                        foreach (var customer in MatchingCustomers)
+                                        foreach (var customer in _customers)
                                         {
                                             selectOptions1.Add(AppSelectOption.From(customer.Id, CustomerOptionLabel(customer)));
                                         }
                                     }
-                                    <AppSelect TValue="Guid" id="invoice-customer" class="@InvoiceFieldClass" Value="@_model.CustomerId" ValueChanged="OnCustomerChanged" ValueExpression="@(() => _model.CustomerId)" aria-required="true" disabled="@_isSaving" Options="@selectOptions1" />
-                                    @if (!string.IsNullOrWhiteSpace(_customerSearch) && !_customers.Any(MatchesCustomerSearch))
-                                    {
-                                        <p role="status" class="text-sm text-muted">No matching customers.</p>
-                                    }
+                                    <AppSelect TValue="Guid" id="invoice-customer" class="@InvoiceFieldClass" Value="@_model.CustomerId" ValueChanged="OnCustomerChanged" ValueExpression="@(() => _model.CustomerId)" aria-required="true" Disabled="@_isSaving" Options="@selectOptions1" Searchable SearchPlaceholder="Search customer, shop or account" />
                                 </div>
                                 <div><AppButton Secondary Disabled="@_isSaving" OnClick="OpenCustomerProfiles">Customer profiles</AppButton></div>
                             </div>
@@ -167,7 +158,7 @@
                                                 selectOptions2.Add(AppSelectOption.From(product.Id, product.Name));
                                             }
                                         }
-                                        <AppSelect TValue="Guid" class="@InvoiceFieldClass" Value="@item.SelectedProductId" ValueChanged="@(v => OnProductChanged(item, v))" ValueExpression="@(() => item.SelectedProductId)" disabled="@_isSaving" Options="@selectOptions2" />
+                                        <AppSelect TValue="Guid" class="@InvoiceFieldClass" Value="@item.SelectedProductId" ValueChanged="@(v => OnProductChanged(item, v))" ValueExpression="@(() => item.SelectedProductId)" Disabled="@_isSaving" Options="@selectOptions2" Searchable SearchPlaceholder="Search materials" />
                                     </label>
                                     @if (item.SelectedProductVariants?.Any() == true)
                                     {
@@ -181,7 +172,7 @@
                                                     selectOptions3.Add(AppSelectOption.From(variant.Id, (variant.Size == variant.Thickness ? variant.Size : $"{variant.Size} {variant.Thickness}")));
                                                 }
                                             }
-                                            <AppSelect TValue="Guid" class="@InvoiceFieldClass" Value="@item.VariantId" ValueChanged="@(v => OnVariantChanged(item, v))" ValueExpression="@(() => item.VariantId)" disabled="@_isSaving" Options="@selectOptions3" />
+                                            <AppSelect TValue="Guid" class="@InvoiceFieldClass" Value="@item.VariantId" ValueChanged="@(v => OnVariantChanged(item, v))" ValueExpression="@(() => item.VariantId)" Disabled="@_isSaving" Options="@selectOptions3" Searchable SearchPlaceholder="Search variants" />
                                         </label>
                                     }
                                     <label class="grid min-w-0 gap-1 text-sm font-medium">
@@ -321,7 +312,7 @@
             else
             {
                 <div class="overflow-x-auto" role="region" aria-label="Draft invoice table scroll area" tabindex="0">
-                    <table aria-label="Pending drafts" class="w-full min-w-[32rem] text-left text-sm tabular-nums">
+                    <table aria-label="Pending drafts" class="erp-table w-full min-w-[32rem] text-left text-sm tabular-nums">
                         <thead class="border-b border-line bg-canvas text-muted">
                             <tr><th scope="col" class="px-4 py-2">Invoice no.</th><th scope="col" class="px-4 py-2">Customer</th><th scope="col" class="px-4 py-2">Date</th><th scope="col" class="px-4 py-2 text-right">Total</th><th scope="col" class="px-4 py-2 text-right">Actions</th></tr>
                         </thead>
@@ -418,15 +409,6 @@
     private bool _isSaving = false;
     private bool _isGstApplied = false;
     private const string InvoiceFieldClass = "w-full min-w-0 rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60";
-    private string _customerSearch = "";
-
-    private IEnumerable<CustomerListDto> MatchingCustomers =>
-        _customers.Where(c => c.Id == _model.CustomerId || MatchesCustomerSearch(c));
-
-    private bool MatchesCustomerSearch(CustomerListDto customer) =>
-        string.IsNullOrWhiteSpace(_customerSearch) ||
-        CustomerOptionLabel(customer).Contains(_customerSearch.Trim(), StringComparison.OrdinalIgnoreCase);
-
     private static string CustomerOptionLabel(CustomerListDto customer)
     {
         var name = $"{customer.FirstName} {customer.LastName}".Trim();

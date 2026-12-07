@@ -4,7 +4,28 @@
     const openSelector = panelSelector + ":popover-open";
     const getPanel = trigger => document.getElementById(trigger.getAttribute("popovertarget"));
     const getTrigger = panel => document.getElementById(panel.getAttribute("aria-labelledby"));
-    const options = panel => Array.from(panel.querySelectorAll("[data-app-select-option]:not(:disabled)"));
+    const options = panel => Array.from(panel.querySelectorAll("[data-app-select-option]:not(:disabled):not([hidden])"));
+
+    const search = panel => panel.querySelector("[data-app-select-search]");
+
+    function filter(panel, value) {
+        const words = value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+        let found = false;
+        for (const option of panel.querySelectorAll("[data-app-select-option]")) {
+            const label = option.textContent.toLocaleLowerCase();
+            option.hidden = !words.every(word => label.includes(word));
+            found ||= !option.hidden;
+        }
+        const empty = panel.querySelector("[data-app-select-empty]");
+        if (empty) empty.hidden = found || !words.length;
+        panel.scrollTop = 0;
+    }
+
+    document.addEventListener("input", event => {
+        if (!event.target.matches?.("[data-app-select-search]")) return;
+        const panel = event.target.closest(openSelector);
+        if (panel) filter(panel, event.target.value);
+    });
 
     function position(panel, trigger) {
         const rect = trigger.getBoundingClientRect();
@@ -35,7 +56,17 @@
         if (event.newState !== "open" || !panel.matches?.(panelSelector)) return;
         const trigger = getTrigger(panel);
         if (!trigger) return;
+        const input = search(panel);
+        if (input) {
+            input.value = "";
+            filter(panel, "");
+        }
         position(panel, trigger);
+        if (input) {
+            delete panel.dataset.focus;
+            input.focus({ preventScroll: true });
+            return;
+        }
         const choices = options(panel);
         const focus = panel.dataset.focus;
         delete panel.dataset.focus;
@@ -67,9 +98,16 @@
         } else if (panel) {
             const choices = options(panel);
             const index = choices.indexOf(document.activeElement);
+            const inSearch = document.activeElement === search(panel);
+            if (inSearch && (event.key === "Home" || event.key === "End")) return;
+            if (inSearch && event.key === "Enter") {
+                event.preventDefault();
+                choices[0]?.click();
+                return;
+            }
             switch (event.key) {
                 case "ArrowDown": event.preventDefault(); choices[(index + 1) % choices.length]?.focus(); break;
-                case "ArrowUp": event.preventDefault(); choices[(index + choices.length - 1) % choices.length]?.focus(); break;
+                case "ArrowUp": event.preventDefault(); (index < 0 ? choices.at(-1) : choices[(index + choices.length - 1) % choices.length])?.focus(); break;
                 case "Home": event.preventDefault(); choices[0]?.focus(); break;
                 case "End": event.preventDefault(); choices.at(-1)?.focus(); break;
                 case "Tab": panel.hidePopover(); break;

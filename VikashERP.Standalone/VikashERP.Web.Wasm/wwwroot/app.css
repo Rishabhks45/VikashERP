@@ -1309,3 +1309,120 @@ h1:focus {
     z-index: 1400 !important;
 }
 
+/* Shared on-screen ERP table skin. Print/export layouts keep their own rules. */
+@media screen {
+    #workspace {
+        --erp-table-gutter: 0.75rem;
+        --erp-table-header-pad: 0.5rem;
+        --erp-table-row-pad: 0.5rem;
+        --erp-table-header-height: 2.25rem;
+        --erp-table-row-height: 3.25rem;
+    }
+
+    #workspace .erp-table-frame {
+        min-width: 0;
+        border: 1px solid var(--erp-line);
+        border-radius: 0.5rem;
+        background: var(--erp-surface);
+    }
+
+    #workspace .erp-table-toolbar {
+        gap: 0.5rem;
+    }
+
+    #workspace .erp-table-count {
+        min-height: 2.5rem;
+        padding: 0.5rem var(--erp-table-gutter);
+        border-bottom: 1px solid var(--erp-line);
+        font-size: 0.8125rem;
+        color: var(--erp-muted);
+    }
+
+    #workspace table.erp-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8125rem;
+        color: var(--erp-ink);
+        font-variant-numeric: tabular-nums;
+    }
+
+    #workspace table.erp-table > thead > tr > :is(th, td),
+    #workspace .erp-table-grid-header {
+        min-height: var(--erp-table-header-height);
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1.125rem;
+        letter-spacing: normal;
+        text-transform: none;
+        color: var(--erp-muted);
+        background-color: var(--erp-canvas);
+        border-bottom: 1px solid var(--erp-line);
+        padding: var(--erp-table-header-pad) var(--erp-table-gutter);
+    }
+
+    #workspace table.erp-table > thead > tr > :is(th, td) {
+        height: var(--erp-table-header-height);
+    }
+
+    #workspace table.erp-table > tbody > tr > :is(th, td) {
+        height: var(--erp-table-row-height);
+        padding: var(--erp-table-row-pad) var(--erp-table-gutter);
+        vertical-align: middle;
+        border: 0;
+        border-bottom: 1px solid var(--erp-line);
+    }
+
+    #workspace table.erp-table > tbody > tr:last-child > :is(th, td) {
+        border-bottom: 0;
+    }
+
+    #workspace table.erp-table > tbody > tr,
+    #workspace table.erp-table > tbody > tr > :is(th, td) {
+        background-color: var(--erp-surface);
+    }
+
+    #workspace table.erp-table > tbody > tr:hover > :is(th, td),
+    #workspace button.erp-table-grid-row:hover {
+        background-color: var(--erp-canvas);
+    }
+
+    #workspace .erp-table-grid-row {
+        min-height: var(--erp-table-row-height);
+        padding: var(--erp-table-row-pad) var(--erp-table-gutter);
+        font-size: 0.8125rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    #workspace table.erp-table--compact > tbody > tr > :is(th, td) {
+        height: 2.25rem;
+        padding-block: 0.375rem;
+    }
+
+    /* Old ledger and template styles use !important; align screen cells without touching printed statements. */
+    #workspace table.erp-table:is(.statement-table, .drv3-ledger-table, .et-table) > thead > tr > :is(th, td) {
+        background-color: var(--erp-canvas) !important;
+        color: var(--erp-muted) !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--erp-line) !important;
+        padding: var(--erp-table-header-pad) var(--erp-table-gutter) !important;
+    }
+
+    #workspace table.erp-table:is(.statement-table, .drv3-ledger-table, .et-table) > tbody > tr > :is(th, td) {
+        border: 0 !important;
+        border-bottom: 1px solid var(--erp-line) !important;
+        padding: var(--erp-table-row-pad) var(--erp-table-gutter) !important;
+        background-color: var(--erp-surface) !important;
+    }
+
+    #workspace table.erp-table:is(.statement-table, .drv3-ledger-table, .et-table) > tbody > tr:last-child > :is(th, td) {
+        border-bottom: 0 !important;
+    }
+
+    #workspace table.erp-table:is(.statement-table, .drv3-ledger-table, .et-table) > tbody > tr:hover > :is(th, td) {
+        background-color: var(--erp-canvas) !important;
+    }
+}
+
+[data-app-select-panel] [hidden] {
+    display: none;
+}

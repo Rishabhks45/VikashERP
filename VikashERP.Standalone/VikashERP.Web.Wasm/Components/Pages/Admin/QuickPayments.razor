@@ -73,10 +73,9 @@
                     <AppDatePicker @bind-Value="_editModel.PaymentDate" Label="Payment Date *" MaxDate="@DateTime.Today" Required="true" />
 
                     <div class="grid gap-1 text-sm">
-                        <label class="font-medium" for="qp-customer-search">Customer *</label>
-                        <input id="qp-customer-search" type="search" class="@Field" @bind="_customerQuery" @bind:event="oninput" placeholder="Search name, company or account" />
+                        <label class="font-medium" for="qp-customer">Customer *</label>
                         <AppSelect TValue="string" id="qp-customer" aria-label="Select customer" class="w-full"
-                                   @bind-Value="SelectedCustomerValue" Options="@CustomerOptions" />
+                                   @bind-Value="SelectedCustomerValue" Options="@CustomerOptions" Searchable SearchPlaceholder="Search name, company or account" />
                         <ValidationMessage For="@(() => _editModel.SelectedCustomer)" />
                     </div>
 
@@ -129,7 +128,6 @@
     private const string Metric = "min-w-0 rounded-lg border border-line bg-surface px-3 py-2.5";
     private const string MetricValue = "mt-1 block break-words text-base font-bold tabular-nums";
     private const string Field = "min-h-9 w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary";
-    private string _customerQuery = "";
 
     private static readonly AppTableColumn<RecentCustomerPaymentDto>[] PaymentColumns =
     [
@@ -157,7 +155,7 @@
     {
         get
         {
-            var matching = FilterCustomers(_customerQuery.Trim()).ToList();
+            var matching = _customers.ToList();
             if (_editModel.SelectedCustomer is { } selected && !matching.Any(customer => customer.Id == selected.Id))
                 matching.Insert(0, selected);
             return [AppSelectOption.From("", "Select customer"), .. matching.Select(customer => AppSelectOption.From(customer.Id, CustomerToString(customer)))];
@@ -231,17 +229,6 @@
         ? "" 
         : $"{(c.CompanyName != null ? c.CompanyName + " - " : "")}{c.FirstName} {c.LastName} ({c.AccountNumber})";
 
-    private IEnumerable<CustomerListDto> FilterCustomers(string value)
-    {
-        if (string.IsNullOrEmpty(value))
-            return _customers;
-        return _customers.Where(c => 
-            c.FirstName.Contains(value, StringComparison.OrdinalIgnoreCase) || 
-            c.LastName.Contains(value, StringComparison.OrdinalIgnoreCase) || 
-            (c.CompanyName != null && c.CompanyName.Contains(value, StringComparison.OrdinalIgnoreCase)) ||
-            c.AccountNumber.Contains(value, StringComparison.OrdinalIgnoreCase));
-    }
-
     private void OpenAddDrawer()
     {
         _editModel = new QuickPaymentFormModel 
@@ -250,7 +237,6 @@
             PaymentMode = "Cash"
         };
 
-        _customerQuery = "";
         _drawerOpen = true;
     }
 
