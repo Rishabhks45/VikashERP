@@ -12,7 +12,7 @@
         const words = value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
         let found = false;
         for (const option of panel.querySelectorAll("[data-app-select-option]")) {
-            const label = option.textContent.toLocaleLowerCase();
+            const label = (option.textContent + " " + (option.getAttribute("data-app-select-search-text") ?? "")).toLocaleLowerCase();
             option.hidden = !words.every(word => label.includes(word));
             found ||= !option.hidden;
         }

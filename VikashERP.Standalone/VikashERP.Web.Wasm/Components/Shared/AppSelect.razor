@@ -22,7 +22,7 @@
         @foreach (var option in Options)
         {
             <button type="button" tabindex="-1" disabled="@option.Disabled"
-                    aria-pressed="@IsSelected(option)" data-app-select-option
+                    aria-pressed="@IsSelected(option)" data-app-select-option data-app-select-search-text="@(Searchable ? option.SearchText : null)"
                     class="block w-full rounded px-2.5 py-1.5 text-left text-sm break-words hover:bg-canvas focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60 aria-pressed:font-semibold aria-pressed:text-link"
                     @onclick="() => Pick(option)">@option.Label</button>
         }

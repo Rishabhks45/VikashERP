@@ -29,7 +29,7 @@
             <div class="grid items-end gap-3 sm:grid-cols-3">
                 <div class="grid min-w-0 gap-1">
                     <label for="material-size" class="text-sm font-medium">Material size</label>
-                    <AppSelect id="material-size" @bind-Value="_selectedSize" Options="@_sizeOptions" />
+                    <AppSelect id="material-size" @bind-Value="_selectedSize" Options="@_sizeOptions" Searchable SearchPlaceholder="Search sizes" />
                 </div>
                 <div class="grid min-w-0 gap-1">
                     <label for="material-thickness" class="text-sm font-medium">Thickness</label>

@@ -16,11 +16,11 @@
         <p class="mt-1 text-sm text-muted">Generate transaction statements, track outstanding balances, and export PDF statements.</p>
     </header>
 
-    <div class="grid items-end gap-3 rounded-lg border border-line bg-surface p-4 md:grid-cols-[2fr_1fr_auto]">
+    <div class="grid items-end gap-2.5 rounded-lg border border-line bg-surface p-3 lg:grid-cols-[minmax(0,20rem)_minmax(0,14rem)_auto] lg:justify-start">
         <div class="grid gap-1 text-sm">
-            <label for="ledger-customer-search" class="font-medium">Customer</label>
-            <input id="ledger-customer-search" type="search" class="w-full rounded-md border border-line bg-surface px-2.5 py-1.5" @bind="_customerQuery" @bind:event="oninput" disabled="@_isLoadingData" placeholder="Search name, company or phone" />
-            <AppSelect TValue="string" aria-label="Select customer" class="w-full" @bind-Value="SelectedCustomerValue" Options="@CustomerOptions" Disabled="@_isLoadingData" />
+            <label for="ledger-customer" class="font-medium">Customer</label>
+            <AppSelect TValue="string" id="ledger-customer" class="w-full" @bind-Value="SelectedCustomerValue" Options="@CustomerOptions"
+                       Disabled="@_isLoadingData" Searchable SearchPlaceholder="Search name, company or phone" />
         </div>
         <div class="grid gap-1 text-sm">
             <label for="ledger-date-filter" class="font-medium">Date Range</label>
@@ -175,7 +175,6 @@
 @code {
     private const string Metric = "min-w-0 rounded-lg border border-line bg-surface px-3 py-2.5";
     private const string MetricValue = "mt-1 block break-words text-base font-bold tabular-nums";
-    private string _customerQuery = "";
 
     private static readonly AppSelectOption[] DateOptions =
     [
@@ -190,19 +189,10 @@
     private AppSelectOption[] CustomerOptions =>
     [
         AppSelectOption.From("", "Select customer"),
-        .. _customers.Where(MatchesCustomer).Select(c => AppSelectOption.From(c.Id,
-            c.CompanyName is { Length: > 0 } ? $"{c.CompanyName} ({c.FirstName} {c.LastName})" : $"{c.FirstName} {c.LastName}"))
+        .. _customers.Select(c => AppSelectOption.From(c.Id,
+            c.CompanyName is { Length: > 0 } ? $"{c.CompanyName} ({c.FirstName} {c.LastName})" : $"{c.FirstName} {c.LastName}")
+            with { SearchText = c.Phone })
     ];
-
-    private bool MatchesCustomer(CustomerListDto customer)
-    {
-        var value = _customerQuery.Trim();
-        return value.Length == 0 || customer.Id == _selectedCustomer?.Id ||
-            customer.FirstName.Contains(value, StringComparison.OrdinalIgnoreCase) ||
-            customer.LastName.Contains(value, StringComparison.OrdinalIgnoreCase) ||
-            (customer.CompanyName?.Contains(value, StringComparison.OrdinalIgnoreCase) ?? false) ||
-            (customer.Phone?.Contains(value, StringComparison.OrdinalIgnoreCase) ?? false);
-    }
 
     private string SelectedCustomerValue
     {
