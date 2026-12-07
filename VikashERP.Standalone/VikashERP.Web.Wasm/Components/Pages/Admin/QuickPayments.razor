@@ -14,84 +14,47 @@
 
 <PageLoader IsVisible="@_loading" Text="Loading payments ledger..." />
 
-<MudStack Class="payments-page" Spacing="4">
-    <!-- Header Hero -->
-    <div class="org-hero">
-        <MudStack Spacing="0" Class="org-hero-copy">
-            <MudText Typo="Typo.h5" HtmlTag="h1">Customer Quick Payments</MudText>
-            <MudText Typo="Typo.body2" Class="dashboard-subtitle org-subtitle">
-                Record and audit dues payments received from customers to maintain accurate ledger balances and credit limits.
-            </MudText>
-        </MudStack>
+<div class="qp-page">
+    <header class="qp-header">
+        <div>
+            <h1>Customer Quick Payments</h1>
+            <p>Record customer dues payments and review collection history.</p>
+        </div>
         <MudButton Variant="Variant.Filled"
-                   Class="dashboard-action-primary org-save-btn"
+                   Class="qp-primary"
                    StartIcon="@Icons.Material.Filled.AddCard"
                    OnClick="OpenAddDrawer"
                    Disabled="@_loading">
             Record Payment
         </MudButton>
-    </div>
+    </header>
 
     @if (!_loading)
     {
-        <!-- KPI Cards -->
-        <MudGrid Spacing="2" Class="dashboard-kpis">
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-blue">
-                        <MudIcon Icon="@Icons.Material.Filled.Today" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Total Payments (Today)</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong">₹@TodayPayments.ToString("N0")</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-neutral">Today's collection</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
-            
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-green">
-                        <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Total Payments (Monthly)</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong">₹@MonthlyPayments.ToString("N0")</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-up">This month</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
-
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-amber">
-                        <MudIcon Icon="@Icons.Material.Filled.Person" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Top Payer (This Month)</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong" Style="font-size: 1.1rem; line-height: 1.5;">@TopPayer</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-neutral">Highest dues cleared</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
-
-            <MudItem xs="12" sm="6" lg="3">
-                <MudPaper Elevation="0" Class="dashboard-kpi">
-                    <MudPaper Elevation="0" Class="dashboard-kpi-icon accent-purple">
-                        <MudIcon Icon="@Icons.Material.Filled.DonutLarge" />
-                    </MudPaper>
-                    <MudStack Spacing="0" Class="dashboard-kpi-body">
-                        <MudText Typo="Typo.caption">Cash vs Digital Split</MudText>
-                        <MudText Typo="Typo.h5" HtmlTag="strong" Style="font-size: 1.05rem; line-height: 1.6;">@PaymentSplit</MudText>
-                        <MudText Typo="Typo.caption" Class="trend-neutral">Collection channel</MudText>
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
-        </MudGrid>
+        <section class="qp-metrics" aria-label="Payment summary">
+            <div class="qp-metric">
+                <span>Total Payments (Today)</span>
+                <strong>&#8377;@TodayPayments.ToString("N0")</strong>
+            </div>
+            <div class="qp-metric">
+                <span>Total Payments (Monthly)</span>
+                <strong>&#8377;@MonthlyPayments.ToString("N0")</strong>
+            </div>
+            <div class="qp-metric">
+                <span>Top Payer (This Month)</span>
+                <strong>@TopPayer</strong>
+            </div>
+            <div class="qp-metric">
+                <span>Cash vs Digital Split</span>
+                <strong>@PaymentSplit</strong>
+            </div>
+        </section>
 
         <!-- Main Datagrid Panel -->
-        <MudPaper Elevation="0" Class="org-tab-panel pa-6">
-            <MudGrid Class="mb-4 d-flex align-center">
+        <section class="qp-history" aria-labelledby="qp-history-title">
+            <div class="qp-history-toolbar">
+                <h2 id="qp-history-title">Payment History</h2>
+            <MudGrid Spacing="2" Class="d-flex align-center">
                 <MudItem xs="12" md="6">
                     <MudTextField @bind-Value="_searchQuery"
                                    Placeholder="Search by customer name or remarks..."
@@ -99,7 +62,7 @@
                                    AdornmentIcon="@Icons.Material.Filled.Search"
                                    Variant="Variant.Outlined"
                                    Margin="Margin.Dense"
-                                   Class="search-bar-full"
+                                   aria-label="Search by customer name or remarks"
                                    Immediate="true" />
                 </MudItem>
                 <MudItem xs="6" md="3">
@@ -115,8 +78,10 @@
                     <AppDateRangePicker Label="Date Range" @bind-Value="_dateRange" />
                 </MudItem>
             </MudGrid>
+            </div>
+            <div class="qp-table">
 
-            <MudDataGrid Items="@FilteredPayments" Hover="true" Elevation="0" Style="background: transparent;" Dense="true" Filterable="true" Loading="@_loading" Class="invoice-table">
+            <MudDataGrid Items="@FilteredPayments" Hover="true" Elevation="0" Style="background: transparent;" Dense="true" Filterable="true" Loading="@_loading">
                 <Columns>
                     <PropertyColumn Property="x => x.TransactionDate" Title="Date" Format="dd/MM/yyyy">
                         <CellTemplate>
@@ -130,7 +95,7 @@
                     </PropertyColumn>
                     <PropertyColumn Property="x => x.Amount" Title="Amount Paid">
                         <CellTemplate>
-                            <span style="font-weight: 700; color: #10b981;">₹@context.Item.Amount.ToString("N2")</span>
+                            <span class="qp-amount">&#8377;@context.Item.Amount.ToString("N2")</span>
                         </CellTemplate>
                     </PropertyColumn>
                     <PropertyColumn Property="x => x.PaymentMode" Title="Payment Mode">
@@ -141,15 +106,16 @@
                     <PropertyColumn Property="x => x.Remarks" Title="Remarks" />
                 </Columns>
             </MudDataGrid>
-        </MudPaper>
+            </div>
+        </section>
     }
-</MudStack>
+</div>
 
 <!-- Slide-out Record Payment Drawer -->
 @if (_drawerOpen)
 {
     <div class="email-slide-overlay @(_drawerClosing ? "fade-out" : "fade-in")" @onclick="CloseDrawer">
-        <div class="email-slide-panel @(_drawerClosing ? "slide-out-right" : "slide-in-right")" @onclick:stopPropagation="true">
+        <div class="email-slide-panel @(_drawerClosing ? "slide-out-right" : "slide-in-right")" role="dialog" aria-modal="true" aria-labelledby="qp-drawer-title" @onclick:stopPropagation="true">
             <div class="email-slide-panel-inner">
                 <div class="et-drawer-header">
                     <div class="et-drawer-header-main">
@@ -157,7 +123,7 @@
                             <MudIcon Icon="@Icons.Material.Filled.Payments" />
                         </div>
                         <div class="et-drawer-header-copy">
-                            <h2 class="et-drawer-header-title">Record Dues Payment</h2>
+                            <h2 id="qp-drawer-title" class="et-drawer-header-title">Record Dues Payment</h2>
                             <p class="et-drawer-header-sub">
                                 Record a cash or digital deposit to clear the outstanding balance of a customer.
                             </p>
@@ -172,7 +138,7 @@
                     <EditForm Model="@_editModel" OnValidSubmit="SavePaymentAsync" Class="email-slide-panel-form" novalidate>
                         <FluentValidationValidator />
                         <div class="email-slide-panel-body" tabindex="-1">
-                            <MudStack Spacing="4">
+                            <MudStack Spacing="3">
                                 <AppDatePicker @bind-Value="_editModel.PaymentDate" Label="Payment Date *" MaxDate="@DateTime.Today" Required="true" />
 
                                 <MudAutocomplete T="CustomerListDto" @bind-Value="_editModel.SelectedCustomer" Label="Customer *"
@@ -182,9 +148,9 @@
                                 
                                 @if (_editModel.SelectedCustomer != null)
                                 {
-                                    <MudAlert Severity="Severity.Info" Variant="Variant.Filled" Square="false" Dense="true" Class="rounded-lg">
-                                        Current Dues: <strong>₹@_editModel.SelectedCustomer.CurrentBalance.ToString("N2")</strong>
-                                    </MudAlert>
+                                    <div class="qp-current-dues">
+                                        Current Dues: <strong>&#8377;@_editModel.SelectedCustomer.CurrentBalance.ToString("N2")</strong>
+                                    </div>
                                 }
 
                                 <MudNumericField @bind-Value="_editModel.Amount" Label="Amount Received (₹) *" Variant="Variant.Outlined" Margin="Margin.Dense" For="@(() => _editModel.Amount)" HideSpinButtons="true" />
@@ -205,7 +171,7 @@
                                 <MudButton Variant="Variant.Text" Disabled="_saving" OnClick="CloseDrawer">Cancel</MudButton>
                                 <MudSpacer />
                                 <MudButton Variant="Variant.Filled"
-                                           Class="dashboard-action-primary save-btn"
+                                           Class="qp-primary"
                                            ButtonType="ButtonType.Submit"
                                            Disabled="_saving">
                                     @(_saving ? "Recording..." : "Record Payment")
